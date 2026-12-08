@@ -1,8 +1,12 @@
-// Kinema Homepage:
-// 1. Scroll-driven 2.5D cinema cover descent (Kazemori / Noon-7 style depth + pointer parallax)
-// 2. Real-footage Augmented Reality Match Engine (live 60fps homography + pixel-locked WASB ball comet +
-//    radar speed callouts + 2-player floor rings + off-camera inference beam + synced 2D tactical court + scorebug)
-// 3. Scroll-linked parallax on the editorial night-action band
+// Kinema Spatial AR Glasses Engine:
+// 1. Live Hero Optical Preview Canvas (zero duplicate video decode; mirrors live real match + optical court & ball)
+// 2. Full-Bleed Spatial AR Glasses Visor (#ar-visor):
+//    - Scroll-driven horizontal optical calibration scan wave (raw court -> full spatial lock)
+//    - 6-DoF head-tracking parallax on floating frosted-glass peripheral lenses (VisionOS / Orion feel)
+//    - Additive optical light rendering: hairline 3D court plane, volumetric 3D ball filament + vertical
+//      altitude drop-lines to court surface, concentric ground bounce ripples with real cm/m line calls,
+//      optical velocity leader callouts, open spatial player floor arcs, translucent frosted-glass 2D court,
+//      and native Fullscreen AR Glasses mode.
 (() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -13,19 +17,55 @@
     return t * t * (3 - 2 * t);
   };
 
-  // =========================================================================
-  // 1. SCROLL-DRIVEN 2.5D CINEMA COVER & HEADER CHROME REVEAL
-  // =========================================================================
-  const header = document.getElementById("siteHeader");
-  const coverTrack = document.getElementById("coverTrack");
-  const coverPlateWrap = document.getElementById("coverPlateWrap");
-  const coverTitleLayer = document.getElementById("coverTitleLayer");
-  const coverThesis = document.getElementById("coverThesis");
-  const coverArCanvas = document.getElementById("coverArCanvas");
-  const actionBand = document.getElementById("vision");
-  const actionBgWrap = document.getElementById("actionBgWrap");
+  // DOM references
+  const visorTrack = document.getElementById("ar-visor");
+  const visorStage = document.getElementById("visorStage");
+  const visorHudLayer = document.getElementById("visorHudLayer");
+  const visorDock = document.getElementById("visorDock");
+  const visorReticle = document.getElementById("visorReticle");
 
+  const heroCanvas = document.getElementById("heroPreviewCanvas");
+  const arVideo = document.getElementById("arSrcVideo");
+  const arCanvas = document.getElementById("arWorldCanvas");
+  const miniCanvas = document.getElementById("arMiniCanvas");
+  const arScrub = document.getElementById("arScrub");
+  const arTime = document.getElementById("arTime");
+  const arPlayBtn = document.getElementById("arPlayBtn");
+  const slowBtn = document.getElementById("arSlowBtn");
+  const formatBtn = document.getElementById("arFormatBtn");
+  const fsBtn = document.getElementById("arFsBtn");
+
+  // Live peripheral glass telemetry readouts
+  const hudMatch = document.getElementById("hudMatch");
+  const hudRally = document.getElementById("hudRally");
+  const hudSpeed = document.getElementById("hudSpeed");
+  const hudLock = document.getElementById("hudLock");
+  const hudStatusDot = document.getElementById("hudStatusDot");
+  const heroHudSpeed = document.getElementById("heroHudSpeed");
+
+  const clipButtons = [...document.querySelectorAll("[data-ar-clip]")];
+  const lensButtons = [...document.querySelectorAll("[data-ar-lens]")];
+  const enterBtns = [...document.querySelectorAll("[data-enter-visor]")];
+
+  // State
   let ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
+  let scanSweep = reduced ? 1 : 0.95;
+  let visorVisible = true;
+  let heroVisible = true;
+  let clips = [];
+  let clip = null;
+  let H_mat = null;
+  let posterImg = null;
+  const frameCache = document.createElement("canvas");
+  let frameCacheValid = false;
+
+  // Optical lens presets: "full" | "trajectory" | "raw"
+  let lensMode = "full";
+  let slowmo = false;
+  let verticalMode = false;
+  let lastSpeedText = "83 mph";
+  let clipScanAnimStart = -1;
+
   if (finePointer && !reduced) {
     window.addEventListener("pointermove", (e) => {
       ptrX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
@@ -33,153 +73,67 @@
     }, { passive: true });
   }
 
-  let coverP = 0;
+  enterBtns.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      if (!visorTrack) return;
+      e.preventDefault();
+      const targetTop = visorTrack.getBoundingClientRect().top + window.scrollY + Math.round(window.innerHeight * 0.28);
+      window.scrollTo({ top: targetTop, behavior: reduced ? "auto" : "smooth" });
+      if (arVideo.paused) arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
+    });
+  });
 
-  function updateScrollChoreography() {
-    if (reduced) {
-      if (header) { header.classList.remove("at-cover"); header.classList.add("scrolled"); }
-      return;
-    }
+  // =========================================================================
+  // 1. SCROLL-DRIVEN OPTICAL CALIBRATION + 6-DOF HEAD-TRACKING PARALLAX
+  // =========================================================================
+  function updateVisorChoreography(now) {
+    if (!visorTrack) return;
     const vh = window.innerHeight || 900;
-    const sy = window.scrollY || 0;
+    const rect = visorTrack.getBoundingClientRect();
+    const isFs = document.fullscreenElement === visorStage;
 
-    if (coverTrack) {
-      const span = Math.max(1, coverTrack.offsetHeight - vh);
-      coverP = clamp(sy / span, 0, 1);
-
-      // Header stays completely hidden on frame 1 (p = 0) and reveals smoothly once scrolling begins
-      if (header) {
-        const showNav = sy > 48;
-        header.classList.toggle("at-cover", !showNav);
-        header.classList.toggle("scrolled", showNav);
-      }
-
-      // Smooth forward stadium descent (Noon-7 inspired continuous zoom + subtle opposing pointer depth)
-      const bgScale = lerp(1.03, 1.24, coverP);
-      const bgTx = -curPtrX * 14;
-      const bgTy = -curPtrY * 9 - coverP * 26;
-      if (coverPlateWrap) {
-        coverPlateWrap.style.transform = `translate3d(${bgTx.toFixed(1)}px, ${bgTy.toFixed(1)}px, 0) scale(${bgScale.toFixed(4)})`;
-      }
-
-      // Monumental opening cover title drifts up and clears cleanly before thesis enters
-      const titleFade = 1 - smoothstep(0.06, 0.34, coverP);
-      const titleTy = -coverP * 110 + curPtrY * 6;
-      const titleTx = curPtrX * 9;
-      if (coverTitleLayer) {
-        coverTitleLayer.style.opacity = titleFade.toFixed(3);
-        coverTitleLayer.style.transform = `translate3d(${titleTx.toFixed(1)}px, ${titleTy.toFixed(1)}px, 0) scale(${lerp(1, 0.94, coverP).toFixed(4)})`;
-      }
-
-      // Mid-scroll thesis beat fades in cleanly in the calm upper stadium sky
-      const thesisIn = smoothstep(0.28, 0.50, coverP);
-      const thesisOut = 1 - smoothstep(0.84, 0.99, coverP);
-      const thesisOp = thesisIn * thesisOut;
-      const thesisTy = lerp(24, -14, smoothstep(0.28, 0.96, coverP));
-      if (coverThesis) {
-        coverThesis.style.opacity = thesisOp.toFixed(3);
-        coverThesis.style.transform = `translate3d(0, ${thesisTy.toFixed(1)}px, 0)`;
-        coverThesis.classList.toggle("interactive", thesisOp > 0.35);
-      }
+    // Progress from when #ar-visor approaches top of viewport through its sticky runway
+    // Starts sweeping as the visor slides into full view so by the time it locks sticky, optics lock in!
+    let scrollScan = 1;
+    let hudOp = 1;
+    if (!reduced && !isFs) {
+      const enterP = clamp((vh * 0.65 - rect.top) / (vh * 0.82), 0, 1);
+      scrollScan = smoothstep(0.05, 0.85, enterP);
+      hudOp = smoothstep(0.32, 0.88, enterP);
     }
 
-    // Editorial night forehand scroll-linked parallax
-    if (actionBand && actionBgWrap) {
-      const r = actionBand.getBoundingClientRect();
-      const progress = clamp((vh - r.top) / (vh + r.height), 0, 1);
-      const yShift = lerp(-36, 36, progress);
-      actionBgWrap.style.transform = `translate3d(0, ${yShift.toFixed(1)}px, 0) scale(1.04)`;
+    if (clipScanAnimStart >= 0 && !reduced) {
+      const animP = clamp((now - clipScanAnimStart) / 920, 0, 1);
+      scrollScan = Math.min(scrollScan, animP);
+      if (animP >= 1) clipScanAnimStart = -1;
+    }
+    scanSweep = scrollScan;
+
+    const tiltX = finePointer && !reduced ? -curPtrY * 3.0 : 0;
+    const tiltY = finePointer && !reduced ? curPtrX * 3.6 : 0;
+    const shiftX = finePointer && !reduced ? -curPtrX * 15 : 0;
+    const shiftY = finePointer && !reduced ? -curPtrY * 9 : 0;
+
+    if (visorHudLayer) {
+      visorHudLayer.style.opacity = (lensMode === "raw" ? 0 : hudOp).toFixed(3);
+      visorHudLayer.style.transform =
+        `perspective(1400px) translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+    }
+    if (visorDock) {
+      const dockOp = isFs ? 1 : clamp(hudOp, 0.65, 1);
+      visorDock.style.opacity = dockOp.toFixed(3);
+      visorDock.style.transform = `translate3d(${(shiftX * 0.3).toFixed(1)}px, 0, 0)`;
+    }
+    if (visorReticle) {
+      const retOp = lensMode === "raw" ? 0.14 : lerp(0.28, 0.72, scanSweep);
+      visorReticle.style.opacity = retOp.toFixed(3);
+      visorReticle.style.transform = `translate3d(${(shiftX * 0.2).toFixed(1)}px, ${(shiftY * 0.2).toFixed(1)}px, 0)`;
     }
   }
 
-  // Subtle living AR kinetic court pulse on the opening cover
-  function drawCoverArOverlay(now) {
-    if (!coverArCanvas || coverP > 0.98) return;
-    const rect = coverArCanvas.getBoundingClientRect();
-    if (rect.width < 20 || rect.height < 20) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
-    if (coverArCanvas.width !== tw || coverArCanvas.height !== th) {
-      coverArCanvas.width = tw;
-      coverArCanvas.height = th;
-    }
-    const ctx = coverArCanvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, rect.width, rect.height);
-
-    const W = rect.width, H = rect.height;
-    const t = (now * 0.001) % 3.6;
-    const u = clamp(t / 1.45, 0, 1);
-    const fade = t < 1.6 ? 1 : clamp(1 - (t - 1.6) / 0.9, 0, 1);
-    if (fade <= 0.01) return;
-
-    // Subtle AR sweep arc echoing the hero serve trajectory with opposing 2.5D pointer depth
-    const ox = curPtrX * 18;
-    const oy = curPtrY * 10 - coverP * 20;
-    const sx = W * 0.455 + ox, sy = H * 0.63 + oy;
-    const cx = W * 0.50 + ox, cy = H * 0.455 + oy;
-    const ex = W * 0.558 + ox, ey = H * 0.625 + oy;
-
-    ctx.save();
-    ctx.globalAlpha = fade * (1 - coverP * 0.55) * 0.85;
-    const steps = 28;
-    const maxStep = Math.floor(steps * u);
-    for (let i = 1; i <= maxStep; i++) {
-      const a = (i - 1) / steps, b = i / steps;
-      const px0 = (1 - a) * (1 - a) * sx + 2 * (1 - a) * a * cx + a * a * ex;
-      const py0 = (1 - a) * (1 - a) * sy + 2 * (1 - a) * a * cy + a * a * ey;
-      const px1 = (1 - b) * (1 - b) * sx + 2 * (1 - b) * b * cx + b * b * ex;
-      const py1 = (1 - b) * (1 - b) * sy + 2 * (1 - b) * b * cy + b * b * ey;
-      const frac = i / Math.max(1, maxStep);
-      ctx.strokeStyle = `rgba(192,255,56,${0.08 + 0.72 * frac * frac})`;
-      ctx.lineWidth = 1.2 + 3.2 * frac;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(px0, py0);
-      ctx.lineTo(px1, py1);
-      ctx.stroke();
-    }
-    if (u >= 0.96) {
-      const ringAge = clamp((t - 1.4) / 0.8, 0, 1);
-      ctx.strokeStyle = `rgba(56,189,248,${(1 - ringAge) * 0.85})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(ex, ey, 8 + ringAge * 26, 3 + ringAge * 9, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
   // =========================================================================
-  // 2. FAITHFUL REAL-FOOTAGE AUGMENTED REALITY MATCH STAGE (#ar-demo)
+  // 2. COURT HOMOGRAPHY & 3D SPATIAL PROJECTION
   // =========================================================================
-  const arVideo = document.getElementById("arSrcVideo");
-  const arCanvas = document.getElementById("arCanvas");
-  const arViewport = document.getElementById("arViewport");
-  const arScrub = document.getElementById("arScrub");
-  const arTime = document.getElementById("arTime");
-  const arPlayBtn = document.getElementById("arPlayBtn");
-  const clipButtons = [...document.querySelectorAll("[data-ar-clip]")];
-  const modeButtons = [...document.querySelectorAll("[data-ar-mode]")];
-  const switchEls = [...document.querySelectorAll("[data-ar-layer]")];
-
-  let clips = [];
-  let clip = null;
-  let H_mat = null;
-  let arMode = "broadcast"; // "broadcast" (16:9) | "vertical" (9:16 Reels preview)
-  let posterImg = null;
-  const frameCache = document.createElement("canvas");
-  let frameCacheValid = false;
-  const layers = {
-    grid: true,
-    comet: true,
-    speed: true,
-    players: true,
-    court2d: true,
-    scoreboard: true,
-    slowmo: false,
-  };
-
   function solveHomography(corners) {
     if (!corners || corners.length !== 4) return null;
     const src = [[-5.485, 0], [5.485, 0], [5.485, 23.77], [-5.485, 23.77]];
@@ -266,35 +220,39 @@
     const x = lerp(leg.x0, leg.x1, frac);
     const y = lerp(leg.y0, leg.y1, frac);
     const z = leg.phase === "flight"
-      ? (1 - u) * (leg.kind0 === "far_serve" ? 2.4 : 1.05) + Math.sin(Math.PI * u) * 1.45
+      ? (1 - u) * (leg.kind0 === "far_serve" ? 2.45 : 1.08) + Math.sin(Math.PI * u) * 1.48
       : Math.sin(Math.PI * u) * 1.15;
     return { x, y, z };
   }
 
-  function scoreForTime(c, t) {
-    const base = c.baseScore || { gY: 0, gO: 0, pY: 0, pO: 0 };
-    let pY = base.pY, pO = base.pO, gY = base.gY, gO = base.gO;
-    let curPt = null;
-    for (const ap of (c.autoPoints || [])) {
-      if (t >= ap.start && t <= ap.end) curPt = ap;
-      if (t >= ap.t1 && ap.auto_winner !== "fault") {
-        if (ap.auto_winner === "you") pY++;
-        else if (ap.auto_winner === "opponent") pO++;
-      }
-    }
-    const lbl = (a, b) => {
-      const n = ["0", "15", "30", "40"];
-      if (a >= 3 && b >= 3) return a === b ? ["40", "40"] : a > b ? ["AD", "40"] : ["40", "AD"];
-      return [n[Math.min(3, a)], n[Math.min(3, b)]];
-    };
-    const [lY, lO] = lbl(pY, pO);
-    return { gY, gO, lY, lO, curPt };
+  function singlesMarginMeters(x, y) {
+    const dx = 4.115 - Math.abs(x);
+    const dy = Math.min(y, 23.77 - y);
+    return Math.min(dx, dy);
   }
 
-  function drawArCourtMesh(ctx, vx, vy, vw, vh) {
-    if (!H_mat) return;
+  // =========================================================================
+  // 3. ADDITIVE OPTICAL WAVEGUIDE RENDERING PRIMITIVES
+  // =========================================================================
+  function drawOpticalCourtPlane(ctx, vx, vy, vw, vh, reveal) {
+    if (!H_mat || reveal <= 0.01) return;
+    const minY = lerp(24.2, -0.4, reveal);
+    const clipSeg = (x1, y1, x2, y2) => {
+      if (y1 < minY && y2 < minY) return null;
+      let ax = x1, ay = y1, bx = x2, by = y2;
+      if (ay < minY) {
+        const u = (minY - ay) / Math.max(1e-5, by - ay);
+        ax = lerp(ax, bx, u); ay = minY;
+      } else if (by < minY) {
+        const u = (minY - by) / Math.max(1e-5, ay - by);
+        bx = lerp(bx, ax, u); by = minY;
+      }
+      return [ax, ay, bx, by];
+    };
     const seg = (x1, y1, x2, y2, lw, col) => {
-      const a = projNorm(x1, y1), b = projNorm(x2, y2);
+      const clipped = clipSeg(x1, y1, x2, y2);
+      if (!clipped) return;
+      const a = projNorm(clipped[0], clipped[1]), b = projNorm(clipped[2], clipped[3]);
       if (!a || !b) return;
       ctx.strokeStyle = col;
       ctx.lineWidth = lw;
@@ -303,94 +261,141 @@
       ctx.lineTo(vx + b[0] * vw, vy + b[1] * vh);
       ctx.stroke();
     };
-    ctx.save();
-    // Subtle translucent AR singles court floor tint
-    const p1 = projNorm(-4.115, 0), p2 = projNorm(4.115, 0), p3 = projNorm(4.115, 23.77), p4 = projNorm(-4.115, 23.77);
-    if (p1 && p2 && p3 && p4) {
-      ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
-      ctx.beginPath();
-      ctx.moveTo(vx + p1[0] * vw, vy + p1[1] * vh);
-      ctx.lineTo(vx + p2[0] * vw, vy + p2[1] * vh);
-      ctx.lineTo(vx + p3[0] * vw, vy + p3[1] * vh);
-      ctx.lineTo(vx + p4[0] * vw, vy + p4[1] * vh);
-      ctx.closePath();
-      ctx.fill();
-    }
-    const lineCol = "rgba(192, 255, 56, 0.52)";
-    const subCol = "rgba(56, 189, 248, 0.42)";
-    seg(-5.485, 0, 5.485, 0, 1.5, lineCol);
-    seg(-5.485, 23.77, 5.485, 23.77, 1.2, lineCol);
-    seg(-5.485, 0, -5.485, 23.77, 1.2, subCol);
-    seg(5.485, 0, 5.485, 23.77, 1.2, subCol);
-    seg(-4.115, 0, -4.115, 23.77, 1.4, lineCol);
-    seg(4.115, 0, 4.115, 23.77, 1.4, lineCol);
-    seg(-4.115, 5.485, 4.115, 5.485, 1.2, subCol);
-    seg(-4.115, 18.285, 4.115, 18.285, 1.2, subCol);
-    seg(0, 5.485, 0, 18.285, 1.2, subCol);
 
-    // 4 glowing calibration corner brackets
-    const cornerR = Math.max(2.6, 4.5 * clamp(vw / 960, 0.55, 1.1));
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    const primary = `rgba(218, 246, 255, ${(0.34 * reveal).toFixed(3)})`;
+    const secondary = `rgba(125, 211, 252, ${(0.24 * reveal).toFixed(3)})`;
+    const netGlow = `rgba(196, 255, 77, ${(0.30 * reveal).toFixed(3)})`;
+
+    seg(-5.485, 0, 5.485, 0, 1.05, primary);
+    seg(-5.485, 23.77, 5.485, 23.77, 0.95, primary);
+    seg(-5.485, 0, -5.485, 23.77, 0.85, secondary);
+    seg(5.485, 0, 5.485, 23.77, 0.85, secondary);
+    seg(-4.115, 0, -4.115, 23.77, 1.0, primary);
+    seg(4.115, 0, 4.115, 23.77, 1.0, primary);
+    seg(-4.115, 5.485, 4.115, 5.485, 0.85, secondary);
+    seg(-4.115, 18.285, 4.115, 18.285, 0.85, secondary);
+    seg(0, 5.485, 0, 18.285, 0.85, secondary);
+
+    if (11.885 >= minY) {
+      const nL = projNorm(-5.485, 11.885, 0.914), nR = projNorm(5.485, 11.885, 0.914);
+      if (nL && nR) {
+        ctx.strokeStyle = netGlow;
+        ctx.lineWidth = 0.95;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(vx + nL[0] * vw, vy + nL[1] * vh);
+        ctx.lineTo(vx + nR[0] * vw, vy + nR[1] * vh);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Active optical calibration laser beam while scanning
+    if (reveal > 0.02 && reveal < 0.98) {
+      const scanY = clamp(minY, 0, 23.77);
+      const sL = projNorm(-6.2, scanY, 0), sR = projNorm(6.2, scanY, 0);
+      if (sL && sR) {
+        ctx.shadowColor = "#7dd3fc";
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = "rgba(196, 255, 77, 0.90)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(vx + sL[0] * vw, vy + sL[1] * vh);
+        ctx.lineTo(vx + sR[0] * vw, vy + sR[1] * vh);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    const tick = Math.max(3.5, 6.0 * clamp(vw / 1200, 0.5, 1.05));
     [[-5.485, 0], [5.485, 0], [5.485, 23.77], [-5.485, 23.77]].forEach(([cx, cy]) => {
+      if (cy < minY) return;
       const pt = projNorm(cx, cy);
       if (!pt) return;
       const x = vx + pt[0] * vw, y = vy + pt[1] * vh;
-      ctx.strokeStyle = "#c0ff38";
-      ctx.lineWidth = Math.max(1.4, 2 * clamp(vw / 960, 0.65, 1.0));
+      ctx.strokeStyle = "rgba(196, 255, 77, 0.85)";
+      ctx.lineWidth = 1.05;
       ctx.beginPath();
-      ctx.arc(x, y, cornerR, 0, Math.PI * 2);
+      ctx.moveTo(x - tick, y); ctx.lineTo(x + tick, y);
+      ctx.moveTo(x, y - tick); ctx.lineTo(x, y + tick);
       ctx.stroke();
     });
     ctx.restore();
   }
 
-  function drawArPlayerRings(ctx, vx, vy, vw, vh, players) {
-    if (!H_mat) return;
-    const drawOne = (p, color, label) => {
+  function drawOpticalPlayers(ctx, vx, vy, vw, vh, players, reveal, showTags = true, visW = 0, visH = 0) {
+    if (!H_mat || reveal <= 0.15) return;
+    const minX = Math.max(vx, 0), maxX = visW > 0 ? Math.min(vx + vw, visW) : vx + vw;
+    const minY = Math.max(vy, 0), maxY = visH > 0 ? Math.min(vy + vh, visH) : vy + vh;
+    const drawOne = (p, rgb, label) => {
       if (!p) return;
       const uv = projNorm(p.x, p.y, 0);
       if (!uv) return;
       const rawX = vx + uv[0] * vw;
       const rawY = vy + uv[1] * vh;
-      const offCam = p.inf || rawX < vx + 12 || rawX > vx + vw - 12 || rawY > vy + vh - 8;
-      const rx = clamp(rawX, vx + 26, vx + vw - 26);
-      const ry = clamp(rawY, vy + 24, vy + vh - 22);
-      const rW = (p.y < 11.8 ? 22 : 11) * (vw / 960);
-      const rH = rW * 0.34;
+      const offCam = p.inf || rawX < minX + 16 || rawX > maxX - 16 || rawY > maxY - 12;
+      const rx = clamp(rawX, minX + 30, maxX - 30);
+      const ry = clamp(rawY, minY + 28, maxY - 26);
+      const rW = (p.y < 11.8 ? 25 : 12.5) * clamp(vw / 1100, 0.5, 1.15);
+      const rH = rW * 0.31;
+
       ctx.save();
-      if (offCam) ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+      ctx.globalAlpha = clamp((reveal - 0.15) / 0.35, 0, 1);
+      ctx.globalCompositeOperation = "lighter";
+
+      ctx.strokeStyle = `rgba(${rgb}, ${offCam ? 0.62 : 0.85})`;
+      ctx.lineWidth = 1.35;
+      if (offCam) ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.ellipse(rx, ry, rW, rH, 0, 0, Math.PI * 2);
+      ctx.ellipse(rx, ry, rW, rH, 0, -Math.PI * 0.15, Math.PI * 1.15);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(${rgb}, 0.24)`;
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, rW * 1.32, rH * 1.32, 0, Math.PI * 0.12, Math.PI * 0.88);
       ctx.stroke();
       ctx.setLineDash([]);
-      if (offCam) {
-        const bfs = Math.max(9.5, Math.round(vw * 0.013));
-        ctx.font = `600 ${bfs}px "Geist", system-ui, sans-serif`;
-        const txt = `${label} · inferred`;
+
+      if (offCam && showTags && vw >= 480) {
+        ctx.globalCompositeOperation = "source-over";
+        const fs = Math.max(9.5, Math.round(vw * 0.0092));
+        ctx.font = `500 ${fs}px "Geist Mono", ui-monospace, monospace`;
+        const txt = `${label} · INFERRED`;
         const tw = ctx.measureText(txt).width;
-        const bw = tw + 16, bh = 20;
-        const bx = clamp(rx, vx + bw * 0.5 + 8, vx + vw - bw * 0.5 - 8);
-        const by = clamp(ry - 26, vy + 8, vy + vh - bh - 6);
-        roundRect(ctx, bx - bw * 0.5, by, bw, bh, 999);
-        ctx.fillStyle = "rgba(6, 9, 15, 0.86)";
+        const bx = clamp(rx, minX + tw * 0.5 + 18, maxX - tw * 0.5 - 18);
+        const by = clamp(ry - 24, minY + 18, maxY - 22);
+        roundRect(ctx, bx - tw * 0.5 - 8, by - 9, tw + 16, 18, 4);
+        ctx.fillStyle = "rgba(5, 8, 14, 0.56)";
         ctx.fill();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = `rgba(${rgb}, 0.44)`;
+        ctx.lineWidth = 0.8;
         ctx.stroke();
-        ctx.fillStyle = color;
+        ctx.fillStyle = `rgba(${rgb}, 0.95)`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(txt, bx, by + bh * 0.5 + 0.5);
+        ctx.fillText(txt, bx, by + 0.5);
       }
       ctx.restore();
     };
-    drawOne(players.near, "#c0ff38", clip.players[0]);
-    drawOne(players.far, "#fb7185", clip.players[1]);
+    drawOne(players.near, "196, 255, 77", clip.players[0]);
+    drawOne(players.far, "125, 211, 252", clip.players[1]);
   }
 
-  function drawArBallComet(ctx, vx, vy, vw, vh, t) {
+  function drawOpticalBallAndBounces(ctx, vx, vy, vw, vh, t, reveal, showCallouts = true) {
+    if (reveal <= 0.05) return;
     const ballPx = clip.ballPx || [];
+    const legs = clip.ballLegs || [];
+    const curLeg = legs.find((l) => t >= l.t0 && t <= l.t1);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = clamp(reveal, 0, 1);
+
+    let headPx = null;
     let drewPixel = false;
     if (ballPx.length > 0) {
       let lo = 0, hi = ballPx.length - 1;
@@ -403,225 +408,278 @@
         const trail = [];
         for (let i = lo; i >= 0; i--) {
           const p = ballPx[i];
-          if (t - p[0] > 0.44) break;
+          if (t - p[0] > 0.46) break;
           if (p[3] !== tid && trail.length > 0 && t - p[0] > 0.16) break;
           trail.push(p);
         }
         trail.reverse();
         if (trail.length >= 2) {
           drewPixel = true;
+          const baseScale = clamp(vw / 1000, 0.5, 1.25);
           for (let i = 1; i < trail.length; i++) {
             const a = trail[i - 1], b = trail[i];
             if (Math.hypot((b[1] - a[1]) * vw, (b[2] - a[2]) * vh) > vw * 0.16) continue;
             const frac = i / (trail.length - 1);
-            ctx.strokeStyle = `rgba(192,255,56,${0.12 + 0.86 * frac * frac})`;
-            ctx.lineWidth = Math.max(1.6, (1.6 + 6.0 * frac) * (vw / 800));
+            ctx.strokeStyle = `rgba(196, 255, 77, ${(0.06 + 0.30 * frac * frac).toFixed(3)})`;
+            ctx.lineWidth = (3.4 + 8.2 * frac) * baseScale;
             ctx.lineCap = "round";
             ctx.beginPath();
             ctx.moveTo(vx + a[1] * vw, vy + a[2] * vh);
             ctx.lineTo(vx + b[1] * vw, vy + b[2] * vh);
             ctx.stroke();
+
+            ctx.strokeStyle = `rgba(244, 255, 194, ${(0.14 + 0.84 * frac * frac).toFixed(3)})`;
+            ctx.lineWidth = (0.85 + 2.3 * frac) * baseScale;
+            ctx.beginPath();
+            ctx.moveTo(vx + a[1] * vw, vy + a[2] * vh);
+            ctx.lineTo(vx + b[1] * vw, vy + b[2] * vh);
+            ctx.stroke();
           }
-          const head = trail[trail.length - 1];
-          ctx.fillStyle = "#ecff70";
-          ctx.shadowColor = "#c0ff38";
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(vx + head[1] * vw, vy + head[2] * vh, Math.max(3.2, 4.8 * (vw / 800)), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        }
-      }
-    }
-    // Exact 3D homography-projected flight arc fallback (for clips without cached raw pixels, e.g., Jodar)
-    const legs = clip.ballLegs || [];
-    if (!drewPixel && H_mat) {
-      const curLeg = legs.find((l) => t >= l.t0 && t <= l.t1);
-      if (curLeg) {
-        const pts = [];
-        for (let k = 18; k >= 0; k--) {
-          const tk = t - (k / 18) * 0.38;
-          if (tk < curLeg.t0) continue;
-          const b3 = legBallAt(curLeg, tk);
-          const uv = projNorm(b3.x, b3.y, b3.z);
-          if (uv) pts.push({ u: uv[0], v: uv[1], frac: 1 - k / 18 });
-        }
-        const rgb = curLeg.dir === "out" ? "192,255,56" : "56,189,248";
-        for (let i = 1; i < pts.length; i++) {
-          const a = pts[i - 1], b = pts[i];
-          ctx.strokeStyle = `rgba(${rgb},${0.1 + 0.86 * b.frac * b.frac})`;
-          ctx.lineWidth = Math.max(1.6, (1.6 + 5.8 * b.frac) * (vw / 800));
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(vx + a.u * vw, vy + a.v * vh);
-          ctx.lineTo(vx + b.u * vw, vy + b.v * vh);
-          ctx.stroke();
-        }
-        if (pts.length) {
-          const hd = pts[pts.length - 1];
-          ctx.fillStyle = curLeg.dir === "out" ? "#ecff70" : "#7dd3fc";
-          ctx.shadowColor = curLeg.dir === "out" ? "#c0ff38" : "#38bdf8";
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(vx + hd.u * vw, vy + hd.v * vh, Math.max(3.2, 4.8 * (vw / 800)), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.shadowBlur = 0;
+          const hd = trail[trail.length - 1];
+          headPx = [vx + hd[1] * vw, vy + hd[2] * vh];
         }
       }
     }
 
-    // Ground-projected 3D bounce impact shockwave rings + IN/OUT check
+    const curBall3D = curLeg ? legBallAt(curLeg, t) : null;
+    if (!drewPixel && curLeg && H_mat) {
+      const pts = [];
+      for (let k = 20; k >= 0; k--) {
+        const tk = t - (k / 20) * 0.42;
+        if (tk < curLeg.t0) continue;
+        const b3 = legBallAt(curLeg, tk);
+        const uv = projNorm(b3.x, b3.y, b3.z);
+        if (uv) pts.push({ u: uv[0], v: uv[1], frac: 1 - k / 20 });
+      }
+      const rgb = curLeg.dir === "out" ? "196, 255, 77" : "125, 211, 252";
+      const baseScale = clamp(vw / 1000, 0.5, 1.25);
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        ctx.strokeStyle = `rgba(${rgb}, ${(0.06 + 0.28 * b.frac * b.frac).toFixed(3)})`;
+        ctx.lineWidth = (3.4 + 7.8 * b.frac) * baseScale;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(vx + a.u * vw, vy + a.v * vh);
+        ctx.lineTo(vx + b.u * vw, vy + b.v * vh);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(240, 252, 255, ${(0.14 + 0.84 * b.frac * b.frac).toFixed(3)})`;
+        ctx.lineWidth = (0.85 + 2.1 * b.frac) * baseScale;
+        ctx.beginPath();
+        ctx.moveTo(vx + a.u * vw, vy + a.v * vh);
+        ctx.lineTo(vx + b.u * vw, vy + b.v * vh);
+        ctx.stroke();
+      }
+      if (pts.length) {
+        const hd = pts[pts.length - 1];
+        headPx = [vx + hd.u * vw, vy + hd.v * vh];
+      }
+    }
+
+    // 3D altitude drop-line from airborne ball straight down to court surface
+    if (curBall3D && curBall3D.z > 0.15 && H_mat) {
+      const groundUv = projNorm(curBall3D.x, curBall3D.y, 0);
+      const airUv = headPx ? null : projNorm(curBall3D.x, curBall3D.y, curBall3D.z);
+      const ax = headPx ? headPx[0] : (airUv ? vx + airUv[0] * vw : null);
+      const ay = headPx ? headPx[1] : (airUv ? vy + airUv[1] * vh : null);
+      if (groundUv && ax != null) {
+        const gx = vx + groundUv[0] * vw, gy = vy + groundUv[1] * vh;
+        if (gy > ay + 6 && Math.abs(gx - ax) < vw * 0.12) {
+          ctx.strokeStyle = "rgba(220, 244, 255, 0.36)";
+          ctx.lineWidth = 0.9;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(gx, gy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(125, 211, 252, 0.65)";
+          ctx.beginPath();
+          ctx.ellipse(gx, gy, 3.4, 1.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    if (headPx) {
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "#c4ff4d";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(headPx[0], headPx[1], Math.max(2.4, 3.6 * clamp(vw / 1000, 0.55, 1.15)), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
     if (H_mat) {
       for (const ev of (clip.rallyEvents || [])) {
         if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
         const age = t - ev.t;
-        if (age < 0 || age > 0.72) continue;
-        const uv = projNorm(ev.x, ev.y, 0.02);
+        if (age < 0 || age > 1.1) continue;
+        const uv = projNorm(ev.x, ev.y, 0.01);
         if (!uv) continue;
         const bx = vx + uv[0] * vw, by = vy + uv[1] * vh;
-        const f = age / 0.72;
-        const isIn = Math.abs(ev.x) <= 4.30 && ev.y >= -0.18 && ev.y <= 23.95;
-        const col = isIn ? (ev.kind === "far_bounce" ? "192,255,56" : "56,189,248") : "251,113,133";
-        ctx.strokeStyle = `rgba(${col},${1 - f})`;
-        ctx.lineWidth = 2.2;
+        const f = clamp(age / 0.95, 0, 1);
+        const fade = clamp(1 - age / 1.1, 0, 1);
+        const margin = singlesMarginMeters(ev.x, ev.y);
+        const isIn = margin >= -0.05;
+        const rgb = isIn ? "196, 255, 77" : "251, 113, 133";
+        const s = clamp(vw / 1000, 0.5, 1.15);
+
+        ctx.strokeStyle = `rgba(${rgb}, ${(fade * 0.9).toFixed(3)})`;
+        ctx.lineWidth = 1.35;
         ctx.beginPath();
-        ctx.ellipse(bx, by, (6 + f * 24) * (vw / 800), (2.4 + f * 9) * (vw / 800), 0, 0, Math.PI * 2);
+        ctx.ellipse(bx, by, (5 + f * 24) * s, (2 + f * 8.5) * s, 0, 0, Math.PI * 2);
         ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(fade * 0.45).toFixed(3)})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, (2 + f * 12) * s, (0.9 + f * 4.2) * s, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (showCallouts && age > 0.04 && age < 0.92 && vw >= 540) {
+          ctx.save();
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = fade * 0.94;
+          const distCm = Math.abs(Math.round(margin * 100));
+          const callTxt = isIn ? (distCm < 120 ? `IN · ${distCm} cm` : "IN") : `OUT · ${distCm} cm`;
+          const fs = Math.max(9.5, Math.round(vw * 0.0086));
+          ctx.font = `500 ${fs}px "Geist Mono", ui-monospace, monospace`;
+          const lx = bx + 16 * s, ly = by - 14 * s;
+          ctx.strokeStyle = `rgba(${rgb}, 0.65)`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(bx + 3, by - 2);
+          ctx.lineTo(lx - 2, ly);
+          ctx.stroke();
+          ctx.fillStyle = `rgba(${rgb}, 0.96)`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(callTxt, lx + 2, ly);
+          ctx.restore();
+        }
       }
     }
+    ctx.restore();
   }
 
-  function drawArSpeedCallout(ctx, vx, vy, vw, vh, t, score) {
+  function drawOpticalSpeedLeader(ctx, vx, vy, vw, vh, t, reveal, visW = 0, visH = 0) {
+    if (!H_mat || reveal <= 0.15) return;
+    const minX = Math.max(vx, 0), maxX = visW > 0 ? Math.min(vx + vw, visW) : vx + vw;
+    const minY = Math.max(vy, 0), maxY = visH > 0 ? Math.min(vy + vh, visH) : vy + vh;
     let active = null;
     for (const r of (clip.reps || [])) {
-      if (typeof r.speed_mph === "number" && t >= r.hit && t <= r.hit + 1.55) {
-        active = { mph: Math.round(r.speed_mph), label: (r.stroke || "Shot"), age: t - r.hit, x: r.court_x, y: r.court_y, by: "you" };
+      if (typeof r.speed_mph === "number" && t >= r.hit && t <= r.hit + 1.65) {
+        active = { mph: Math.round(r.speed_mph), label: (r.stroke || "SHOT").toUpperCase(), age: t - r.hit, x: r.court_x, y: r.court_y, isNear: true };
         break;
       }
     }
-    if (!active && score.curPt && score.curPt.opp_serve_mph && t >= score.curPt.t0 && t <= score.curPt.t0 + 1.55) {
-      active = { mph: score.curPt.opp_serve_mph, label: "Serve", age: t - score.curPt.t0, x: 0, y: 23.7, by: "opp" };
+    if (!active) {
+      for (const ev of (clip.rallyEvents || [])) {
+        if (typeof ev.speed_mph === "number" && ev.speed_mph >= 38 && t >= ev.t && t <= ev.t + 1.45) {
+          const lbl = ev.kind === "far_serve" ? "SERVE" : (ev.kind === "near_hit" ? "STROKE" : "RETURN");
+          active = { mph: Math.round(ev.speed_mph), label: lbl, age: t - ev.t, x: ev.x, y: ev.y, isNear: ev.kind === "near_hit" };
+          break;
+        }
+      }
     }
     if (!active) return;
+
+    lastSpeedText = `${active.mph} mph`;
     const a = active.age;
-    const alpha = a < 0.14 ? a / 0.14 : a > 1.2 ? (1.55 - a) / 0.35 : 1;
-    const name = active.label.charAt(0).toUpperCase() + active.label.slice(1);
-    const txt = `${active.mph} mph ${name}`;
-    const fs = Math.max(12, Math.round(vw * 0.021));
+    const alpha = (a < 0.12 ? a / 0.12 : a > 1.1 ? (1.55 - a) / 0.45 : 1) * clamp(reveal, 0, 1);
+    if (alpha <= 0.02) return;
+
+    const uv = projNorm(active.x ?? 0, active.y ?? (active.isNear ? 1.5 : 22), 1.9);
+    if (!uv) return;
+    const ax = clamp(vx + uv[0] * vw, minX + 40, maxX - 40);
+    const ay = clamp(vy + uv[1] * vh, minY + 70, maxY - 60);
+
+    const dir = ax > (minX + maxX) * 0.55 ? -1 : 1;
+    const leadW = Math.max(22, (maxX - minX) * 0.032);
+    const tx = clamp(ax + dir * leadW, minX + 104, maxX - 104);
+    const ty = clamp(ay - 26, minY + 64, maxY - 68);
+    const accent = active.isNear ? "#c4ff4d" : "#7dd3fc";
+
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
-    ctx.font = `700 ${fs}px "Geist", system-ui, sans-serif`;
-    const tw = ctx.measureText(txt).width;
-    const pw = tw + 22, ph = fs + 14;
-    let px = vx + vw * 0.5, py = vy + vh * (active.by === "you" ? 0.65 : 0.28);
-    if (H_mat && active.x != null && active.y != null) {
-      const uv = projNorm(active.x, active.y, 2.2);
-      if (uv) {
-        px = clamp(vx + uv[0] * vw, vx + pw * 0.58, vx + vw - pw * 0.58);
-        py = clamp(vy + uv[1] * vh - 16, vy + ph, vy + vh - ph * 1.4);
-      }
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.arc(ax, ay, 2.8, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(ax + dir * 3, ay - 2);
+    ctx.lineTo(tx, ty);
+    ctx.lineTo(tx + dir * 62, ty);
+    ctx.stroke();
+
+    const bigFs = Math.max(14, Math.round(vw * 0.0165));
+    const smFs = Math.max(9, Math.round(vw * 0.0085));
+    ctx.textAlign = dir > 0 ? "left" : "right";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.78)";
+    ctx.shadowBlur = 10;
+
+    ctx.font = `600 ${bigFs}px "Geist", system-ui, sans-serif`;
+    ctx.fillStyle = "#f8fbff";
+    ctx.fillText(`${active.mph} MPH`, tx + dir * 4, ty - 7);
+
+    ctx.font = `500 ${smFs}px "Geist Mono", ui-monospace, monospace`;
+    ctx.fillStyle = accent;
+    ctx.fillText(active.label, tx + dir * 4, ty + smFs + 3);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 4. TRANSLUCENT FROSTED-GLASS 2D SPATIAL COURT
+  // =========================================================================
+  function drawGlassMiniCourt(t) {
+    if (!miniCanvas || !clip) return;
+    const rect = miniCanvas.getBoundingClientRect();
+    if (rect.width < 16 || rect.height < 16) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
+    if (miniCanvas.width !== tw || miniCanvas.height !== th) {
+      miniCanvas.width = tw;
+      miniCanvas.height = th;
     }
-    roundRect(ctx, px - pw / 2, py - ph / 2, pw, ph, 999);
-    ctx.fillStyle = "rgba(6, 9, 15, 0.88)";
-    ctx.fill();
-    ctx.strokeStyle = active.by === "you" ? "#c0ff38" : "#38bdf8";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    ctx.fillStyle = active.by === "you" ? "#d9ff7a" : "#7dd3fc";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(txt, px, py + 0.5);
-    ctx.restore();
-  }
+    const ctx = miniCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+    ctx.clearRect(0, 0, W, H);
 
-  function drawScorebug(ctx, x, y, sc, score) {
-    const w = 212 * sc, h = 56 * sc;
-    ctx.save();
-    roundRect(ctx, x, y, w, h, 10 * sc);
-    ctx.fillStyle = "rgba(6, 9, 15, 0.86)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    const padX = W * 0.14, padY = H * 0.11;
+    const cw = W - padX * 2, ch = H - padY * 2;
+    const mx = (xm) => padX + ((clamp(xm, -6.4, 6.4) + 5.485) / 10.97) * cw;
+    const my = (ym) => padY + ((23.77 - clamp(ym, -3.5, 27.5)) / 23.77) * ch;
 
-    ctx.fillStyle = "rgba(192, 255, 56, 0.14)";
-    roundRect(ctx, x, y, w, 16 * sc, 10 * sc);
-    ctx.fill();
-    ctx.font = `700 ${Math.round(9 * sc)}px "Geist", system-ui, sans-serif`;
-    ctx.fillStyle = "#c0ff38";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillText("Kinema Match Vision", x + 10 * sc, y + 8.5 * sc);
-    ctx.fillStyle = "rgba(242, 245, 249, 0.72)";
-    ctx.textAlign = "right";
-    ctx.fillText(score.curPt ? `${score.curPt.shots} shots` : "Set 1", x + w - 10 * sc, y + 8.5 * sc);
+    ctx.fillStyle = "rgba(125, 211, 252, 0.06)";
+    ctx.fillRect(padX, padY, cw, ch);
 
-    const rowH = (h - 17 * sc) / 2;
-    const srv = score.curPt?.server;
-    const rows = [
-      { name: clip.players[0], g: score.gY, p: score.lY, serve: srv === "you", accent: "#c0ff38" },
-      { name: clip.players[1], g: score.gO, p: score.lO, serve: srv === "opponent", accent: "#ffffff" },
-    ];
-    rows.forEach((r, idx) => {
-      const ry = y + 17 * sc + idx * rowH + rowH * 0.5;
-      if (r.serve) {
-        ctx.fillStyle = "#c0ff38";
-        ctx.beginPath();
-        ctx.arc(x + 10 * sc, ry, 2.5 * sc, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.font = `700 ${Math.round(10.5 * sc)}px "Geist", system-ui, sans-serif`;
-      ctx.fillStyle = "#f2f5f9";
-      ctx.textAlign = "left";
-      ctx.fillText(r.name, x + 17 * sc, ry);
-      ctx.fillStyle = "#9aa7b8";
-      ctx.textAlign = "right";
-      ctx.fillText(String(r.g), x + w - 36 * sc, ry);
-      ctx.fillStyle = r.accent;
-      ctx.fillText(r.p, x + w - 10 * sc, ry);
-    });
-    ctx.restore();
-  }
-
-  function drawMiniCourt2D(ctx, x, y, w, h, t, alpha = 0.90) {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    roundRect(ctx, x, y, w, h, 10);
-    ctx.fillStyle = "#0e241b";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    const padX = w * 0.14, padY = h * 0.12;
-    const cw = w - padX * 2, ch = h - padY * 2;
-    const mx = (xm) => x + padX + ((clamp(xm, -6.4, 6.4) + 5.485) / 10.97) * cw;
-    const my = (ym) => y + padY + ((23.77 - clamp(ym, -3.5, 27.5)) / 23.77) * ch;
-
-    ctx.fillStyle = "#1c4a82";
-    ctx.fillRect(x + padX, y + padY, cw, ch);
-    ctx.strokeStyle = "rgba(240, 246, 255, 0.88)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(x + padX, y + padY, cw, ch);
+    ctx.strokeStyle = "rgba(230, 244, 255, 0.42)";
+    ctx.lineWidth = 0.9;
+    ctx.strokeRect(padX, padY, cw, ch);
 
     const sl = mx(-4.115), sr = mx(4.115), mid = mx(0);
     const ny1 = my(5.485), ny2 = my(18.285), netY = my(11.885);
     ctx.beginPath();
-    ctx.moveTo(sl, y + padY); ctx.lineTo(sl, y + padY + ch);
-    ctx.moveTo(sr, y + padY); ctx.lineTo(sr, y + padY + ch);
+    ctx.moveTo(sl, padY); ctx.lineTo(sl, padY + ch);
+    ctx.moveTo(sr, padY); ctx.lineTo(sr, padY + ch);
     ctx.moveTo(sl, ny1); ctx.lineTo(sr, ny1);
     ctx.moveTo(sl, ny2); ctx.lineTo(sr, ny2);
     ctx.moveTo(mid, ny1); ctx.lineTo(mid, ny2);
     ctx.stroke();
-    ctx.setLineDash([3, 2]);
-    ctx.strokeStyle = "#93c5fd";
-    ctx.beginPath(); ctx.moveTo(x + padX - 4, netY); ctx.lineTo(x + padX + cw + 4, netY); ctx.stroke();
+
+    ctx.setLineDash([2.5, 2.5]);
+    ctx.strokeStyle = "rgba(196, 255, 77, 0.45)";
+    ctx.beginPath(); ctx.moveTo(padX - 4, netY); ctx.lineTo(padX + cw + 4, netY); ctx.stroke();
     ctx.setLineDash([]);
 
     const samples = clip.samples || [];
     const legs = clip.ballLegs || [];
 
-    // 2.5s live player trails
     const drawTrail = (xk, yk, rgb) => {
       let prev = null;
       for (const s of samples) {
@@ -629,8 +687,8 @@
         if (t - s.t > 2.5 || s[xk] == null) { prev = null; continue; }
         if (prev && s.t - prev.t <= 1.25) {
           const frac = clamp(1 - (t - s.t) / 2.5, 0, 1);
-          ctx.strokeStyle = `rgba(${rgb},${0.12 + 0.62 * frac})`;
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.10 + 0.55 * frac).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(mx(prev[xk]), my(prev[yk]));
           ctx.lineTo(mx(s[xk]), my(s[yk]));
@@ -639,10 +697,9 @@
         prev = s;
       }
     };
-    drawTrail("nx", "ny", "192,255,56");
-    drawTrail("fx", "fy", "251,113,133");
+    drawTrail("nx", "ny", "196, 255, 77");
+    drawTrail("fx", "fy", "125, 211, 252");
 
-    // Live extending two-way ball trajectories
     let curLeg = null, lastLeg = null;
     for (const l of legs) {
       if (t >= l.t0 && t <= l.t1) { curLeg = l; break; }
@@ -655,37 +712,40 @@
         const isCur = l === curLeg;
         const b = isCur ? legBallAt(l, t) : { x: l.x1, y: l.y1 };
         ctx.strokeStyle = l.dir === "out"
-          ? (isCur ? "#c0ff38" : "rgba(192,255,56,0.36)")
-          : (isCur ? "#38bdf8" : "rgba(56,189,248,0.36)");
-        ctx.lineWidth = isCur ? 2.2 : 1.2;
-        if (l.phase === "rebound") ctx.setLineDash([3, 2]);
+          ? (isCur ? "#c4ff4d" : "rgba(196, 255, 77, 0.30)")
+          : (isCur ? "#7dd3fc" : "rgba(125, 211, 252, 0.30)");
+        ctx.lineWidth = isCur ? 1.8 : 1.0;
+        if (l.phase === "rebound") ctx.setLineDash([2.5, 2]);
         ctx.beginPath(); ctx.moveTo(mx(l.x0), my(l.y0)); ctx.lineTo(mx(b.x), my(b.y)); ctx.stroke();
         ctx.setLineDash([]);
         if (l.phase === "flight" && t >= l.t1) {
-          ctx.fillStyle = l.dir === "out" ? "#facc15" : "#38bdf8";
-          ctx.beginPath(); ctx.arc(mx(l.x1), my(l.y1), 2.7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = l.dir === "out" ? "#c4ff4d" : "#7dd3fc";
+          ctx.beginPath(); ctx.arc(mx(l.x1), my(l.y1), 2.1, 0, Math.PI * 2); ctx.fill();
         }
         if (isCur) {
-          ctx.fillStyle = "#ecff70";
-          ctx.beginPath(); ctx.arc(mx(b.x), my(b.y), 3.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = "#c4ff4d";
+          ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.arc(mx(b.x), my(b.y), 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
         }
       }
     }
 
     const { near, far } = getPlayersAt(samples, t);
     if (near) {
-      ctx.fillStyle = "#c0ff38"; ctx.strokeStyle = near.inf ? "#ffffff" : "#0a1204"; ctx.lineWidth = 1.5;
-      if (near.inf) ctx.setLineDash([2, 2]);
-      ctx.beginPath(); ctx.arc(mx(near.x), my(near.y), 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.fillStyle = "#c4ff4d";
+      ctx.beginPath(); ctx.arc(mx(near.x), my(near.y), 3.6, 0, Math.PI * 2); ctx.fill();
     }
     if (far) {
-      ctx.fillStyle = "#fb7185"; ctx.strokeStyle = "#0a1204"; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.arc(mx(far.x), my(far.y), 4.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#7dd3fc";
+      ctx.beginPath(); ctx.arc(mx(far.x), my(far.y), 3.4, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.restore();
   }
 
+  // =========================================================================
+  // 5. LIVE HERO OPTICAL PREVIEW + FULL-BLEED AR GLASSES STAGE
+  // =========================================================================
   function drawVideoSource(ctx, vx, vy, vw, vh) {
     if (arVideo.readyState >= 2 && arVideo.videoWidth > 0) {
       ctx.drawImage(arVideo, vx, vy, vw, vh);
@@ -708,19 +768,81 @@
     return false;
   }
 
+  function updateHudReadouts(t) {
+    if (!clip) return;
+    let shotIdx = 0;
+    for (const ev of (clip.rallyEvents || [])) {
+      if (ev.t <= t && (ev.kind === "far_serve" || ev.kind === "near_hit" || ev.kind === "far_hit")) shotIdx++;
+    }
+    const totalShots = (clip.autoPoints && clip.autoPoints[0] && clip.autoPoints[0].shots) || 8;
+    let spd = null;
+    for (const r of (clip.reps || [])) {
+      if (typeof r.speed_mph === "number" && r.hit <= t) spd = Math.round(r.speed_mph);
+    }
+    for (const ev of (clip.rallyEvents || [])) {
+      if (typeof ev.speed_mph === "number" && ev.t <= t && ev.speed_mph >= 38) {
+        if (!spd || ev.t > 1.0) spd = Math.round(ev.speed_mph);
+      }
+    }
+    const spdStr = spd ? `${spd} mph` : (lastSpeedText || "--");
+    if (hudMatch) hudMatch.textContent = `${clip.players[0]} vs ${clip.players[1]}`;
+    if (hudRally) hudRally.textContent = `${String(Math.min(shotIdx, totalShots)).padStart(2, "0")} / ${String(totalShots).padStart(2, "0")}`;
+    if (hudSpeed) hudSpeed.textContent = spdStr;
+    if (heroHudSpeed) heroHudSpeed.textContent = spdStr;
+    if (hudLock) hudLock.textContent = clip.id === "jodar" ? "97.2%" : "98.6%";
+    if (hudStatusDot) hudStatusDot.classList.toggle("locked", scanSweep > 0.35);
+  }
+
+  function drawHeroPreview(t, players) {
+    if (!heroCanvas || !clip || !heroVisible) return;
+    const rect = heroCanvas.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
+    if (heroCanvas.width !== tw || heroCanvas.height !== th) {
+      heroCanvas.width = tw;
+      heroCanvas.height = th;
+    }
+    const ctx = heroCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height;
+
+    const srcW = arVideo.videoWidth || (posterImg && posterImg.naturalWidth) || 1280;
+    const srcH = arVideo.videoHeight || (posterImg && posterImg.naturalHeight) || 720;
+    const scale = Math.max(W / srcW, H / srcH);
+    const vw = srcW * scale, vh = srcH * scale;
+    const vx = (W - vw) * 0.5, vy = (H - vh) * 0.5;
+
+    ctx.fillStyle = "#05070b";
+    ctx.fillRect(0, 0, W, H);
+    drawVideoSource(ctx, vx, vy, vw, vh);
+    drawOpticalCourtPlane(ctx, vx, vy, vw, vh, 1);
+    drawOpticalPlayers(ctx, vx, vy, vw, vh, players, 1, false);
+    drawOpticalBallAndBounces(ctx, vx, vy, vw, vh, t, 1, false);
+  }
+
   function drawArStage() {
-    if (!arCanvas || !clip) return;
+    if (!clip) return;
+    const t = arVideo.currentTime || 0;
+    const dur = arVideo.duration || clip.duration || 12;
+    const players = getPlayersAt(clip.samples, t);
+
+    drawHeroPreview(t, players);
+    updateHudReadouts(t);
+
+    if (!arCanvas || !visorVisible) return;
     const rect = arCanvas.getBoundingClientRect();
     if (rect.width < 20 || rect.height < 20) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
-    if (arCanvas.width !== tw || arCanvas.height !== th) { arCanvas.width = tw; arCanvas.height = th; }
+    if (arCanvas.width !== tw || arCanvas.height !== th) {
+      arCanvas.width = tw;
+      arCanvas.height = th;
+    }
     const ctx = arCanvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const W = rect.width, H = rect.height;
-    const t = arVideo.currentTime || 0;
-    const dur = arVideo.duration || clip.duration || 12;
     if (arScrub && !arScrub.matches(":active")) {
       arScrub.max = dur.toFixed(2);
       arScrub.value = t.toFixed(2);
@@ -729,103 +851,101 @@
       arTime.textContent = `0:${t < 10 ? "0" : ""}${t.toFixed(1)} / 0:${dur < 10 ? "0" : ""}${dur.toFixed(1)}`;
     }
 
-    ctx.fillStyle = "#04070b";
+    ctx.fillStyle = "#05070b";
     ctx.fillRect(0, 0, W, H);
-    const score = scoreForTime(clip, t);
-    const players = getPlayersAt(clip.samples, t);
+
     const srcW = arVideo.videoWidth || (posterImg && posterImg.naturalWidth) || 1280;
     const srcH = arVideo.videoHeight || (posterImg && posterImg.naturalHeight) || 720;
     const va = srcW / Math.max(1, srcH);
 
-    if (arMode === "vertical") {
-      // 9:16 Reels / Shorts Split Preview centered inside the 16:9 stage
-      const phH = H - 24;
-      const phW = Math.min(W - 24, phH * (9 / 16));
-      const px = (W - phW) * 0.5, py = (H - phH) * 0.5;
+    const worldDx = finePointer && !reduced ? curPtrX * 6 : 0;
+    const worldDy = finePointer && !reduced ? curPtrY * 4 : 0;
+
+    if (verticalMode) {
+      const phH = Math.min(H - 132, 680);
+      const phW = Math.min(W - 32, phH * (9 / 16));
+      const px = (W - phW) * 0.5, py = (H - phH) * 0.5 - 12;
       ctx.save();
-      roundRect(ctx, px, py, phW, phH, 22);
+      roundRect(ctx, px, py, phW, phH, 24);
       ctx.clip();
-      ctx.fillStyle = "#070c12";
+      ctx.fillStyle = "#060a10";
       ctx.fillRect(px, py, phW, phH);
 
-      const vidH = phH * 0.55;
+      const vidH = phH * 0.58;
       let vw = phW, vh = phW / va;
       let vx = px, vy = py + (vidH - vh) * 0.5;
       if (vh > vidH) { vh = vidH; vw = vh * va; vx = px + (phW - vw) * 0.5; vy = py; }
-      if (drawVideoSource(ctx, vx, vy, vw, vh)) {
-        if (layers.grid) drawArCourtMesh(ctx, vx, vy, vw, vh);
-        if (layers.players) drawArPlayerRings(ctx, vx, vy, vw, vh, players);
-        if (layers.comet) drawArBallComet(ctx, vx, vy, vw, vh, t);
-        if (layers.speed) drawArSpeedCallout(ctx, vx, vy, vw, vh, t, score);
+      if (drawVideoSource(ctx, vx, vy, vw, vh) && lensMode !== "raw") {
+        const rev = Math.max(0.85, scanSweep);
+        if (lensMode === "full") {
+          drawOpticalCourtPlane(ctx, vx, vy, vw, vh, rev);
+          drawOpticalPlayers(ctx, vx, vy, vw, vh, players, rev);
+        }
+        drawOpticalBallAndBounces(ctx, vx, vy, vw, vh, t, rev);
+        drawOpticalSpeedLeader(ctx, vx, vy, vw, vh, t, rev);
       }
 
-      // Dedicated middle 30% Broadcast HUD Dock
-      const dockY = py + vidH, dockH = phH * 0.31;
-      ctx.fillStyle = "#0b1420";
-      ctx.fillRect(px, dockY, phW, dockH);
-      ctx.strokeStyle = "rgba(192,255,56,0.28)";
-      ctx.beginPath(); ctx.moveTo(px, dockY); ctx.lineTo(px + phW, dockY); ctx.stroke();
-
-      const pad = 10;
-      const cw = layers.court2d ? phW * 0.36 : 0;
-      if (layers.court2d) drawMiniCourt2D(ctx, px + pad, dockY + pad, cw, dockH - pad * 2, t, 1.0);
-      const rx = px + pad + (layers.court2d ? cw + 8 : 0);
-      const rw = phW - (rx - px) - pad;
-      if (layers.scoreboard) drawScorebug(ctx, rx, dockY + pad, clamp(rw / 212, 0.62, 0.95), score);
-
-      // Bottom 14% IG / TikTok safe zone
-      const safeY = dockY + dockH;
-      ctx.fillStyle = "#060a0f";
-      ctx.fillRect(px, safeY, phW, phH - (safeY - py));
-      ctx.fillStyle = "rgba(242,245,249,0.55)";
-      ctx.font = '600 10px "Geist", system-ui, sans-serif';
-      ctx.textAlign = "left";
-      ctx.fillText("9:16 Reels / TikTok safe zone", px + 12, safeY + 20);
+      ctx.fillStyle = "rgba(242, 246, 255, 0.55)";
+      ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("9:16 REELS / SHORTS EXPORT VIEW", px + phW * 0.5, py + phH - 22);
       ctx.restore();
 
-      roundRect(ctx, px, py, phW, phH, 22);
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.lineWidth = 2;
+      roundRect(ctx, px, py, phW, phH, 24);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 1.2;
       ctx.stroke();
+      drawGlassMiniCourt(t);
       return;
     }
 
-    // Standard 16:9 Real-Footage AR Broadcast View
-    let vx = 0, vy = 0, vw = W, vh = H;
-    const ca = W / H;
-    if (va > ca) { vh = W / va; vy = (H - vh) * 0.5; }
-    else { vw = H * va; vx = (W - vw) * 0.5; }
+    const isPortrait = W / H < 0.82;
+    let vx, vy, vw, vh;
+    if (isPortrait) {
+      vw = W * 1.12;
+      vh = vw / va;
+      vx = (W - vw) * 0.5;
+      vy = (H - vh) * 0.43;
+    } else {
+      const scale = Math.max((W * 1.03) / srcW, (H * 1.03) / srcH);
+      vw = srcW * scale;
+      vh = srcH * scale;
+      vx = (W - vw) * 0.5 + worldDx;
+      vy = (H - vh) * 0.52 + worldDy;
+    }
+
     drawVideoSource(ctx, vx, vy, vw, vh);
 
-    if (layers.grid) drawArCourtMesh(ctx, vx, vy, vw, vh);
-    if (layers.players) drawArPlayerRings(ctx, vx, vy, vw, vh, players);
-    if (layers.comet) drawArBallComet(ctx, vx, vy, vw, vh, t);
-    if (layers.speed) drawArSpeedCallout(ctx, vx, vy, vw, vh, t, score);
-
-    // Subtle 2.5D HUD depth float with fine pointer
-    const hudDx = finePointer && !reduced ? curPtrX * 5 : 0;
-    const hudDy = finePointer && !reduced ? curPtrY * 3 : 0;
-    const compact = vw < 540;
-    const sc = clamp(vw / 780, compact ? 0.54 : 0.68, 1.12);
-    const inset = compact ? 10 : 16;
-    if (layers.scoreboard) drawScorebug(ctx, vx + inset + hudDx, vy + inset + hudDy, sc, score);
-    if (layers.court2d) {
-      const cw = vw * (compact ? 0.16 : 0.175), ch = vh * (compact ? 0.39 : 0.42);
-      drawMiniCourt2D(ctx, vx + vw - cw - inset - hudDx, vy + vh - ch - inset - hudDy, cw, ch, t, 0.90);
+    if (lensMode !== "raw") {
+      const ballRev = Math.max(0.45, scanSweep);
+      if (lensMode === "full") {
+        drawOpticalCourtPlane(ctx, vx, vy, vw, vh, scanSweep);
+        drawOpticalPlayers(ctx, vx, vy, vw, vh, players, scanSweep, true, W, H);
+      }
+      drawOpticalBallAndBounces(ctx, vx, vy, vw, vh, t, ballRev);
+      drawOpticalSpeedLeader(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
     }
+
+    drawGlassMiniCourt(t);
   }
 
-  function loadClip(id, autoplay = true) {
+  // =========================================================================
+  // 6. CONTROLS & LIFECYCLE
+  // =========================================================================
+  function loadClip(id, autoplay = true, triggerScan = false) {
     const next = clips.find((c) => c.id === id) || clips[0];
     if (!next) return;
     clip = next;
     H_mat = solveHomography(clip.corners);
     frameCacheValid = false;
+    lastSpeedText = clip.id === "jodar" ? "118 mph" : "83 mph";
     posterImg = new Image();
     if (clip.poster) posterImg.src = clip.poster;
+    if (triggerScan && !reduced) clipScanAnimStart = performance.now();
+
     clipButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.arClip === clip.id)));
     arVideo.src = clip.video;
-    arVideo.playbackRate = layers.slowmo ? 0.5 : 1.0;
+    arVideo.playbackRate = slowmo ? 0.5 : 1.0;
     arVideo.load();
     if (autoplay && !reduced) {
       arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
@@ -834,19 +954,16 @@
     }
   }
 
-  clipButtons.forEach((b) => b.addEventListener("click", () => loadClip(b.dataset.arClip, true)));
-  modeButtons.forEach((b) => b.addEventListener("click", () => {
-    arMode = b.dataset.arMode;
-    modeButtons.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.arMode === arMode)));
-    if (arViewport) arViewport.classList.toggle("mode-vertical", arMode === "vertical");
+  clipButtons.forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    loadClip(b.dataset.arClip, true, true);
   }));
-  switchEls.forEach((el) => {
-    el.addEventListener("change", () => {
-      const k = el.dataset.arLayer;
-      layers[k] = el.checked;
-      if (k === "slowmo") arVideo.playbackRate = layers.slowmo ? 0.5 : 1.0;
-    });
-  });
+
+  lensButtons.forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    lensMode = b.dataset.arLens;
+    lensButtons.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.arLens === lensMode)));
+  }));
 
   const togglePlay = () => {
     if (arVideo.paused) {
@@ -856,41 +973,74 @@
       if (arPlayBtn) arPlayBtn.textContent = "Play";
     }
   };
-  if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
-  if (arViewport) arViewport.addEventListener("click", togglePlay);
+  if (arPlayBtn) arPlayBtn.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
+  if (arCanvas) arCanvas.addEventListener("click", () => togglePlay());
   if (arScrub) arScrub.addEventListener("input", () => { arVideo.currentTime = parseFloat(arScrub.value); });
 
-  // Auto-play real footage muted when scrolled into view, pause when scrolled away
-  const arSection = document.getElementById("ar-demo");
-  if (arSection && !reduced) {
-    new IntersectionObserver(([e]) => {
-      if (!clip) return;
-      if (e.isIntersecting) {
-        arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
-      } else {
-        arVideo.pause();
-        if (arPlayBtn) arPlayBtn.textContent = "Play";
+  if (slowBtn) {
+    slowBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      slowmo = !slowmo;
+      slowBtn.setAttribute("aria-pressed", String(slowmo));
+      arVideo.playbackRate = slowmo ? 0.5 : 1.0;
+    });
+  }
+  if (formatBtn) {
+    formatBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      verticalMode = !verticalMode;
+      formatBtn.setAttribute("aria-pressed", String(verticalMode));
+      formatBtn.textContent = verticalMode ? "16:9" : "9:16";
+    });
+  }
+  if (fsBtn && visorStage) {
+    fsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (document.fullscreenElement === visorStage) {
+        document.exitFullscreen().catch(() => {});
+      } else if (visorStage.requestFullscreen) {
+        visorStage.requestFullscreen().catch(() => {});
       }
-    }, { threshold: 0.25 }).observe(arSection);
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const on = document.fullscreenElement === visorStage;
+      fsBtn.setAttribute("aria-pressed", String(on));
+      fsBtn.textContent = on ? "Exit AR" : "Fullscreen";
+    });
+  }
+
+  // Keep video playing whenever EITHER the hero preview OR the AR glasses visor is in view
+  const syncVideoPlayState = () => {
+    if (!clip || reduced) return;
+    if (heroVisible || visorVisible) {
+      arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
+    } else {
+      arVideo.pause();
+      if (arPlayBtn) arPlayBtn.textContent = "Play";
+    }
+  };
+  if (heroCanvas) {
+    new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; syncVideoPlayState(); }, { threshold: 0.05 }).observe(heroCanvas);
+  }
+  if (visorTrack) {
+    new IntersectionObserver(([e]) => { visorVisible = e.isIntersecting; syncVideoPlayState(); }, { threshold: 0.02 }).observe(visorTrack);
   }
 
   fetch("assets/video/ar-telemetry.json")
     .then((r) => r.json())
     .then((data) => {
       clips = data;
-      loadClip(clips[0]?.id, false);
+      loadClip(clips[0]?.id, !reduced, false);
     })
     .catch(() => {});
 
-  // Unified 60fps loop
   function frame(now) {
-    curPtrX += (ptrX - curPtrX) * 0.08;
-    curPtrY += (ptrY - curPtrY) * 0.08;
-    updateScrollChoreography();
-    drawCoverArOverlay(now);
+    curPtrX += (ptrX - curPtrX) * 0.075;
+    curPtrY += (ptrY - curPtrY) * 0.075;
+    updateVisorChoreography(now);
     drawArStage();
     requestAnimationFrame(frame);
   }
-  updateScrollChoreography();
+  updateVisorChoreography(performance.now());
   requestAnimationFrame(frame);
 })();
