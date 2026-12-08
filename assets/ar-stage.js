@@ -18,10 +18,9 @@
 
   // DOM references
   const closetStage = document.getElementById("closetStage");
-  const sceneTopbar = document.getElementById("sceneTopbar");
-  const closetBaseboard = document.getElementById("closetBaseboard");
-  const mobileDock = document.querySelector(".mobile-closet-dock");
-  const closetPins = [...document.querySelectorAll(".closet-pin")];
+  const clipboardMenu = document.getElementById("clipboardMenu");
+  const glassesPin = document.querySelector(".glasses-pin");
+  const mobileClipboard = document.querySelector(".mobile-clipboard-wrap");
   const planeFar = document.getElementById("planeFar");
   const planeMid = document.getElementById("planeMid");
   const planeNear = document.getElementById("planeNear");
@@ -172,52 +171,52 @@
     const easeP = smoothstep(0, 1, p);
     const rushP = smoothstep(0.16, 1.0, p);
 
-    // Fade all diegetic pins & subtle corner framing cleanly as you lift the glasses to your eyes
-    const uiOp = (1 - smoothstep(0.0, 0.26, p)).toFixed(3);
+    // Fade the clipboard ink & glasses bridge pin cleanly as you lift the glasses to your eyes
+    const uiOp = (1 - smoothstep(0.0, 0.24, p)).toFixed(3);
     const uiPointer = p > 0.04 ? "none" : "";
-    for (const pin of closetPins) {
-      pin.style.opacity = uiOp;
-      pin.style.pointerEvents = uiPointer;
+    if (glassesPin) {
+      glassesPin.style.opacity = uiOp;
+      glassesPin.style.pointerEvents = uiPointer;
     }
-    if (sceneTopbar) sceneTopbar.style.opacity = uiOp;
-    if (closetBaseboard) closetBaseboard.style.opacity = uiOp;
-    if (mobileDock) mobileDock.style.opacity = uiOp;
+    if (clipboardMenu) {
+      clipboardMenu.style.opacity = uiOp;
+      clipboardMenu.style.pointerEvents = uiPointer;
+    }
+    if (mobileClipboard) {
+      mobileClipboard.style.opacity = uiOp;
+      mobileClipboard.style.pointerEvents = uiPointer;
+    }
 
     if (isMobile) {
-      if (planeMid) {
-        const ms = lerp(1.0, 3.1, easeP);
-        planeMid.style.transform = `scale(${ms.toFixed(4)})`;
-        planeMid.style.filter = rushP > 0.22 ? `blur(${((rushP - 0.22) * 10).toFixed(1)}px)` : "none";
-      }
       if (planeFar) {
-        const fs = lerp(1.0, 1.16, easeP);
+        const fs = lerp(1.0, 1.22, easeP);
         planeFar.style.transform = `scale(${fs.toFixed(4)})`;
       }
       return;
     }
 
-    // Subtle living 3-plane pointer depth at rest (p = 0) + dead-center zoom straight through the clear AR lenses on click!
+    // Subtle living 3-plane pointer depth at rest (p = 0) + smooth zoom right through the AR glasses on click!
     const ptrFade = 1 - easeP;
     if (planeFar) {
-      const farScale = lerp(1.0, 1.18, easeP);
-      const farX = curPtrX * 6 * ptrFade;
-      const farY = curPtrY * 3.5 * ptrFade;
+      const farScale = lerp(1.0, 1.2, easeP);
+      const farX = lerp(0, -18, easeP) + curPtrX * 5.5 * ptrFade;
+      const farY = lerp(0, -10, easeP) + curPtrY * 3 * ptrFade;
       planeFar.style.transform = `translate3d(${farX.toFixed(1)}px, ${farY.toFixed(1)}px, 0) scale(${farScale.toFixed(4)})`;
     }
 
     if (planeMid) {
-      const midScale = lerp(1.0, 4.4, rushP);
-      const midX = -curPtrX * 14 * ptrFade;
-      const midY = lerp(0, 26, easeP) - curPtrY * 7.5 * ptrFade;
+      const midScale = lerp(1.0, 4.7, rushP);
+      const midX = lerp(0, -28, easeP) - curPtrX * 13 * ptrFade;
+      const midY = lerp(0, 18, easeP) - curPtrY * 7 * ptrFade;
       const blurPx = rushP > 0.2 ? (rushP - 0.2) * 13 : 0;
       planeMid.style.transform = `translate3d(${midX.toFixed(1)}px, ${midY.toFixed(1)}px, 0) scale(${midScale.toFixed(4)})`;
       planeMid.style.filter = blurPx > 0.3 ? `blur(${blurPx.toFixed(1)}px)` : "none";
     }
 
     if (planeNear) {
-      const nearTxPct = lerp(10.0, 38.0, smoothstep(0.0, 0.7, p));
+      const nearTxPct = lerp(13.5, 40.0, smoothstep(0.0, 0.7, p));
       const nearPtrX = -curPtrX * 22 * ptrFade;
-      const nearPtrY = -curPtrY * 11 * ptrFade;
+      const nearPtrY = -curPtrY * 10 * ptrFade;
       planeNear.style.transform = `translate3d(calc(${nearTxPct.toFixed(2)}% + ${nearPtrX.toFixed(1)}px), ${nearPtrY.toFixed(1)}px, 0) scale(${lerp(1.0, 1.22, easeP).toFixed(4)})`;
     }
   }
