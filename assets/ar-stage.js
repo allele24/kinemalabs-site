@@ -164,6 +164,56 @@
   });
 
   // =========================================================================
+  // 2B. EXACT 4-CORNER CSS MATRIX3D PERSPECTIVE PROJECTION FOR FLAT CLIPBOARD
+  // =========================================================================
+  const PAPER_QUAD = [
+    [0.22107, 0.68089], // TL (below brass bar)
+    [0.42172, 0.65013], // TR
+    [0.47965, 0.84420], // BR
+    [0.24599, 0.88543], // BL
+  ];
+
+  function solveQuadMatrix3d(src, dst) {
+    const M = [];
+    for (let i = 0; i < 4; i++) {
+      const [u, v] = src[i], [x, y] = dst[i];
+      M.push([u, v, 1, 0, 0, 0, -x * u, -x * v, x]);
+      M.push([0, 0, 0, u, v, 1, -y * u, -y * v, y]);
+    }
+    for (let col = 0; col < 8; col++) {
+      let piv = col;
+      for (let r = col + 1; r < 8; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      [M[col], M[piv]] = [M[piv], M[col]];
+      const d = M[col][col];
+      if (Math.abs(d) < 1e-10) return null;
+      for (let j = col; j <= 8; j++) M[col][j] /= d;
+      for (let r = 0; r < 8; r++) {
+        if (r === col) continue;
+        const f = M[r][col];
+        for (let j = col; j <= 8; j++) M[r][j] -= f * M[col][j];
+      }
+    }
+    const [h00, h01, h02, h10, h11, h12, h20, h21] = M.map((r) => r[8]);
+    return `matrix3d(${h00.toFixed(6)},${h10.toFixed(6)},0,${h20.toFixed(8)},${h01.toFixed(6)},${h11.toFixed(6)},0,${h21.toFixed(8)},0,0,1,0,${h02.toFixed(3)},${h12.toFixed(3)},0,1)`;
+  }
+
+  function updateClipboardHomography() {
+    if (!clipboardMenu || !planeMid) return;
+    const rigW = planeMid.offsetWidth;
+    const rigH = planeMid.offsetHeight;
+    if (rigW < 100 || rigH < 100) return;
+    const sw = clipboardMenu.offsetWidth || 380;
+    const sh = clipboardMenu.offsetHeight || 400;
+    const src = [[0, 0], [sw, 0], [sw, sh], [0, sh]];
+    const dst = PAPER_QUAD.map(([nx, ny]) => [nx * rigW, ny * rigH]);
+    const mat = solveQuadMatrix3d(src, dst);
+    if (mat) clipboardMenu.style.transform = mat;
+  }
+
+  updateClipboardHomography();
+  window.addEventListener("resize", updateClipboardHomography, { passive: true });
+
+  // =========================================================================
   // 3. 3-PLANE CLUBHOUSE DEPTH & CLICK-ANIMATION UPDATE
   // =========================================================================
   function applyClubhousePlanes(p) {
