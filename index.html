@@ -3,191 +3,307 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kinema: practice video review for tennis coaches</title>
-  <meta name="description" content="For tennis coaches: students record practice on their phone and you send notes by voice. Works in a phone's browser. $29 a month per coach, 14 days free.">
-  <meta name="theme-color" content="#0a0c0b">
+  <title>Kinema: real-time tennis match vision and voice review</title>
+  <meta name="description" content="Turn one phone behind the baseline into live ball trajectories, radar shot speeds, 2D court replay, automatic score tracking, and voice-to-note coaching.">
+  <meta name="theme-color" content="#06090f">
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css">
+  <link rel="preload" href="assets/art/hero-court-arena.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="assets/home.css">
   <script>document.documentElement.classList.add("js")</script>
-  <meta property="og:title" content="Kinema: practice video review for tennis coaches">
-  <meta property="og:description" content="For tennis coaches: students record practice on their phone and you send notes by voice. Works in a phone's browser. $29 a month per coach, 14 days free.">
+  <meta property="og:title" content="Kinema: real-time tennis match vision and voice review">
+  <meta property="og:description" content="Turn one phone behind the baseline into live ball trajectories, radar shot speeds, 2D court replay, and voice-to-note coaching.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kinemalabs.tech/">
   <meta property="og:image" content="https://kinemalabs.tech/assets/og.png">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <!-- Links marked data-app go to the app. Its address is set once, at the top of assets/site.js. -->
-  <header class="site-header">
-    <div class="nav-shell">
+  <a class="skip-link" href="#ar-demo">Skip to interactive AR demo</a>
+
+  <!-- Bar-free corner header: hidden at p = 0 on the cinema opening cover, revealed once scrolling starts -->
+  <header class="site-header at-cover" id="siteHeader">
+    <div class="nav-inner">
       <a class="brand" href="./" aria-label="Kinema home">
-        <img src="assets/kinema-mark.svg" alt="" width="32" height="32">
+        <img src="assets/kinema-mark.svg" alt="" width="30" height="30">
         <span>Kinema</span>
       </a>
-      <nav class="site-nav" aria-label="Primary navigation"><a href="./" aria-current="page">Home</a><a href="about.html">About</a><a href="contact.html">Help</a><a class="button button-small" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a></nav>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#ar-demo">AR Demo</a>
+        <a href="#vision">Match Vision</a>
+        <a href="#how">How it works</a>
+        <a href="#plans">Pricing</a>
+        <a href="about.html">About</a>
+        <a class="btn btn-compact" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
+      </nav>
     </div>
   </header>
 
   <main id="main">
 
-    <section class="hero">
-      <div class="shell hero-grid">
-        <div>
-          <h1>Review your students' <span class="swap" data-swap="forehands|backhands|serves|footwork">forehands</span> by voice.</h1>
-          <p class="lede">Students record practice on their phone. You watch the clip and say what you see. Kinema writes it up as one message. Say what to change, or type to fix a word, then send.</p>
-          <div class="button-row">
-            <a class="button button-primary" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Try the demo</a>
-            <a class="button" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
+    <!-- 1. Scroll-Driven 2.5D Cinema Opening Cover -->
+    <section class="cover-track" id="coverTrack" aria-label="Kinema introduction">
+      <div class="cover-stage">
+        <div class="cover-plate-wrap" id="coverPlateWrap">
+          <img class="cover-plate" src="assets/art/hero-court-arena.webp" alt="Night stadium hard tennis court with a serve launching a glowing kinetic arc over the net" width="1920" height="1080">
+        </div>
+        <div class="cover-vignette" aria-hidden="true"></div>
+        <canvas class="cover-ar-canvas" id="coverArCanvas" aria-hidden="true"></canvas>
+
+        <!-- Frame 1: Monumental Cover Title -->
+        <div class="cover-title-layer" id="coverTitleLayer">
+          <h1 class="cover-wordmark">KINEMA</h1>
+          <p class="cover-subline">One phone behind the baseline. Broadcast-grade tennis intelligence.</p>
+        </div>
+
+        <!-- Mid-Scroll Beat: Thesis & Single Primary Action -->
+        <div class="cover-thesis" id="coverThesis">
+          <h2>Every rally, tracked in real time.</h2>
+          <p>Neural ball tracking, radar shot speeds, synced 2D court replay, and voice-to-note coaching from a single phone.</p>
+          <div class="cover-actions">
+            <a class="btn btn-primary" href="#ar-demo">Watch live AR match</a>
+            <a class="text-link" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Open full app demo</a>
           </div>
-          <p class="hero-note">The demo runs in your browser on sample data, with no account. Kinema works in a phone's browser today. The iPhone app is in App Store review.</p>
         </div>
-
-        <figure class="court">
-          <canvas data-court role="img" aria-label="Illustration: students hit balls on a court, each set flies into the coach's inbox, the coach talks, and written notes fly back to each student."></canvas>
-          <figcaption><span>Practice</span><span>Inbox</span><span>Voice</span><span>Notes</span></figcaption>
-        </figure>
       </div>
     </section>
 
-    <section class="section">
-      <div class="shell live-section">
-        <div data-reveal>
-          <h2>What you say becomes one written message.</h2>
-          <p class="lede">Talk the way you would on court. Kinema writes it up as one message in your words, and the swings you name become play buttons for your student. To change it, say what to change. To fix a word, type. Nothing goes out until you tap Send.</p>
-        </div>
-        <div class="live" data-reveal data-live data-stage="done" aria-label="Example: a coach's spoken comment written up as one message, then shortened by voice">
-          <div class="live-bar"><span>Alex &middot; Forehands &middot; today</span><span class="live-rec">Rec <span data-clock>0:04</span></span></div>
-          <div class="live-body">
-            <img class="live-thumb" src="assets/clip.webp" alt="" width="800" height="450">
-            <div class="live-voice">
-              <span class="live-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
-              <div class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            </div>
-            <div class="live-said" data-said data-text="finish higher, and more hip turn on 3 and 5" data-change="make it shorter">make it shorter</div>
-            <div class="live-status" data-status>Kinema changed the message</div>
-            <div class="note show" data-message data-first="Finish higher, with your hand ending over your opposite shoulder. On swings 3 and 5, turn your hips more before you swing, so your hips and shoulders turn together." data-short="Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.">
-              <div class="note-head">Message to Alex <span class="swings">Hip turn</span></div>
-              <p data-words>Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.</p>
-              <div class="note-swings"><span>&#9654; Swing 3</span><span>&#9654; Swing 5</span></div>
-            </div>
-            <div class="live-send show sent">Sent to Alex</div>
+    <!-- 2. Faithful Real-Footage Augmented Reality Match Stage -->
+    <section class="ar-section" id="ar-demo">
+      <div class="shell">
+        <div class="section-head" data-reveal>
+          <div>
+            <h2>Watch real match footage through Kinema Vision.</h2>
+            <p>Actual 30 fps match footage composited live with our court homography lock, neural ball comet trail, radar speeds, two-player floor tracking, and synced 2D court.</p>
           </div>
-          <div class="live-foot"><span>Example with sample data</span><button class="button button-small" type="button" data-replay>Replay</button></div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <div class="seg-bar" role="group" aria-label="Select match footage">
+              <button type="button" data-ar-clip="svajda" aria-pressed="true">Svajda 8-shot rally</button>
+              <button type="button" data-ar-clip="jodar" aria-pressed="false">Jodar 118 mph serve</button>
+            </div>
+            <div class="seg-bar" role="group" aria-label="Select export framing">
+              <button type="button" data-ar-mode="broadcast" aria-pressed="true">Broadcast 16:9</button>
+              <button type="button" data-ar-mode="vertical" aria-pressed="false">Reels 9:16</button>
+            </div>
+          </div>
+        </div>
+
+        <video id="arSrcVideo" class="ar-src-video" playsinline muted loop preload="auto" poster="assets/video/ar-svajda.jpg"></video>
+
+        <div class="ar-frame" data-reveal>
+          <div class="ar-viewport" id="arViewport" aria-label="Interactive augmented reality tennis match video">
+            <canvas class="ar-canvas" id="arCanvas"></canvas>
+          </div>
+
+          <div class="ar-dock">
+            <div class="ar-transport">
+              <button type="button" class="ar-play-btn" id="arPlayBtn">Play</button>
+              <input type="range" class="ar-scrub" id="arScrub" min="0" max="12.8" step="0.05" value="0" aria-label="Scrub match timeline">
+              <span class="ar-time" id="arTime">0:00.0 / 0:12.8</span>
+            </div>
+
+            <div class="ar-switches">
+              <div class="switch-group" role="group" aria-label="Toggle augmented reality layers">
+                <label class="ar-switch"><input type="checkbox" data-ar-layer="grid" checked><span>Court mesh</span></label>
+                <label class="ar-switch"><input type="checkbox" data-ar-layer="comet" checked><span>Ball comet</span></label>
+                <label class="ar-switch"><input type="checkbox" data-ar-layer="speed" checked><span>Radar speeds</span></label>
+                <label class="ar-switch"><input type="checkbox" data-ar-layer="players" checked><span>Player rings</span></label>
+                <label class="ar-switch"><input type="checkbox" data-ar-layer="court2d" checked><span>2D court</span></label>
+                <label class="ar-switch"><input type="checkbox" data-ar-layer="scoreboard" checked><span>Scoreboard</span></label>
+                <label class="ar-switch"><input type="checkbox" data-ar-layer="slowmo"><span>0.5x slow-mo</span></label>
+              </div>
+              <a class="text-link" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Try interactive app demo &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="ar-meta-row" data-reveal>
+          <div class="ar-meta-item">
+            <h3>Court-owned ball tracking</h3>
+            <p>Filters adjacent-court bleed and shoe reflections to isolate the real rally trajectory, bounce spots, and verified shot speeds.</p>
+          </div>
+          <div class="ar-meta-item">
+            <h3>Off-camera position inference</h3>
+            <p>When a player slides wide outside the lens, incoming and outgoing ball vectors reconstruct their contact point on the 2D court.</p>
+          </div>
+          <div class="ar-meta-item">
+            <h3>Automatic points and movement</h3>
+            <p>Detects deuce and ad serve swaps, in-out line margins, rally shot counts, sprint speed, and court coverage automatically.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section demo" id="demo">
+    <!-- 3. Full-Bleed Night Action Editorial Band (Nano Banana + Scroll Parallax) -->
+    <section class="action-band" id="vision">
+      <div class="action-bg-wrap" id="actionBgWrap" aria-hidden="true">
+        <img class="action-bg" src="assets/art/telemetry-horizon.webp" alt="" width="1920" height="1080" loading="lazy">
+      </div>
+      <div class="action-veil" aria-hidden="true"></div>
       <div class="shell">
-        <div class="section-intro" data-reveal>
-          <h2>The coach and student side in a minute and a half.</h2>
-          <p>Recorded from the iPhone app, which is in App Store review. The practice footage is free stock video.</p>
-        </div>
-        <div class="demo-frame" data-reveal>
-          <video controls muted playsinline loop preload="metadata" poster="assets/video/kinema-demo.jpg" data-autoplay>
-            <source src="assets/video/kinema-demo.mp4" type="video/mp4">
-          </video>
+        <div class="action-content" data-reveal>
+          <h2>No sensors. No stadium rig. Just your phone on the fence.</h2>
+          <p>Set up behind the baseline in ten seconds. Kinema locks the four court corners, tracks both players across the net, and skips dead time automatically.</p>
+          <ul class="feature-list">
+            <li>Plays active rallies back-to-back without walking between points</li>
+            <li>Tags forehands, backhands, serves, volleys, and overheads automatically</li>
+            <li>Works in your phone's browser today while the iPhone app finishes review</li>
+          </ul>
+          <a class="btn btn-primary" href="https://app.kinemalabs.tech/login" data-app="/login">Start 14 days free</a>
         </div>
       </div>
     </section>
 
-    <section class="section" id="how">
+    <!-- 4. Coach Voice-to-Note & 4-Step Practice Flow -->
+    <section class="section-band" id="how">
       <div class="shell">
-        <div class="section-intro" data-reveal>
-          <h2>How it works</h2>
-          <p>Practice clips, your notes and students' questions stay together in one place, not spread across email threads and text chats.</p>
+        <div class="voice-split">
+          <div class="voice-copy" data-reveal>
+            <h2>Talk the way you coach on court. Send one clean message.</h2>
+            <p>Watch a student's clip at full or quarter speed and say what you see. Kinema writes it up in your exact words, turns the swings you mention into tap-to-play buttons, and holds everything until you tap Send.</p>
+          </div>
+          <div class="live" data-reveal data-live data-stage="done" aria-label="Worked example of a coach speaking feedback and Kinema writing it up">
+            <div class="live-bar"><span>Alex &middot; Forehands &middot; today</span><span class="live-rec">Rec <span data-clock>0:04</span></span></div>
+            <div class="live-body">
+              <img class="live-thumb" src="assets/clip.webp" alt="Practice forehand clip preview" width="800" height="450" loading="lazy">
+              <div class="live-voice">
+                <span class="live-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+                <div class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="live-said" data-said data-text="finish higher, and more hip turn on 3 and 5" data-change="make it shorter">make it shorter</div>
+              <div class="live-status" data-status>Kinema changed the message</div>
+              <div class="note show" data-message data-first="Finish higher, with your hand ending over your opposite shoulder. On swings 3 and 5, turn your hips more before you swing, so your hips and shoulders turn together." data-short="Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.">
+                <div class="note-head">Message to Alex <span class="swings">Hip turn</span></div>
+                <p data-words>Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.</p>
+                <div class="note-swings"><span>&#9654; Swing 3</span><span>&#9654; Swing 5</span></div>
+              </div>
+              <div class="live-send show sent">Sent to Alex</div>
+            </div>
+            <div class="live-foot"><span>Worked coach example</span><button class="btn btn-compact" type="button" data-replay>Replay</button></div>
+          </div>
         </div>
-        <ol class="steps">
-          <li class="step" data-reveal style="--d:0ms">
-            <span class="step-num">Step 1</span>
-            <div><h3>The student records a set</h3><p>Phone on a tripod behind them, turned sideways, with their whole body in the picture. The clip lands in your Inbox.</p></div>
-            <figure class="phone"><img src="assets/screens/coach-inbox.webp" alt="The coach's Inbox with a new practice clip" width="590" height="1280" loading="lazy"></figure>
+
+        <ol class="steps-grid">
+          <li class="step-item" data-reveal>
+            <figure class="step-phone"><img src="assets/screens/coach-inbox.webp" alt="Coach inbox showing new student clips" width="590" height="1280" loading="lazy"></figure>
+            <div>
+              <h3>Record behind the baseline</h3>
+              <p>Mount a phone on the fence or tripod. Kinema finds the court, players, and swings automatically.</p>
+            </div>
           </li>
-          <li class="step" data-reveal style="--d:90ms">
-            <span class="step-num">Step 2</span>
-            <div><h3>You watch the clip</h3><p>Full or quarter speed, frame by frame, and loop any part.</p></div>
-            <figure class="phone"><img src="assets/screens/coach-swings.webp" alt="A practice clip with playback controls" width="590" height="1280" loading="lazy"></figure>
+          <li class="step-item" data-reveal>
+            <figure class="step-phone"><img src="assets/screens/coach-swings.webp" alt="Clip playback with frame controls and 2D court" width="590" height="1280" loading="lazy"></figure>
+            <div>
+              <h3>Scrub rallies and speeds</h3>
+              <p>Jump straight to active play, inspect radar speeds, and watch the live 2D court side-by-side.</p>
+            </div>
           </li>
-          <li class="step" data-reveal style="--d:180ms">
-            <span class="step-num">Step 3</span>
-            <div><h3>You talk, Kinema writes</h3><p>Say the short version and Kinema writes one message. Say what to change, or type to fix a word.</p></div>
-            <figure class="phone"><img src="assets/screens/coach-drafts.webp" alt="The message Kinema wrote from what the coach said" width="590" height="1280" loading="lazy"></figure>
+          <li class="step-item" data-reveal>
+            <figure class="step-phone"><img src="assets/screens/coach-drafts.webp" alt="Written note drafted from the coach's voice" width="590" height="1280" loading="lazy"></figure>
+            <div>
+              <h3>Speak your feedback</h3>
+              <p>Say the short version out loud and Kinema formats one clear note in your own coaching words.</p>
+            </div>
           </li>
-          <li class="step" data-reveal style="--d:270ms">
-            <span class="step-num">Step 4</span>
-            <div><h3>You send</h3><p>Nothing reaches the student until you tap Send. Your message opens on the clip it's about. They can tap the swings you named and play your recording.</p></div>
-            <figure class="phone"><img src="assets/screens/student-today.webp" alt="The student's phone showing the coach's newest note" width="590" height="1280" loading="lazy"></figure>
+          <li class="step-item" data-reveal>
+            <figure class="step-phone"><img src="assets/screens/student-today.webp" alt="Student view with coach notes linked to swings" width="590" height="1280" loading="lazy"></figure>
+            <div>
+              <h3>Students review before next lesson</h3>
+              <p>Every note opens right on the exact swings you named so players show up ready to work.</p>
+            </div>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="section" id="plans">
+    <!-- 5. Pricing & Questions -->
+    <section class="section-band" id="plans">
       <div class="shell">
-        <div class="section-intro" data-reveal>
-          <h2>What it costs</h2>
-          <p>Two plans. Both start with 14 days free.</p>
-        </div>
-        <div class="plans" data-reveal>
-          <article class="plan">
-            <h3>Coach</h3>
-            <p class="plan-price">$29 a month</p>
-            <p>One coach, unlimited students.</p>
-          </article>
-          <article class="plan">
-            <h3>Academy</h3>
-            <p class="plan-price">$79 a month</p>
-            <p>Up to 3 coaches, unlimited students.</p>
-          </article>
-        </div>
-        <div class="plans-start" data-reveal>
-          <p>14 days free, then billed monthly. You add a card on Stripe's page when you start. Cancel anytime.</p>
-          <div class="button-row">
-            <a class="button button-primary" href="https://app.kinemalabs.tech/login" data-app="/login">Start 14 days free</a>
-            <a class="button" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Try the demo</a>
+        <div class="section-head" data-reveal>
+          <div>
+            <h2>Simple pricing for coaches and academies.</h2>
+            <p>Both plans include unlimited students, cloud match tracking, and a 14-day free trial.</p>
           </div>
         </div>
-      </div>
-    </section>
+        <div class="plans-grid" data-reveal>
+          <article class="plan-col">
+            <h3>Coach</h3>
+            <p class="plan-price">$29 a month</p>
+            <p>One coach, unlimited students, full video and court analysis.</p>
+          </article>
+          <article class="plan-col">
+            <h3>Academy</h3>
+            <p class="plan-price">$79 a month</p>
+            <p>Up to 3 coaches, unlimited students, shared academy roster.</p>
+          </article>
+        </div>
+        <div class="plans-cta" data-reveal>
+          <p>14 days free, then billed monthly via Stripe. Cancel anytime.</p>
+          <a class="btn btn-primary" href="https://app.kinemalabs.tech/login" data-app="/login">Start 14 days free</a>
+        </div>
 
-    <section class="section">
-      <div class="shell faq">
-        <h2 data-reveal>Questions</h2>
         <div class="faq-list" data-reveal>
-          <details><summary>How do I start?</summary><p><a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>, open Practice and start a group as coach. Then pick a plan: Coach is $29 a month for one coach, Academy is $79 a month for up to 3 coaches, both with unlimited students. Both start with 14 days free. You add a card when you start and can cancel anytime.</p></details>
-          <details><summary>Do I need an iPhone?</summary><p>No. Kinema works in a phone's browser today. The iPhone app was submitted to the App Store on October 14, 2026 and is in review.</p></details>
-          <details><summary>What do my students need?</summary><p>A phone with a web browser and an invite code from you. Each code works once and expires in 7 days. They agree to the terms once when they join.</p></details>
-          <details><summary>How should students record?</summary><p>Phone on a tripod behind them, turned sideways, with their whole body in the picture.</p></details>
-          <details><summary>Can I type instead of talking?</summary><p>Yes. The message is plain text you can type or edit. Talking is faster: say the short version and Kinema writes it up for you to check.</p></details>
-          <details><summary>Does Kinema coach my students?</summary><p>No. It writes up what you say and passes students' questions to you. Nothing reaches a student until you tap Send.</p></details>
-          <details><summary>Which sports?</summary><p>Tennis.</p></details>
-          <details><summary>Where are clips stored?</summary><p>In Kinema's cloud, for your group only. Details are in the <a href="app.html">app terms &amp; privacy</a>.</p></details>
+          <details><summary>Do I need an iPhone to start?</summary><p>No. Kinema runs directly in a phone or desktop browser today. The native iPhone app is currently in App Store review.</p></details>
+          <details><summary>How should players position the camera?</summary><p>Place the phone on a tripod or fence mount behind the baseline in landscape orientation with the full court visible.</p></details>
+          <details><summary>What does Kinema track automatically?</summary><p>Court homography corners, near and far player positions, neural ball trajectories, bounce locations, radar shot speeds, rally length, and automatic point scoring.</p></details>
+          <details><summary>Does Kinema send feedback to students automatically?</summary><p>No. Coaches review every message and nothing reaches a student until you tap Send.</p></details>
+          <details><summary>Where are clips stored?</summary><p>Privately in Kinema's cloud for your group only. Full details are in our <a href="app.html">app terms and privacy policy</a>.</p></details>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-top">
-        <div>
-          <a class="brand" href="./"><img src="assets/kinema-mark.svg" alt="" width="32" height="32"><span>Kinema</span></a>
-          <p class="footer-tagline">Practice video review for tennis coaches and their students. Made by Kinema Labs LLC.</p>
+  <!-- 6. Signature Royal-Cobalt Horizon Footer (inspired by editorial cobalt horizon art) -->
+  <footer class="horizon-footer">
+    <div class="shell">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a class="brand" href="./">
+            <img src="assets/kinema-mark.svg" alt="" width="30" height="30">
+            <span>Kinema</span>
+          </a>
+          <p>Real-time tennis match vision and practice review for coaches and players. Built by Kinema Labs LLC.</p>
         </div>
-        <nav class="footer-nav" aria-label="Footer navigation">
-          <a href="./">Home</a><a href="about.html">About</a><a href="contact.html">Help</a><a href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Demo</a><a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a><a href="app.html">App terms &amp; privacy</a><a href="privacy.html">Website privacy</a>
-        </nav>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#ar-demo">Live AR Demo</a></li>
+            <li><a href="#vision">Match Vision</a></li>
+            <li><a href="#how">Voice Review</a></li>
+            <li><a href="#plans">Pricing</a></li>
+            <li><a href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Interactive App Demo</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Help &amp; Contact</a></li>
+            <li><a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="app.html">App terms &amp; privacy</a></li>
+            <li><a href="privacy.html">Website privacy</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="footer-bottom">
+
+      <div class="footer-legal">
         <span>&copy; 2026 Kinema Labs LLC. All rights reserved.</span>
-        <span>Sales &middot; Alex Lee, Head of Sales &middot; <a class="address" href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
+        <span>Sales: Alex Lee, Head of Sales &middot; <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
       </div>
     </div>
+
+    <div class="footer-art-wrap" aria-hidden="true">
+      <img class="footer-art" src="assets/art/footer-horizon-court.webp" alt="" width="1920" height="1080" loading="lazy">
+    </div>
   </footer>
+
   <script src="assets/site.js" defer></script>
-  <script src="assets/court.js" defer></script>
+  <script src="assets/ar-stage.js" defer></script>
 </body>
 </html>
