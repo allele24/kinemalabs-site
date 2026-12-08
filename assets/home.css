@@ -138,229 +138,245 @@ h1, h2, h3, p { margin-top: 0; }
   pointer-events: none;
 }
 .plane-far { z-index: 1; transform-origin: 50% 48%; }
-.plane-mid { z-index: 2; transform-origin: 64% 73%; }
+.plane-mid { z-index: 2; transform-origin: 63% 76%; }
 .plane-near { z-index: 3; transform-origin: 96% 50%; }
 
 /* Invisible home link mapped cleanly onto the physical KINEMA forest-green & brass shop sign */
 .shop-sign-hit {
   position: absolute;
-  left: 37.0%;
-  top: 8.9%;
-  width: 25.8%;
-  height: 7.3%;
+  left: 40.3%;
+  top: 7.0%;
+  width: 19.4%;
+  height: 5.8%;
   z-index: 3;
   pointer-events: auto;
   border-radius: 4px;
 }
 
 /* =========================================================================
-   2. DIEGETIC FLAT CLIPBOARD MENU (EXACT 4-CORNER CSS MATRIX3D PERSPECTIVE!)
+   2. DIEGETIC DEAD-STRAIGHT FLAT CLIPBOARD MENU (2x2 LEDGER + EXACT MATRIX3D)
    ========================================================================= */
-/* Fixed internal stationery canvas (380x400) projected via exact 4-corner homography onto the flat lying-down paper quad */
+/* Wide crisp 480x236 ledger sheet projected via exact 4-corner horizontal homography onto the flat lying-down paper */
 .clipboard-sheet {
   position: absolute;
   left: 0;
   top: 0;
-  width: 380px;
-  height: 400px;
+  width: 480px;
+  height: 236px;
   transform-origin: 0 0;
   z-index: 4;
   pointer-events: auto;
-  color: var(--ink-paper);
+  color: #111813;
   mix-blend-mode: multiply;
   will-change: transform, opacity;
   transition: opacity 260ms var(--ease);
 }
 
-.sheet-inner {
+.clipboard-sheet .sheet-inner {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 6px 12px 8px;
+  padding: 4px 8px 2px;
 }
 
-.sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 9px;
-  border-bottom: 1.5px solid rgba(23, 51, 39, 0.36);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--club-forest);
-  white-space: nowrap;
-}
-.sheet-season {
-  opacity: 0.65;
-}
-
-.sheet-list {
-  display: flex;
-  flex-direction: column;
+.clipboard-sheet .sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
   flex: 1;
-  justify-content: space-evenly;
-  margin-block: 4px;
 }
 
-.sheet-item {
+.clipboard-sheet .sheet-item {
   appearance: none;
   border: 0;
-  border-bottom: 1px solid rgba(30, 36, 31, 0.16);
+  border-top: 1.5px solid rgba(23, 51, 39, 0.28);
   background: transparent;
-  padding: 9px 10px;
-  margin-inline: -10px;
-  width: calc(100% + 20px);
-  border-radius: 7px;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 12px;
+  padding: 8px 10px 6px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  color: var(--ink-paper);
-  transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+  color: #111813;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
 }
-.sheet-item:last-child {
-  border-bottom-color: transparent;
+.clipboard-sheet .sheet-item:hover,
+.clipboard-sheet .sheet-item:focus-visible {
+  background: rgba(23, 51, 39, 0.11);
+  border-top-color: var(--club-forest);
 }
-.sheet-item:hover,
-.sheet-item:focus-visible {
-  background: rgba(23, 51, 39, 0.10);
-}
-.sheet-item-primary:hover,
-.sheet-item-primary:focus-visible,
-.closet-stage.hover-glasses .sheet-item-primary {
-  background: rgba(23, 51, 39, 0.14);
-}
-
-.sheet-num {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: rgba(23, 51, 39, 0.62);
-  align-self: start;
-  padding-top: 2px;
+.clipboard-sheet .sheet-item-primary:hover,
+.clipboard-sheet .sheet-item-primary:focus-visible,
+.closet-stage.hover-glasses .clipboard-sheet .sheet-item-primary {
+  background: rgba(23, 51, 39, 0.15);
+  border-top-color: var(--club-forest);
 }
 
-.sheet-copy {
+.clipboard-sheet .sheet-top {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.sheet-title {
-  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--serif);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-  color: var(--ink-paper);
-  white-space: nowrap;
+  justify-content: space-between;
+  width: 100%;
 }
-.sheet-item-primary .sheet-title {
+
+.clipboard-sheet .sheet-num {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(23, 51, 39, 0.68);
+}
+
+.clipboard-sheet .sheet-arrow {
+  font-size: 17px;
+  line-height: 1;
   color: var(--club-forest);
-}
-
-.sheet-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #227842;
-  box-shadow: 0 0 0 3px rgba(34, 120, 66, 0.22);
-  flex: none;
-}
-
-.sheet-desc {
-  font-family: var(--sans);
-  font-size: 13px;
-  color: #464e46;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.sheet-arrow {
-  font-size: 16px;
-  color: var(--club-forest);
-  opacity: 0.78;
+  opacity: 0.82;
   transition: transform 180ms var(--ease), opacity 180ms var(--ease);
 }
-.sheet-item:hover .sheet-arrow,
-.closet-stage.hover-glasses .sheet-item-primary .sheet-arrow {
+.clipboard-sheet .sheet-item:hover .sheet-arrow,
+.closet-stage.hover-glasses .clipboard-sheet .sheet-item-primary .sheet-arrow {
   transform: translateX(4px);
   opacity: 1;
 }
 
-.sheet-foot {
-  padding-top: 9px;
-  border-top: 1px solid rgba(23, 51, 39, 0.24);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sheet-links {
-  display: flex;
+.clipboard-sheet .sheet-title {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--club-forest);
+  gap: 8px;
+  font-family: var(--serif);
+  font-size: 21.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: #111813;
   white-space: nowrap;
 }
-.sheet-links a {
+.clipboard-sheet .sheet-item-primary .sheet-title {
+  color: var(--club-forest);
+}
+
+.clipboard-sheet .sheet-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1f7a3f;
+  box-shadow: 0 0 0 3px rgba(31, 122, 63, 0.24);
+  flex: none;
+}
+
+.clipboard-sheet .sheet-desc {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: #3a443c;
+  line-height: 1.22;
+  white-space: nowrap;
+}
+
+.clipboard-sheet .sheet-foot {
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1.5px solid rgba(23, 51, 39, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.clipboard-sheet .sheet-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--club-forest);
+}
+.clipboard-sheet .sheet-links a {
   padding: 1px 0;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1.5px solid transparent;
   transition: border-color 150ms var(--ease), color 150ms var(--ease);
 }
-.sheet-links a:hover {
+.clipboard-sheet .sheet-links a:hover {
   color: var(--ink-navy);
   border-bottom-color: var(--ink-navy);
 }
-.sheet-links span {
+.clipboard-sheet .sheet-links span {
   opacity: 0.35;
 }
 
-.sheet-colophon {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.clipboard-sheet .sheet-colophon {
   font-family: var(--mono);
-  font-size: 10.5px;
-  line-height: 1.3;
-  color: rgba(36, 44, 38, 0.78);
-  text-align: center;
-  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(28, 36, 30, 0.82);
 }
-.sheet-colophon a {
+.clipboard-sheet .sheet-colophon a {
   text-decoration: underline;
-  text-decoration-color: rgba(23, 51, 39, 0.36);
+  text-decoration-color: rgba(23, 51, 39, 0.4);
   text-underline-offset: 2px;
 }
-.sheet-colophon a:hover {
+.clipboard-sheet .sheet-colophon a:hover {
   color: var(--ink-navy);
   text-decoration-color: var(--ink-navy);
 }
 
+/* Shared styles for mobile stacked clipboard card */
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1.5px solid rgba(23, 51, 39, 0.34);
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--club-forest);
+}
+.sheet-season { opacity: 0.65; }
+.sheet-list { display: flex; flex-direction: column; }
+.mobile-sheet .sheet-item {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid rgba(30, 36, 31, 0.14);
+  background: transparent;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink-paper);
+}
+.mobile-sheet .sheet-item:last-child { border-bottom-color: transparent; }
+.mobile-sheet .sheet-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mobile-sheet .sheet-num { font-family: var(--mono); color: rgba(23, 51, 39, 0.56); align-self: start; }
+.mobile-sheet .sheet-title { display: inline-flex; align-items: center; font-family: var(--serif); font-weight: 600; color: var(--ink-paper); }
+.mobile-sheet .sheet-item-primary .sheet-title { color: var(--club-forest); }
+.mobile-sheet .sheet-live-dot { border-radius: 50%; background: #227842; box-shadow: 0 0 0 2.5px rgba(34, 120, 66, 0.22); flex: none; }
+.mobile-sheet .sheet-desc { color: var(--muted-paper); }
+.mobile-sheet .sheet-arrow { color: var(--club-forest); opacity: 0.78; }
+.mobile-sheet .sheet-foot { border-top: 1px solid rgba(23, 51, 39, 0.22); display: flex; flex-direction: column; }
+.mobile-sheet .sheet-links { display: flex; align-items: center; font-weight: 600; color: var(--club-forest); }
+.mobile-sheet .sheet-colophon { display: flex; flex-direction: column; font-family: var(--mono); color: rgba(44, 52, 46, 0.76); text-align: center; }
+.mobile-sheet .sheet-colophon a { text-decoration: underline; text-underline-offset: 2px; }
+
 /* =========================================================================
-   3. SLEEK MODERN AR SMART GLASSES ON THE TABLE (HOVER SHIMMER + CLICK-TO-WEAR)
+   3. SLEEK MODERN CAMERA-EQUIPPED AR GLASSES (HOVER SHIMMER + CLICK-TO-WEAR)
    ========================================================================= */
 .glasses-lens-glow {
   position: absolute;
-  left: 53.5%;
-  top: 64.5%;
-  width: 22.5%;
-  height: 18.5%;
-  transform: rotate(12deg);
+  left: 54.0%;
+  top: 68.5%;
+  width: 18.2%;
+  height: 15.2%;
+  transform: rotate(10deg);
   z-index: 1;
   pointer-events: none;
   opacity: 0;
@@ -375,10 +391,10 @@ h1, h2, h3, p { margin-top: 0; }
 
 .glasses-hit-zone {
   position: absolute;
-  left: 51%;
-  top: 58.5%;
-  width: 29%;
-  height: 27%;
+  left: 52.5%;
+  top: 65.5%;
+  width: 28.5%;
+  height: 20.5%;
   z-index: 3;
   pointer-events: auto;
   appearance: none;
@@ -387,11 +403,11 @@ h1, h2, h3, p { margin-top: 0; }
   cursor: pointer;
 }
 
-/* Minimal, whisper-clean diegetic optical beacon right above the modern AR glasses bridge */
+/* Minimal, whisper-clean diegetic optical beacon right above the modern camera-equipped AR glasses bridge */
 .glasses-pin {
   position: absolute;
-  left: 63.6%;
-  top: 68.0%;
+  left: 62.6%;
+  top: 71.2%;
   z-index: 5;
   pointer-events: auto;
   appearance: none;

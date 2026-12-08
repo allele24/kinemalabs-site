@@ -167,10 +167,10 @@
   // 2B. EXACT 4-CORNER CSS MATRIX3D PERSPECTIVE PROJECTION FOR FLAT CLIPBOARD
   // =========================================================================
   const PAPER_QUAD = [
-    [0.22107, 0.68089], // TL (below brass bar)
-    [0.42172, 0.65013], // TR
-    [0.47965, 0.84420], // BR
-    [0.24599, 0.88543], // BL
+    [0.28054, 0.71344], // TL (dead-straight below brass bar)
+    [0.46939, 0.71344], // TR
+    [0.45637, 0.84724], // BR
+    [0.18641, 0.84724], // BL
   ];
 
   function solveQuadMatrix3d(src, dst) {
@@ -202,8 +202,8 @@
     const rigW = planeMid.offsetWidth;
     const rigH = planeMid.offsetHeight;
     if (rigW < 100 || rigH < 100) return;
-    const sw = clipboardMenu.offsetWidth || 380;
-    const sh = clipboardMenu.offsetHeight || 400;
+    const sw = clipboardMenu.offsetWidth || 480;
+    const sh = clipboardMenu.offsetHeight || 236;
     const src = [[0, 0], [sw, 0], [sw, sh], [0, sh]];
     const dst = PAPER_QUAD.map(([nx, ny]) => [nx * rigW, ny * rigH]);
     const mat = solveQuadMatrix3d(src, dst);
