@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kinema: Spatial tennis match vision and voice coaching</title>
   <meta name="description" content="Put on Match Vision from a single phone behind the baseline: 30 fps neural ball tracking, radar speeds, 2D court replay, and voice-to-note coaching. $29/mo per coach, 14 days free.">
-  <meta name="theme-color" content="#f6f0e9">
+  <meta name="theme-color" content="#261910">
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,17 +18,20 @@
   <meta property="og:image" content="https://kinemalabs.tech/assets/og.png">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#closetStage">Skip to clubhouse stage</a>
 
-  <!-- Hidden clean real pro match video decoder -->
+  <!-- Hidden clean real match video decoder for the live AR glasses view -->
   <video id="arSrcVideo" class="ar-src-video" muted playsinline loop preload="auto" crossorigin="anonymous"></video>
 
   <main id="main">
-    <!-- 1. CALM 3-PLANE HAMPTONS CLUBHOUSE STORAGE ROOM (ONLY CLICKING TRIGGERS PUT-ON ANIMATION) -->
-    <section class="clubhouse-hero" id="clubhouseHero" aria-label="Kinema clubhouse overview">
-      <header class="scene-topbar">
+    <!-- ENTIRE HOMEPAGE INSIDE THE 3-PLANE SUNLIT HAMPTONS TENNIS CLUBHOUSE STORAGE CLOSET -->
+    <section class="closet-stage" id="closetStage" aria-label="Kinema tennis clubhouse equipment closet">
+      <h1 class="sr-only">Kinema: Spatial tennis match vision and voice coaching</h1>
+
+      <!-- Whisper-quiet corner framing only (zero boxed header bar, zero hero copy) -->
+      <header class="scene-topbar" id="sceneTopbar">
         <a class="scene-brand" href="./" aria-label="Kinema home">
-          <img src="assets/kinema-mark.svg" alt="" width="28" height="28">
+          <img src="assets/kinema-mark.svg" alt="" width="26" height="26">
           <span>Kinema</span>
         </a>
         <nav class="scene-nav" aria-label="Primary navigation">
@@ -38,131 +41,97 @@
         </nav>
       </header>
 
-      <!-- Scene-integrated editorial pitch + high-information-scent progressive disclosure ledger -->
-      <div class="clubhouse-copy-wrap">
-        <div class="clubhouse-editorial" id="clubhouseEditorial">
-          <h1>Match vision and voice coaching from one phone.</h1>
-          <p class="clubhouse-lede">Set a phone behind the baseline. Kinema locks the court, tracks every ball, bounce, and shot speed at 30 fps, and drafts spoken coach notes with tap-to-play swings.</p>
+      <!-- Shared 16:9 3-Plane Depth Rig: pins live INSIDE their physical depth planes so they stay pixel-locked & parallax with the shelves -->
+      <div class="plane-rig" id="planeRig">
+        <!-- Z-FAR: Sunlit honey-walnut shelves + iPhone, brass clipboard, and wicker ball basket -->
+        <div class="depth-plane plane-far" id="planeFar">
+          <img class="plane-img" src="assets/art/clubhouse-z-far.webp" alt="Sunlit wooden New England tennis clubhouse storage closet with tripod-mounted iPhone, brass-clip ledger, folded white towels, racquets, and a wicker basket of yellow tennis balls" width="1920" height="1080">
 
-          <!-- Primary scene-integrated action: ONLY this / clicking the physical glasses triggers the put-on animation -->
-          <button type="button" class="primary-puton" data-put-on>
-            <span>
-              <span class="primary-puton-title">
-                <span class="glasses-callout-dot" aria-hidden="true"></span>
-                <span>Put on the AR glasses</span>
-              </span>
-              <span class="primary-puton-scent">Step into live 30 fps match footage · 92 mph serve &amp; 110 mph rally</span>
+          <!-- Diegetic Pin 1: Tripod-mounted iPhone (Left cubby) -> Voice Coaching Modal -->
+          <button type="button" class="closet-pin pin-shelf pin-phone" data-open-modal="voiceDialog" aria-label="Open voice-to-note coaching demo and iPhone app screens">
+            <span class="pin-card">
+              <span class="pin-title">Voice Coaching <span class="pin-arrow" aria-hidden="true">&#8594;</span></span>
+              <span class="pin-scent">Spoken notes &amp; iPhone app</span>
             </span>
-            <span class="primary-puton-arrow" aria-hidden="true">&#8594;</span>
+            <span class="pin-stem" aria-hidden="true"></span>
+            <span class="pin-beacon" aria-hidden="true"><span class="pin-core"></span></span>
           </button>
 
-          <!-- High-information-scent progressive disclosure ledger -->
-          <div class="scent-ledger" role="navigation" aria-label="Explore Kinema details">
-            <button type="button" class="scent-row" data-open-modal="voiceDialog">
-              <span class="scent-row-main">
-                <span class="scent-row-title">Voice-to-note coaching</span>
-                <span class="scent-row-desc">See the live spoken-to-written coach example and 4 iPhone app screens</span>
-              </span>
-              <span class="scent-row-cue">Preview &#8594;</span>
-            </button>
+          <!-- Diegetic Pin 2: Brass-clip Wooden Clipboard (Upper-center cubby) -> Pricing & FAQ Modal -->
+          <button type="button" class="closet-pin pin-shelf pin-clipboard" data-open-modal="pricingDialog" aria-label="Open plans, pricing, and frequently asked questions">
+            <span class="pin-card">
+              <span class="pin-title">Pricing &amp; FAQ <span class="pin-arrow" aria-hidden="true">&#8594;</span></span>
+              <span class="pin-scent">$29/mo coach · 14 days free</span>
+            </span>
+            <span class="pin-stem" aria-hidden="true"></span>
+            <span class="pin-beacon" aria-hidden="true"><span class="pin-core"></span></span>
+          </button>
 
-            <button type="button" class="scent-row" data-open-modal="pricingDialog">
-              <span class="scent-row-main">
-                <span class="scent-row-title">Plans &amp; questions</span>
-                <span class="scent-row-desc">$29/mo coach (unlimited students), $79/mo academy · 14 days free</span>
-              </span>
-              <span class="scent-row-cue">Details &#8594;</span>
-            </button>
+          <!-- Diegetic Pin 3: Wicker Basket of Tennis Balls (Right cubby) -> Live Interactive Web App -->
+          <a class="closet-pin pin-shelf pin-basket" href="https://app.kinemalabs.tech/demo/" data-app="/demo/" aria-label="Launch interactive Kinema web workspace">
+            <span class="pin-card">
+              <span class="pin-title">Web Workspace <span class="pin-arrow" aria-hidden="true">&#8599;</span></span>
+              <span class="pin-scent">Try live match &amp; practice app</span>
+            </span>
+            <span class="pin-stem" aria-hidden="true"></span>
+            <span class="pin-beacon" aria-hidden="true"><span class="pin-core"></span></span>
+          </a>
+        </div>
 
-            <a class="scent-row" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
-              <span class="scent-row-main">
-                <span class="scent-row-title">Interactive web app</span>
-                <span class="scent-row-desc">Open the full match &amp; practice workspace at app.kinemalabs.tech</span>
+        <!-- Z-MID: Foreground walnut counter + centered clear-lens tortoiseshell AR glasses -->
+        <div class="depth-plane plane-mid" id="planeMid">
+          <div class="glasses-lens-glow" aria-hidden="true"></div>
+          <img class="plane-img" src="assets/art/clubhouse-z-mid.webp" alt="Kinema matte tortoiseshell and brushed titanium AR glasses with clear lenses resting on the foreground walnut counter" width="1920" height="1080">
+
+          <!-- Full-frame invisible click area over the physical glasses -->
+          <button type="button" class="glasses-hit-zone" data-put-on aria-label="Put on the Kinema AR glasses and watch live 30 fps match footage"></button>
+
+          <!-- Primary Diegetic Pin 4: Centered AR Glasses -> ONLY clicking this runs the 3-plane put-on animation! -->
+          <button type="button" class="closet-pin pin-glasses" data-put-on aria-label="Put on AR glasses to launch the live 92 mph match vision demo">
+            <span class="pin-card pin-card-primary">
+              <span class="pin-title">
+                <span class="pin-live-dot" aria-hidden="true"></span>
+                <span>Put on AR Glasses</span>
+                <span class="pin-arrow" aria-hidden="true">&#8594;</span>
               </span>
-              <span class="scent-row-cue">Launch &#8599;</span>
-            </a>
-          </div>
+              <span class="pin-scent">Live 92 mph match vision · Click to wear</span>
+            </span>
+            <span class="pin-stem" aria-hidden="true"></span>
+            <span class="pin-beacon pin-beacon-primary" aria-hidden="true"><span class="pin-core"></span></span>
+          </button>
+        </div>
+
+        <!-- Z-NEAR: Close-up right-edge cedar louvered shutter jamb -->
+        <div class="depth-plane plane-near" id="planeNear" aria-hidden="true">
+          <img class="plane-img" src="assets/art/clubhouse-z-near.webp" alt="" width="1920" height="1080">
         </div>
       </div>
 
-      <!-- True 3-Plane RGBA Hamptons Clubhouse Storage Room (subtle pointer depth; click animates into AR!) -->
-      <div class="plane-rig" id="planeRig">
-        <img class="depth-plane plane-far" id="planeFar" src="assets/art/clubhouse-z-far.webp" alt="Sunlit wooden New England tennis clubhouse storage room with vintage and modern racquets, woven basket of tennis balls, and folded white towels" width="1920" height="1080">
-        <img class="depth-plane plane-mid" id="planeMid" src="assets/art/clubhouse-z-mid.webp" alt="Kinema matte tortoiseshell and brushed titanium AR glasses resting on a walnut shelf" width="1920" height="1080">
-        <img class="depth-plane plane-near" id="planeNear" src="assets/art/clubhouse-z-near.webp" alt="" width="1920" height="1080">
-      </div>
+      <!-- Mobile-only compact shelf dock (keeps outer-shelf portals reachable on narrow portrait phones inside the closet) -->
+      <nav class="mobile-closet-dock" aria-label="Explore Kinema closet items">
+        <button type="button" class="mobile-dock-item" data-open-modal="voiceDialog">
+          <strong>Voice Coaching</strong>
+          <span>Spoken notes &amp; app</span>
+        </button>
+        <button type="button" class="mobile-dock-item" data-open-modal="pricingDialog">
+          <strong>Pricing &amp; FAQ</strong>
+          <span>$29/mo · 14d free</span>
+        </button>
+        <a class="mobile-dock-item" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
+          <strong>Web App &#8599;</strong>
+          <span>Live workspace</span>
+        </a>
+      </nav>
 
-      <!-- Subtle optical lens prism glow on hover -->
-      <div class="glasses-lens-glow" aria-hidden="true"></div>
-
-      <!-- Direct scene-integrated trigger anchored to the physical tortoiseshell AR glasses on the walnut counter -->
-      <button type="button" class="glasses-hotspot" data-put-on aria-label="Pick up the Kinema AR glasses and launch the live match vision demo">
-        <span class="glasses-callout">
-          <span class="glasses-callout-label">
-            <span class="glasses-callout-dot" aria-hidden="true"></span>
-            <span>Put on glasses · Watch live match</span>
-          </span>
-          <span class="glasses-callout-stem" aria-hidden="true"></span>
-        </span>
-      </button>
+      <!-- Subtle bottom walnut apron legal & sales note (inside the closet, zero separate footer page) -->
+      <footer class="closet-baseboard" id="closetBaseboard">
+        <span>&copy; 2026 Kinema Labs LLC · <a href="app.html">App terms &amp; privacy</a> · <a href="privacy.html">Privacy</a></span>
+        <span>Sales · Alex Lee, Head of Sales · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
+      </footer>
     </section>
-
-    <!-- 2. NATURAL CALM SCROLL TO SEAMLESS ABOARD/WREN-STYLE HAMPTONS ENGRAVING FOOTER -->
-    <footer class="horizon-footer">
-      <div class="footer-inner">
-        <div class="footer-grid">
-          <div class="footer-lead">
-            <h2>Courtside clarity. Zero sensors.</h2>
-            <p>Coach plan: $29/mo with unlimited students. Academy: $79/mo for up to 3 coaches. Both start with 14 days free, and players join free.</p>
-            <div class="footer-inline-links">
-              <a href="contact.html">Contact sales &#8599;</a>
-              <button type="button" data-put-on>Put on AR glasses &#8594;</button>
-              <button type="button" data-open-modal="voiceDialog">Voice coaching demo &#8594;</button>
-              <button type="button" data-open-modal="pricingDialog">Pricing &amp; FAQ &#8594;</button>
-            </div>
-          </div>
-
-          <div class="footer-col">
-            <h3>Product</h3>
-            <ul>
-              <li><button type="button" data-put-on>Live AR Glasses Demo</button></li>
-              <li><button type="button" data-open-modal="voiceDialog">Voice Coaching</button></li>
-              <li><button type="button" data-open-modal="pricingDialog">Pricing &amp; FAQ</button></li>
-              <li><a href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Interactive App Demo</a></li>
-            </ul>
-          </div>
-
-          <div class="footer-col">
-            <h3>Company</h3>
-            <ul>
-              <li><a href="about.html">About</a></li>
-              <li><a href="contact.html">Help &amp; Contact</a></li>
-              <li><a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a></li>
-            </ul>
-          </div>
-
-          <div class="footer-col">
-            <h3>Legal</h3>
-            <ul>
-              <li><a href="app.html">App terms &amp; privacy</a></li>
-              <li><a href="privacy.html">Website privacy</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="footer-legal">
-          <span>&copy; 2026 Kinema Labs LLC. All rights reserved.</span>
-          <span>Sales · Alex Lee, Head of Sales · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
-        </div>
-      </div>
-
-      <div class="footer-art" aria-hidden="true">
-        <img src="assets/art/hamptons-footer-engraving.webp" alt="" width="1920" height="711">
-      </div>
-    </footer>
   </main>
 
-  <!-- FULL-SCREEN OPEN-PERIPHERY WAVEGUIDE AR GLASSES DEMO (ENTERED ONLY VIA PUT-ON ANIMATION) -->
+  <!-- FULL-SCREEN OPEN-PERIPHERY WAVEGUIDE AR GLASSES DEMO (ENTERED ONLY BY CLICKING THE AR GLASSES) -->
   <section class="ar-overlay" id="arOverlay" aria-label="Live AR glasses tennis match view" aria-hidden="true">
     <canvas id="arWorldCanvas" class="ar-world-canvas" aria-label="Real tennis match footage with open-periphery waveguide AR overlays"></canvas>
     <div class="waveguide-rim" aria-hidden="true"></div>
