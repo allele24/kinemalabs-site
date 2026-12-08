@@ -18,134 +18,82 @@
   <meta property="og:image" content="https://kinemalabs.tech/assets/og.png">
 </head>
 <body>
-  <a class="skip-link" href="#clipboardMenu">Skip to pro-shop menu</a>
+  <a class="skip-link" href="#openClipboardBtn">Skip to pro-shop menu</a>
 
   <!-- Hidden clean real match video decoder for the live AR glasses view -->
   <video id="arSrcVideo" class="ar-src-video" muted playsinline loop preload="auto" crossorigin="anonymous"></video>
 
   <main id="main">
-    <!-- ENTIRE HOMEPAGE INSIDE THE SUNLIT HAMPTONS PRO-SHOP STORAGE ROOM (SHOP SIGN + TABLE CLIPBOARD MENU + AR GLASSES; ZERO EDGE TEXT) -->
+    <!-- ENTIRE HOMEPAGE INSIDE THE UNIFIED SUNLIT HAMPTONS PRO-SHOP (ZERO EDGE CHROME, TWO PHYSICAL HERO OBJECTS ON THE COUNTER) -->
     <section class="closet-stage" id="closetStage" aria-label="Kinema tennis pro-shop storage room">
       <h1 class="sr-only">Kinema: Spatial tennis match vision and voice coaching</h1>
 
       <!-- Shared 16:9 3-Plane Depth Rig -->
       <div class="plane-rig" id="planeRig">
-        <!-- Z-FAR: Sunlit Hamptons honey-walnut shelves with mounted forest-green & brass KINEMA shop sign -->
+        <!-- Z-FAR: Sunlit Hamptons honey-walnut shelves with mounted KINEMA shop sign and twin-peg modern graphite rackets -->
         <div class="depth-plane plane-far" id="planeFar">
-          <img class="plane-img" src="assets/art/clubhouse-z-far.webp" alt="Sunlit wooden Hamptons tennis clubhouse pro-shop shelving wall with a forest-green and brushed-brass KINEMA shop sign, modern graphite tour tennis rackets, folded white towels, and modern clubhouse furnishings" width="1920" height="1080">
+          <img class="plane-img" src="assets/art/clubhouse-z-far.webp" alt="Sunlit wooden Hamptons tennis clubhouse pro-shop shelving wall with a forest-green and brushed-brass KINEMA shop sign, modern graphite tour tennis rackets resting on twin throat pegs, folded white towels, and sunlit cedar shutters" width="1920" height="1080">
           <a class="shop-sign-hit" href="./" aria-label="Kinema home"></a>
         </div>
 
-        <!-- Z-MID: Zoomed-out foreground walnut tabletop holding BOTH the standing brass clipboard (menu) and the clear-lens AR glasses -->
+        <!-- Z-MID: Unified foreground flat honey-walnut counter holding the Equipment Checkout clipboard + pen (left) and camera-equipped AR glasses (right) -->
         <div class="depth-plane plane-mid" id="planeMid">
           <div class="glasses-lens-glow" aria-hidden="true"></div>
-          <img class="plane-img" src="assets/art/clubhouse-z-mid.webp" alt="High-angle sunlit honey-walnut pro-shop tabletop holding a flat brass-bar wooden clipboard menu on the left and sleek matte charcoal-titanium AR smart glasses on the right" width="1920" height="1080">
+          <img class="plane-img" src="assets/art/clubhouse-z-mid.webp" alt="Flat honey-walnut pro-shop counter holding a walnut equipment checkout clipboard with a black-and-brass pen on the left and matte charcoal-graphite camera-equipped AR smart glasses on the right" width="1920" height="1080">
 
-          <!-- DIEGETIC STRAIGHT 2x2 MENU PRINTED DIRECTLY ONTO THE FLAT LYING-DOWN CLIPBOARD PAPER -->
-          <nav class="clipboard-sheet" id="clipboardMenu" aria-label="Kinema pro-shop menu">
-            <div class="sheet-inner">
-              <div class="sheet-grid">
-                <button type="button" class="sheet-item sheet-item-primary" data-put-on>
-                  <span class="sheet-top">
-                    <span class="sheet-num">01</span>
-                    <span class="sheet-arrow" aria-hidden="true">&#8594;</span>
-                  </span>
-                  <span class="sheet-title">
-                    <span class="sheet-live-dot" aria-hidden="true"></span>
-                    <span>Put on AR Glasses</span>
-                  </span>
-                  <span class="sheet-desc">Live 92 mph match vision</span>
-                </button>
-
-                <button type="button" class="sheet-item" data-open-modal="voiceDialog">
-                  <span class="sheet-top">
-                    <span class="sheet-num">02</span>
-                    <span class="sheet-arrow" aria-hidden="true">&#8594;</span>
-                  </span>
-                  <span class="sheet-title">Voice Coaching</span>
-                  <span class="sheet-desc">Spoken notes &amp; iPhone app</span>
-                </button>
-
-                <button type="button" class="sheet-item" data-open-modal="pricingDialog">
-                  <span class="sheet-top">
-                    <span class="sheet-num">03</span>
-                    <span class="sheet-arrow" aria-hidden="true">&#8594;</span>
-                  </span>
-                  <span class="sheet-title">Pricing &amp; FAQ</span>
-                  <span class="sheet-desc">$29/mo · 14 days free</span>
-                </button>
-
-                <a class="sheet-item" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
-                  <span class="sheet-top">
-                    <span class="sheet-num">04</span>
-                    <span class="sheet-arrow" aria-hidden="true">&#8599;</span>
-                  </span>
-                  <span class="sheet-title">Web Workspace</span>
-                  <span class="sheet-desc">Try live tennis app</span>
-                </a>
-              </div>
-
-              <div class="sheet-foot">
-                <div class="sheet-links">
-                  <a href="about.html">About</a>
-                  <span aria-hidden="true">&middot;</span>
-                  <a href="contact.html">Contact</a>
-                  <span aria-hidden="true">&middot;</span>
-                  <a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
-                </div>
-                <div class="sheet-colophon">
-                  <span>Sales: <a href="mailto:alexlee@kinemalabs.tech">Alex Lee</a> · <a href="app.html">Terms</a> · <a href="privacy.html">Privacy</a></span>
-                </div>
-              </div>
-            </div>
-          </nav>
-
-          <!-- Full-frame click zone directly over the physical tortoiseshell AR glasses on the right side of the table -->
-          <button type="button" class="glasses-hit-zone" data-put-on aria-label="Put on the Kinema AR glasses and watch live 30 fps match footage"></button>
-
-          <!-- Subtle diegetic "click me" optical cue right on the titanium bridge of the glasses -->
-          <button type="button" class="glasses-pin" data-put-on aria-label="Put on AR glasses to launch the live match vision demo">
-            <span class="glasses-tag">
-              <span class="glasses-tag-dot" aria-hidden="true"></span>
-              <span>Put on glasses</span>
-              <span class="glasses-tag-arrow" aria-hidden="true">&#8594;</span>
+          <!-- LEFT HERO OBJECT: Equipment Checkout Clipboard & Pen -> Click zooms into crisp 90-deg top-down clipboard menu! -->
+          <button type="button" class="clipboard-hit-zone" data-open-clipboard aria-label="Pick up and read the Kinema pro-shop clipboard menu"></button>
+          <button type="button" class="counter-pin clipboard-pin" id="openClipboardBtn" data-open-clipboard aria-label="Open top-down pro-shop menu clipboard">
+            <span class="counter-tag">
+              <span class="counter-tag-dot counter-tag-dot-ivory" aria-hidden="true"></span>
+              <span>Open menu</span>
+              <span class="counter-tag-arrow" aria-hidden="true">&#8594;</span>
             </span>
-            <span class="glasses-stem" aria-hidden="true"></span>
-            <span class="glasses-beacon" aria-hidden="true"><span class="glasses-core"></span></span>
+            <span class="counter-stem counter-stem-ivory" aria-hidden="true"></span>
+            <span class="counter-beacon counter-beacon-ivory" aria-hidden="true"><span class="counter-core"></span></span>
+          </button>
+
+          <!-- RIGHT HERO OBJECT: Camera-Equipped Modern AR Smart Glasses -> Click runs 3-plane zoom into live Waveguide AR match! -->
+          <button type="button" class="glasses-hit-zone" data-put-on aria-label="Put on the Kinema AR glasses and watch live 30 fps match footage"></button>
+          <button type="button" class="counter-pin glasses-pin" data-put-on aria-label="Put on AR glasses to launch the live match vision demo">
+            <span class="counter-tag counter-tag-lime">
+              <span class="counter-tag-dot counter-tag-dot-lime" aria-hidden="true"></span>
+              <span>Put on glasses</span>
+              <span class="counter-tag-arrow" aria-hidden="true">&#8594;</span>
+            </span>
+            <span class="counter-stem counter-stem-lime" aria-hidden="true"></span>
+            <span class="counter-beacon counter-beacon-lime" aria-hidden="true"><span class="counter-core"></span></span>
           </button>
         </div>
 
-        <!-- Z-NEAR: Subtle close-up walnut doorway edge on far right for foreground 2.5D parallax -->
+        <!-- Z-NEAR: Subtle close-up walnut doorway trim on far right for foreground 2.5D parallax -->
         <div class="depth-plane plane-near" id="planeNear" aria-hidden="true">
           <img class="plane-img" src="assets/art/clubhouse-z-near.webp" alt="" width="1920" height="1080">
         </div>
       </div>
 
-      <!-- Mobile-only diegetic clipboard card (shown <= 720px below the KINEMA shop sign so portrait phones stay crisp & zero-overflow) -->
+      <!-- Mobile-only portrait clipboard card (shown <= 720px below the KINEMA shop sign) -->
       <div class="mobile-clipboard-wrap">
         <div class="mobile-clipboard-board">
           <div class="mobile-brass-clip" aria-hidden="true"></div>
           <nav class="mobile-sheet" aria-label="Kinema pro-shop menu">
             <div class="sheet-head">
-              <span class="sheet-kicker">PRO SHOP · COURT LEDGER</span>
+              <span class="sheet-kicker">EQUIPMENT CHECKOUT · MENU</span>
               <span class="sheet-season">NO. 01</span>
             </div>
 
             <div class="sheet-list">
               <button type="button" class="sheet-item sheet-item-primary" data-put-on>
-                <span class="sheet-num">01</span>
+                <span class="sheet-check" aria-hidden="true"></span>
                 <span class="sheet-copy">
-                  <span class="sheet-title">
-                    <span class="sheet-live-dot" aria-hidden="true"></span>
-                    <span>Put on AR Glasses</span>
-                  </span>
-                  <span class="sheet-desc">Live 92 mph match vision</span>
+                  <span class="sheet-title">Put on AR Glasses</span>
+                  <span class="sheet-desc">Live 92 mph match vision · 30 fps</span>
                 </span>
                 <span class="sheet-arrow" aria-hidden="true">&#8594;</span>
               </button>
 
               <button type="button" class="sheet-item" data-open-modal="voiceDialog">
-                <span class="sheet-num">02</span>
+                <span class="sheet-check" aria-hidden="true"></span>
                 <span class="sheet-copy">
                   <span class="sheet-title">Voice Coaching</span>
                   <span class="sheet-desc">Spoken notes &amp; iPhone app</span>
@@ -154,7 +102,7 @@
               </button>
 
               <button type="button" class="sheet-item" data-open-modal="pricingDialog">
-                <span class="sheet-num">03</span>
+                <span class="sheet-check" aria-hidden="true"></span>
                 <span class="sheet-copy">
                   <span class="sheet-title">Pricing &amp; FAQ</span>
                   <span class="sheet-desc">$29/mo coach · 14 days free</span>
@@ -163,7 +111,7 @@
               </button>
 
               <a class="sheet-item" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
-                <span class="sheet-num">04</span>
+                <span class="sheet-check" aria-hidden="true"></span>
                 <span class="sheet-copy">
                   <span class="sheet-title">Web Workspace</span>
                   <span class="sheet-desc">Try live match &amp; practice app</span>
@@ -191,7 +139,89 @@
     </section>
   </main>
 
-  <!-- FULL-SCREEN OPEN-PERIPHERY WAVEGUIDE AR GLASSES DEMO (ENTERED ONLY BY CLICKING THE AR GLASSES OR ITEM 01) -->
+  <!-- FULL-SCREEN 90-DEGREE TOP-DOWN CLIPBOARD OVERLAY (OPENED BY CLICKING THE CLIPBOARD & PEN ON THE COUNTER) -->
+  <section class="clipboard-overlay" id="clipboardOverlay" aria-label="Top-down Kinema pro-shop clipboard menu" aria-hidden="true">
+    <div class="flatlay-backdrop-click" data-close-clipboard aria-hidden="true"></div>
+
+    <div class="flatlay-top-bar">
+      <button type="button" class="ar-exit-btn" id="closeClipboardBtn" data-close-clipboard>&#8592; Back to counter</button>
+    </div>
+
+    <!-- Centered 16:9 top-down flat-lay stage: full clipboard & pen always 100% visible, 0-degree flat & crystal clear -->
+    <div class="flatlay-rig" id="flatlayRig">
+      <img class="flatlay-img" src="assets/art/clipboard-topdown.webp" alt="Top-down view of the wooden brass-clip Kinema clipboard and black-and-brass pen resting on the honey-walnut table" width="1920" height="1080">
+
+      <!-- Exact measured writable blank cotton paper area below the brass wire clip (35.62%, 22.04%, 28.70% x 63.43%) -->
+      <nav class="flatlay-sheet" id="flatlayMenu" aria-label="Kinema pro-shop clipboard menu">
+        <div class="flatlay-sheet-inner">
+          <header class="flatlay-head">
+            <div class="flatlay-head-top">
+              <span class="flatlay-brand">KINEMA PRO SHOP</span>
+              <span class="flatlay-no">FORM 01</span>
+            </div>
+            <h2 class="flatlay-title">Equipment Checkout &amp; Menu</h2>
+          </header>
+
+          <div class="flatlay-list">
+            <button type="button" class="flatlay-row flatlay-row-primary" data-put-on>
+              <span class="flatlay-check" aria-hidden="true"></span>
+              <span class="flatlay-copy">
+                <span class="flatlay-row-title">
+                  <span>Put on AR Glasses</span>
+                  <span class="flatlay-badge">LIVE DEMO</span>
+                </span>
+                <span class="flatlay-row-desc">Step into 30 fps match vision · 92 mph &amp; 110 mph footage</span>
+              </span>
+              <span class="flatlay-arrow" aria-hidden="true">&#8594;</span>
+            </button>
+
+            <button type="button" class="flatlay-row" data-open-modal="voiceDialog">
+              <span class="flatlay-check" aria-hidden="true"></span>
+              <span class="flatlay-copy">
+                <span class="flatlay-row-title">Voice-to-Note Coaching</span>
+                <span class="flatlay-row-desc">Worked spoken-to-written coach demo &amp; 4 iPhone app screens</span>
+              </span>
+              <span class="flatlay-arrow" aria-hidden="true">&#8594;</span>
+            </button>
+
+            <button type="button" class="flatlay-row" data-open-modal="pricingDialog">
+              <span class="flatlay-check" aria-hidden="true"></span>
+              <span class="flatlay-copy">
+                <span class="flatlay-row-title">Plans, Pricing &amp; FAQ</span>
+                <span class="flatlay-row-desc">$29/mo coach (unlimited students), $79/mo academy · 14 days free</span>
+              </span>
+              <span class="flatlay-arrow" aria-hidden="true">&#8594;</span>
+            </button>
+
+            <a class="flatlay-row" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
+              <span class="flatlay-check" aria-hidden="true"></span>
+              <span class="flatlay-copy">
+                <span class="flatlay-row-title">Interactive Web Workspace</span>
+                <span class="flatlay-row-desc">Launch the live match &amp; practice app at app.kinemalabs.tech</span>
+              </span>
+              <span class="flatlay-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+
+          <footer class="flatlay-foot">
+            <div class="flatlay-links">
+              <a href="about.html">About</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="contact.html">Contact</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
+            </div>
+            <div class="flatlay-colophon">
+              <span>Sales · Alex Lee, Head of Sales · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
+              <span>&copy; 2026 Kinema Labs LLC · <a href="app.html">App terms &amp; privacy</a> · <a href="privacy.html">Privacy</a></span>
+            </div>
+          </footer>
+        </div>
+      </nav>
+    </div>
+  </section>
+
+  <!-- FULL-SCREEN OPEN-PERIPHERY WAVEGUIDE AR GLASSES DEMO (ENTERED ONLY BY CLICKING THE AR GLASSES OR ROW 01) -->
   <section class="ar-overlay" id="arOverlay" aria-label="Live AR glasses tennis match view" aria-hidden="true">
     <canvas id="arWorldCanvas" class="ar-world-canvas" aria-label="Real tennis match footage with open-periphery waveguide AR overlays"></canvas>
     <div class="waveguide-rim" aria-hidden="true"></div>

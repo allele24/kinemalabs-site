@@ -18,9 +18,11 @@
 
   // DOM references
   const closetStage = document.getElementById("closetStage");
-  const clipboardMenu = document.getElementById("clipboardMenu");
-  const glassesPin = document.querySelector(".glasses-pin");
+  const counterPins = [...document.querySelectorAll(".counter-pin")];
   const mobileClipboard = document.querySelector(".mobile-clipboard-wrap");
+  const clipboardOverlay = document.getElementById("clipboardOverlay");
+  const openClipboardTriggers = [...document.querySelectorAll("[data-open-clipboard]")];
+  const closeClipboardTriggers = [...document.querySelectorAll("[data-close-clipboard]")];
   const planeFar = document.getElementById("planeFar");
   const planeMid = document.getElementById("planeMid");
   const planeNear = document.getElementById("planeNear");
@@ -77,12 +79,41 @@
     }, { passive: true });
   }
 
-  // Hover prism glow inside the clear lenses when hovering the glasses or put-on trigger
+  // Hover & click wiring for BOTH counter hero objects (Clipboard & AR Glasses)
+  openClipboardTriggers.forEach((el) => {
+    el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-clipboard"); });
+    el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-clipboard"); });
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      openClipboardOverlay();
+    });
+  });
+  closeClipboardTriggers.forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeClipboardOverlay();
+    });
+  });
+
+  function openClipboardOverlay() {
+    if (!clipboardOverlay) return;
+    if (closetStage) closetStage.classList.remove("hover-clipboard");
+    clipboardOverlay.classList.add("open");
+    clipboardOverlay.setAttribute("aria-hidden", "false");
+  }
+
+  function closeClipboardOverlay() {
+    if (!clipboardOverlay) return;
+    clipboardOverlay.classList.remove("open");
+    clipboardOverlay.setAttribute("aria-hidden", "true");
+  }
+
   putOnTriggers.forEach((el) => {
     el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-glasses"); });
     el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-glasses"); });
     el.addEventListener("click", (e) => {
       e.preventDefault();
+      closeClipboardOverlay();
       enterArGlasses();
     });
   });
@@ -140,8 +171,13 @@
 
   if (takeOffBtn) takeOffBtn.addEventListener("click", exitArGlasses);
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && (putOnState === "open" || putOnState === "entering")) {
+    if (e.key !== "Escape") return;
+    if (putOnState === "open" || putOnState === "entering") {
       exitArGlasses();
+    } else if (clipboardOverlay && clipboardOverlay.classList.contains("open")) {
+      // Only close clipboard overlay if no modal dialog is open above it
+      const openDlg = document.querySelector("dialog.kinema-modal[open]");
+      if (!openDlg) closeClipboardOverlay();
     }
   });
 
@@ -164,56 +200,6 @@
   });
 
   // =========================================================================
-  // 2B. EXACT 4-CORNER CSS MATRIX3D PERSPECTIVE PROJECTION FOR FLAT CLIPBOARD
-  // =========================================================================
-  const PAPER_QUAD = [
-    [0.28054, 0.71344], // TL (dead-straight below brass bar)
-    [0.46939, 0.71344], // TR
-    [0.45637, 0.84724], // BR
-    [0.18641, 0.84724], // BL
-  ];
-
-  function solveQuadMatrix3d(src, dst) {
-    const M = [];
-    for (let i = 0; i < 4; i++) {
-      const [u, v] = src[i], [x, y] = dst[i];
-      M.push([u, v, 1, 0, 0, 0, -x * u, -x * v, x]);
-      M.push([0, 0, 0, u, v, 1, -y * u, -y * v, y]);
-    }
-    for (let col = 0; col < 8; col++) {
-      let piv = col;
-      for (let r = col + 1; r < 8; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
-      [M[col], M[piv]] = [M[piv], M[col]];
-      const d = M[col][col];
-      if (Math.abs(d) < 1e-10) return null;
-      for (let j = col; j <= 8; j++) M[col][j] /= d;
-      for (let r = 0; r < 8; r++) {
-        if (r === col) continue;
-        const f = M[r][col];
-        for (let j = col; j <= 8; j++) M[r][j] -= f * M[col][j];
-      }
-    }
-    const [h00, h01, h02, h10, h11, h12, h20, h21] = M.map((r) => r[8]);
-    return `matrix3d(${h00.toFixed(6)},${h10.toFixed(6)},0,${h20.toFixed(8)},${h01.toFixed(6)},${h11.toFixed(6)},0,${h21.toFixed(8)},0,0,1,0,${h02.toFixed(3)},${h12.toFixed(3)},0,1)`;
-  }
-
-  function updateClipboardHomography() {
-    if (!clipboardMenu || !planeMid) return;
-    const rigW = planeMid.offsetWidth;
-    const rigH = planeMid.offsetHeight;
-    if (rigW < 100 || rigH < 100) return;
-    const sw = clipboardMenu.offsetWidth || 480;
-    const sh = clipboardMenu.offsetHeight || 236;
-    const src = [[0, 0], [sw, 0], [sw, sh], [0, sh]];
-    const dst = PAPER_QUAD.map(([nx, ny]) => [nx * rigW, ny * rigH]);
-    const mat = solveQuadMatrix3d(src, dst);
-    if (mat) clipboardMenu.style.transform = mat;
-  }
-
-  updateClipboardHomography();
-  window.addEventListener("resize", updateClipboardHomography, { passive: true });
-
-  // =========================================================================
   // 3. 3-PLANE CLUBHOUSE DEPTH & CLICK-ANIMATION UPDATE
   // =========================================================================
   function applyClubhousePlanes(p) {
@@ -221,16 +207,12 @@
     const easeP = smoothstep(0, 1, p);
     const rushP = smoothstep(0.16, 1.0, p);
 
-    // Fade the clipboard ink & glasses bridge pin cleanly as you lift the glasses to your eyes
+    // Fade counter beacons cleanly as you lift the glasses to your eyes
     const uiOp = (1 - smoothstep(0.0, 0.24, p)).toFixed(3);
     const uiPointer = p > 0.04 ? "none" : "";
-    if (glassesPin) {
-      glassesPin.style.opacity = uiOp;
-      glassesPin.style.pointerEvents = uiPointer;
-    }
-    if (clipboardMenu) {
-      clipboardMenu.style.opacity = uiOp;
-      clipboardMenu.style.pointerEvents = uiPointer;
+    for (const pin of counterPins) {
+      pin.style.opacity = uiOp;
+      pin.style.pointerEvents = uiPointer;
     }
     if (mobileClipboard) {
       mobileClipboard.style.opacity = uiOp;
