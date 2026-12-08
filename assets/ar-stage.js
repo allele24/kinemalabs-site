@@ -1,15 +1,20 @@
-// Kinema Spatial AR Glasses Experience:
-// 1. Scroll-driven "Put On The AR Glasses" sequence (#ar-visor):
-//    - p = 0.00..0.34: Smooth forward zoom straight into the tortoiseshell & titanium Kinema AR glasses
-//      resting on the sunlit walnut shelf in the wooden New England / Hamptons clubhouse storage room.
-//    - p = 0.24..0.46: Seamless optical handoff through the lenses as the physical binocular AR glasses
-//      frame overlay locks around your field of view over live 30 fps real tennis match footage.
-//    - p = 0.36..0.68: Horizontal optical calibration scan sweeps the court, locking 4 corners, additive
-//      hairline court plane, 3D ball filament + altitude drop-lines, cm bounce calls, velocity leaders,
-//      open player floor arcs, and 6-DoF head-tracked frosted-glass telemetry & 2D tactical court.
+// Kinema Single-Stage Multi-Plane 2.5D Parallax + Open-Periphery Waveguide AR Glasses Engine:
+// - Fixed stage over 420vh scroll runway (KAZEMORI / Noon-7 architecture; zero duplicated sections)
+// - Chapter 1 (p = 0.00..0.38): True 3-plane RGBA depth (z-far shelves 1.0x, z-mid walnut counter &
+//   clear-lens AR glasses 1.85x, z-near cedar shutter jamb 3.1x) with opposing fine-pointer parallax
+//   so the clubhouse shelves physically shift through the transparent lenses of the glasses.
+// - Chapter 2 (p = 0.34..0.82): Full-bleed clean real tennis footage with open-periphery waveguide AR
+//   optics (zero VR goggle mask, zero nose hump), horizontal calibration scan, additive hairline court,
+//   volumetric 3D ball filament + vertical altitude drop-lines, cm bounce calls, velocity leaders, and
+//   6-DoF head-tracked frosted-glass telemetry & translucent 2D court.
+// - Chapter 3 (p = 0.78..1.00): Clean clip-path curtain wipe into the seamless Hamptons engraving finale
+//   plus native <dialog> modals for Voice Coaching and Pricing & FAQ.
 (() => {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const params = new URLSearchParams(window.location.search);
+  const forcedP = params.has("p") ? parseFloat(params.get("p")) : null;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || params.get("reducedMotion") === "1";
   const finePointer = window.matchMedia("(pointer: fine)").matches;
+
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, u) => a + (b - a) * u;
   const smoothstep = (a, b, x) => {
@@ -18,14 +23,24 @@
   };
 
   // DOM references
-  const visorTrack = document.getElementById("ar-visor");
-  const visorStage = document.getElementById("visorStage");
-  const shelfLayer = document.getElementById("shelfLayer");
-  const shelfImg = document.getElementById("shelfImg");
-  const shelfPrompt = document.getElementById("shelfPrompt");
-  const glassesOverlay = document.getElementById("glassesFrameOverlay");
+  const runway = document.getElementById("top");
+  const mainStage = document.getElementById("mainStage");
+  const cornerHeader = document.getElementById("cornerHeader");
+  const brandTopLink = document.getElementById("brandTopLink");
+
+  const chapterClubhouse = document.getElementById("chapterClubhouse");
+  const planeFar = document.getElementById("planeFar");
+  const planeMid = document.getElementById("planeMid");
+  const planeNear = document.getElementById("planeNear");
+  const clubhousePitch = document.getElementById("clubhousePitch");
+  const tryArDemoBtn = document.getElementById("tryArDemoBtn");
+  const jumpArLink = document.getElementById("jumpArLink");
+
+  const chapterAr = document.getElementById("chapterAr");
   const visorHudLayer = document.getElementById("visorHudLayer");
   const visorDock = document.getElementById("visorDock");
+  const chapterFinale = document.getElementById("chapterFinale");
+  const finaleArtWrap = document.getElementById("finaleArtWrap");
 
   const arVideo = document.getElementById("arSrcVideo");
   const arCanvas = document.getElementById("arWorldCanvas");
@@ -37,7 +52,6 @@
   const formatBtn = document.getElementById("arFormatBtn");
   const fsBtn = document.getElementById("arFsBtn");
 
-  // Live peripheral glass telemetry readouts
   const hudMatch = document.getElementById("hudMatch");
   const hudRally = document.getElementById("hudRally");
   const hudSpeed = document.getElementById("hudSpeed");
@@ -46,14 +60,11 @@
 
   const clipButtons = [...document.querySelectorAll("[data-ar-clip]")];
   const lensButtons = [...document.querySelectorAll("[data-ar-lens]")];
-  const enterBtns = [...document.querySelectorAll("[data-enter-visor]")];
-  const putOnNowBtn = document.getElementById("putOnNowBtn");
 
   // State
   let ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
-  let visorP = reduced ? 0.72 : 0;
-  let scanSweep = reduced ? 1 : 0;
-  let visorVisible = true;
+  let stageP = 0;
+  let scanSweep = 0;
   let clips = [];
   let clip = null;
   let H_mat = null;
@@ -61,12 +72,13 @@
   const frameCache = document.createElement("canvas");
   let frameCacheValid = false;
 
-  // Optical lens presets: "full" | "trajectory" | "raw"
   let lensMode = "full";
   let slowmo = false;
   let verticalMode = false;
-  let lastSpeedText = "83 mph";
+  let lastSpeedText = "--";
   let clipScanAnimStart = -1;
+  let modalOpen = false;
+  let userPaused = false;
 
   if (finePointer && !reduced) {
     window.addEventListener("pointermove", (e) => {
@@ -75,93 +87,168 @@
     }, { passive: true });
   }
 
-  function jumpIntoWearingGlasses() {
-    if (!visorTrack) return;
-    const vh = window.innerHeight || 900;
-    const span = Math.max(1, visorTrack.offsetHeight - vh);
-    const targetTop = visorTrack.getBoundingClientRect().top + window.scrollY + Math.round(span * 0.68);
-    window.scrollTo({ top: targetTop, behavior: reduced ? "auto" : "smooth" });
-    if (arVideo.paused) arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
+  function scrollToProgress(targetP) {
+    if (reduced) {
+      const target = targetP < 0.25 ? chapterClubhouse : (targetP < 0.8 ? chapterAr : chapterFinale);
+      if (target) target.scrollIntoView({ behavior: "auto" });
+      return;
+    }
+    const maxScroll = Math.max(1, (runway ? runway.offsetHeight : document.documentElement.scrollHeight) - window.innerHeight);
+    window.scrollTo({ top: Math.round(maxScroll * clamp(targetP, 0, 1)), behavior: "smooth" });
   }
 
-  enterBtns.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      jumpIntoWearingGlasses();
+  if (tryArDemoBtn) tryArDemoBtn.addEventListener("click", () => { userPaused = false; scrollToProgress(0.56); });
+  if (jumpArLink) jumpArLink.addEventListener("click", () => { userPaused = false; scrollToProgress(0.56); });
+  if (brandTopLink) brandTopLink.addEventListener("click", (e) => { e.preventDefault(); scrollToProgress(0); });
+
+  // =========================================================================
+  // 1. NATIVE <dialog> MODALS (Voice Coaching & Pricing / FAQ)
+  // =========================================================================
+  document.querySelectorAll("[data-open-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dlg = document.getElementById(btn.dataset.openModal);
+      if (!dlg || typeof dlg.showModal !== "function") return;
+      modalOpen = true;
+      arVideo.pause();
+      dlg.showModal();
+      const replayBtn = dlg.querySelector("[data-replay]");
+      if (replayBtn) setTimeout(() => replayBtn.click(), 220);
     });
   });
-  if (putOnNowBtn) {
-    putOnNowBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      jumpIntoWearingGlasses();
+
+  document.querySelectorAll("dialog.kinema-modal").forEach((dlg) => {
+    const close = () => {
+      dlg.close();
+    };
+    dlg.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", close));
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) close();
     });
+    dlg.addEventListener("close", () => {
+      modalOpen = false;
+      syncVideoPlayback();
+    });
+  });
+
+  // =========================================================================
+  // 2. SINGLE-STAGE 3-PLANE PARALLAX & CHAPTER TRANSITIONS
+  // =========================================================================
+  function getScrollProgress() {
+    if (forcedP !== null && !Number.isNaN(forcedP)) return clamp(forcedP, 0, 1);
+    if (document.fullscreenElement === mainStage) return 0.58;
+    const vh = window.innerHeight || 900;
+    const total = Math.max(1, (runway ? runway.offsetHeight : document.documentElement.scrollHeight) - vh);
+    return clamp((window.scrollY || 0) / total, 0, 1);
   }
 
-  // =========================================================================
-  // 1. SCROLL CHOREOGRAPHY: CLUBHOUSE SHELF -> PUT ON GLASSES -> LIVE AR
-  // =========================================================================
-  function updateVisorChoreography(now) {
-    if (!visorTrack) return;
-    const vh = window.innerHeight || 900;
-    const vw = window.innerWidth || 1440;
-    const rect = visorTrack.getBoundingClientRect();
-    const isFs = document.fullscreenElement === visorStage;
-    const isCompactMobile = vw <= 720;
-
-    let p;
-    if (reduced || isFs || isCompactMobile) {
-      p = 0.78;
-    } else {
-      const span = Math.max(1, visorTrack.offsetHeight - vh);
-      p = clamp(-rect.top / span, 0, 1);
+  function syncVideoPlayback() {
+    if (!clip || reduced || modalOpen || userPaused) return;
+    const inArWindow = stageP >= 0.22 && stageP <= 0.88;
+    if (inArWindow) {
+      if (arVideo.paused) arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
+    } else if (!arVideo.paused) {
+      arVideo.pause();
+      if (arPlayBtn) arPlayBtn.textContent = "Play";
     }
-    visorP = p;
+  }
 
-    // Phase A (p = 0..0.38): Zoom straight into the tortoiseshell AR glasses on the walnut Hamptons shelf
-    const shelfZoom = lerp(1.0, 4.35, smoothstep(0.0, 0.36, p));
-    const shelfFade = 1 - smoothstep(0.24, 0.42, p);
-    const promptFade = 1 - smoothstep(0.02, 0.16, p);
-
-    if (shelfLayer) {
-      shelfLayer.style.opacity = shelfFade.toFixed(3);
-      shelfLayer.style.visibility = shelfFade <= 0.01 ? "hidden" : "visible";
-      shelfLayer.style.pointerEvents = shelfFade > 0.35 ? "auto" : "none";
-    }
-    if (shelfImg && shelfFade > 0.01) {
-      const sDx = finePointer && !reduced ? -curPtrX * 10 : 0;
-      const sDy = finePointer && !reduced ? -curPtrY * 6 : 0;
-      shelfImg.style.transform = `translate3d(${sDx.toFixed(1)}px, ${sDy.toFixed(1)}px, 0) scale(${shelfZoom.toFixed(4)})`;
-    }
-    if (shelfPrompt) {
-      shelfPrompt.style.opacity = promptFade.toFixed(3);
-      shelfPrompt.style.transform = `translate3d(0, ${(-p * 60).toFixed(1)}px, 0)`;
+  function updateStage(now) {
+    if (reduced) {
+      scanSweep = 1;
+      if (visorHudLayer) visorHudLayer.style.opacity = lensMode === "raw" ? "0" : "1";
+      if (visorDock) visorDock.style.opacity = "1";
+      return;
     }
 
-    // Phase B (p = 0.28..0.48): Physical binocular tortoiseshell & titanium AR glasses frame sweeps onto your eyes!
-    const wearP = smoothstep(0.28, 0.48, p);
-    const frameScale = lerp(0.86, 1.0, wearP);
-    const frameDx = finePointer && !reduced ? -curPtrX * 8 : 0;
-    const frameDy = finePointer && !reduced ? -curPtrY * 5 : 0;
-    if (glassesOverlay) {
-      glassesOverlay.style.opacity = wearP.toFixed(3);
-      glassesOverlay.style.transform = `translate3d(${frameDx.toFixed(1)}px, ${frameDy.toFixed(1)}px, 0) scale(${frameScale.toFixed(4)})`;
+    const p = getScrollProgress();
+    stageP = p;
+    const isFs = document.fullscreenElement === mainStage;
+
+    // Header tone switches cleanly over the live court chapter
+    if (cornerHeader) {
+      const overCourt = isFs || (p >= 0.33 && p < 0.84);
+      cornerHeader.classList.toggle("over-court", overCourt);
     }
 
-    // Phase C (p = 0.36..0.66): Optical calibration laser sweep locks court homography + spatial HUD lenses
-    let scrollScan = smoothstep(0.36, 0.66, p);
-    if (clipScanAnimStart >= 0 && !reduced) {
+    // --- CHAPTER 1 (p = 0.00..0.40): True 3-plane Hamptons Clubhouse parallax ---
+    const clubFade = isFs ? 0 : (1 - smoothstep(0.27, 0.40, p));
+    const clubActive = clubFade > 0.005;
+
+    if (chapterClubhouse) {
+      chapterClubhouse.style.opacity = clubFade.toFixed(3);
+      chapterClubhouse.style.visibility = clubActive ? "visible" : "hidden";
+      chapterClubhouse.style.pointerEvents = clubFade > 0.35 ? "auto" : "none";
+    }
+
+    if (clubActive) {
+      const ch1P = clamp(p / 0.38, 0, 1);
+      const approachP = smoothstep(0.0, 0.46, ch1P);
+      const rushP = smoothstep(0.38, 1.0, ch1P);
+
+      // z-far (1.0x): Calm subtle forward drift + subtle pointer shift
+      if (planeFar) {
+        const farScale = lerp(1.0, 1.15, ch1P);
+        const farX = lerp(0, -18, ch1P) + curPtrX * 5;
+        const farY = lerp(0, -10, ch1P) + curPtrY * 3;
+        planeFar.style.transform = `translate3d(${farX.toFixed(1)}px, ${farY.toFixed(1)}px, 0) scale(${farScale.toFixed(4)})`;
+      }
+
+      // z-mid (1.85x, walnut counter + transparent-lens tortoiseshell AR glasses):
+      // Opposing pointer shift moves the glasses across the shelves behind the clear lenses!
+      if (planeMid) {
+        const midScale = lerp(1.0, 1.16, approachP) + rushP * 2.55;
+        const midX = lerp(0, -28, approachP) - curPtrX * 12;
+        const midY = lerp(0, 10, approachP) + rushP * 24 - curPtrY * 7;
+        const blurPx = rushP > 0.12 ? (rushP - 0.12) * 12 : 0;
+        planeMid.style.transform = `translate3d(${midX.toFixed(1)}px, ${midY.toFixed(1)}px, 0) scale(${midScale.toFixed(4)})`;
+        planeMid.style.filter = blurPx > 0.35 ? `blur(${blurPx.toFixed(1)}px)` : "none";
+      }
+
+      // z-near (3.1x, honey-cedar louvered shutter & wood doorway jamb on far right margin):
+      // Rests tucked at +7.5% right so BOTH AR lenses stay 100% unobstructed on frame 1,
+      // then glides rapidly off the right edge and culls cleanly!
+      if (planeNear) {
+        const nearClear = smoothstep(0.0, 0.72, ch1P);
+        const nearTxPct = lerp(7.5, 34.0, nearClear);
+        const nearPtrX = -curPtrX * 22;
+        const nearPtrY = -curPtrY * 11;
+        planeNear.style.visibility = nearClear >= 0.99 ? "hidden" : "visible";
+        planeNear.style.transform = `translate3d(calc(${nearTxPct.toFixed(2)}% + ${nearPtrX.toFixed(1)}px), ${nearPtrY.toFixed(1)}px, 0) scale(${lerp(1.0, 1.18, nearClear).toFixed(4)})`;
+      }
+
+      // 7-10s pitch copy lifts and fades cleanly before glasses zoom forward
+      if (clubhousePitch) {
+        const copyFade = 1 - smoothstep(0.05, 0.21, p);
+        const copyTy = -smoothstep(0.0, 0.24, p) * 44;
+        clubhousePitch.style.opacity = copyFade.toFixed(3);
+        clubhousePitch.style.transform = `translate3d(0, ${copyTy.toFixed(1)}px, 0)`;
+        clubhousePitch.style.pointerEvents = copyFade > 0.3 ? "auto" : "none";
+      }
+    } else if (planeMid) {
+      planeMid.style.filter = "none";
+    }
+
+    // --- CHAPTER 2 (p = 0.24..0.88): Live Open-Periphery Waveguide AR Match ---
+    const arVisible = isFs || (p >= 0.22 && p <= 0.90);
+    if (chapterAr) {
+      chapterAr.style.visibility = arVisible ? "visible" : "hidden";
+      chapterAr.style.pointerEvents = (isFs || (p >= 0.36 && p < 0.80)) ? "auto" : "none";
+    }
+
+    let scrollScan = isFs ? 1 : smoothstep(0.32, 0.54, p);
+    if (clipScanAnimStart >= 0) {
       const animP = clamp((now - clipScanAnimStart) / 920, 0, 1);
       scrollScan = Math.min(scrollScan, animP);
       if (animP >= 1) clipScanAnimStart = -1;
     }
     scanSweep = scrollScan;
 
-    const hudOp = smoothstep(0.46, 0.64, p);
-    const dockOp = smoothstep(0.42, 0.58, p);
-    const tiltX = finePointer && !reduced ? -curPtrY * 2.8 : 0;
-    const tiltY = finePointer && !reduced ? curPtrX * 3.4 : 0;
-    const shiftX = finePointer && !reduced ? -curPtrX * 14 : 0;
-    const shiftY = finePointer && !reduced ? -curPtrY * 8 : 0;
+    const hudOp = isFs ? 1 : smoothstep(0.40, 0.54, p) * (1 - smoothstep(0.76, 0.84, p));
+    const dockOp = isFs ? 1 : smoothstep(0.38, 0.50, p) * (1 - smoothstep(0.76, 0.84, p));
+    const tiltX = finePointer ? -curPtrY * 2.8 : 0;
+    const tiltY = finePointer ? curPtrX * 3.4 : 0;
+    const shiftX = finePointer ? -curPtrX * 14 : 0;
+    const shiftY = finePointer ? -curPtrY * 8 : 0;
 
     if (visorHudLayer) {
       visorHudLayer.style.opacity = (lensMode === "raw" ? 0 : hudOp).toFixed(3);
@@ -171,13 +258,34 @@
     if (visorDock) {
       visorDock.style.opacity = dockOp.toFixed(3);
       visorDock.style.pointerEvents = dockOp > 0.35 ? "auto" : "none";
-      const dockY = lerp(14, 0, dockOp);
-      visorDock.style.transform = `translate3d(${(shiftX * 0.25).toFixed(1)}px, ${dockY.toFixed(1)}px, 0)`;
+      visorDock.style.transform = `translate3d(${(shiftX * 0.25).toFixed(1)}px, ${lerp(14, 0, dockOp).toFixed(1)}px, 0)`;
     }
+
+    // --- CHAPTER 3 (p = 0.78..1.00): Clean One-Way Curtain Wipe into Hamptons Engraving Finale ---
+    const wipeActive = !isFs && p >= 0.78;
+    if (chapterFinale) {
+      if (!wipeActive) {
+        chapterFinale.style.visibility = "hidden";
+        chapterFinale.style.pointerEvents = "none";
+        chapterFinale.style.clipPath = "inset(100% 0 0 0)";
+      } else {
+        const wipeP = smoothstep(0.78, 0.91, p);
+        const topInset = (1 - wipeP) * 100;
+        chapterFinale.style.visibility = "visible";
+        chapterFinale.style.pointerEvents = wipeP > 0.7 ? "auto" : "none";
+        chapterFinale.style.clipPath = topInset <= 0.1 ? "none" : `inset(${topInset.toFixed(2)}% 0 0 0)`;
+        if (finaleArtWrap) {
+          const artShift = lerp(32, 0, smoothstep(0.80, 0.99, p));
+          finaleArtWrap.style.transform = `translate3d(0, ${artShift.toFixed(1)}px, 0)`;
+        }
+      }
+    }
+
+    syncVideoPlayback();
   }
 
   // =========================================================================
-  // 2. COURT HOMOGRAPHY & 3D SPATIAL PROJECTION
+  // 3. COURT HOMOGRAPHY & 3D SPATIAL PROJECTION
   // =========================================================================
   function solveHomography(corners) {
     if (!corners || corners.length !== 4) return null;
@@ -277,7 +385,7 @@
   }
 
   // =========================================================================
-  // 3. ADDITIVE OPTICAL WAVEGUIDE RENDERING PRIMITIVES
+  // 4. OPEN-PERIPHERY WAVEGUIDE OPTICAL RENDERING (ADDITIVE LIGHT)
   // =========================================================================
   function drawOpticalCourtPlane(ctx, vx, vy, vw, vh, reveal) {
     if (!H_mat || reveal <= 0.01) return;
@@ -372,8 +480,8 @@
 
   function drawOpticalPlayers(ctx, vx, vy, vw, vh, players, reveal, visW, visH) {
     if (!H_mat || reveal <= 0.15) return;
-    const minX = Math.max(vx, 32), maxX = Math.min(vx + vw, visW - 32);
-    const minY = Math.max(vy, 32), maxY = Math.min(vy + vh, visH - 36);
+    const minX = Math.max(vx, 24), maxX = Math.min(vx + vw, visW - 24);
+    const minY = Math.max(vy, 24), maxY = Math.min(vy + vh, visH - 28);
     const drawOne = (p, rgb, label) => {
       if (!p) return;
       const uv = projNorm(p.x, p.y, 0);
@@ -381,8 +489,8 @@
       const rawX = vx + uv[0] * vw;
       const rawY = vy + uv[1] * vh;
       const offCam = p.inf || rawX < minX + 16 || rawX > maxX - 16 || rawY > maxY - 12;
-      const rx = clamp(rawX, minX + 30, maxX - 30);
-      const ry = clamp(rawY, minY + 28, maxY - 26);
+      const rx = clamp(rawX, minX + 28, maxX - 28);
+      const ry = clamp(rawY, minY + 26, maxY - 24);
       const rW = (p.y < 11.8 ? 25 : 12.5) * clamp(vw / 1100, 0.55, 1.15);
       const rH = rW * 0.31;
 
@@ -410,8 +518,8 @@
         ctx.font = `500 ${fs}px "Geist Mono", ui-monospace, monospace`;
         const txt = `${label} · INFERRED`;
         const tw = ctx.measureText(txt).width;
-        const bx = clamp(rx, minX + tw * 0.5 + 24, maxX - tw * 0.5 - 24);
-        const by = clamp(ry - 24, minY + 24, maxY - 28);
+        const bx = clamp(rx, minX + tw * 0.5 + 18, maxX - tw * 0.5 - 18);
+        const by = clamp(ry - 24, minY + 22, maxY - 24);
         roundRect(ctx, bx - tw * 0.5 - 8, by - 9, tw + 16, 18, 4);
         ctx.fillStyle = "rgba(8, 12, 18, 0.58)";
         ctx.fill();
@@ -609,8 +717,8 @@
 
   function drawOpticalSpeedLeader(ctx, vx, vy, vw, vh, t, reveal, visW, visH) {
     if (!H_mat || reveal <= 0.15) return;
-    const minX = Math.max(vx, 40), maxX = Math.min(vx + vw, visW - 40);
-    const minY = Math.max(vy, 48), maxY = Math.min(vy + vh, visH - 68);
+    const minX = Math.max(vx, 32), maxX = Math.min(vx + vw, visW - 32);
+    const minY = Math.max(vy, 44), maxY = Math.min(vy + vh, visH - 64);
     let active = null;
     for (const r of (clip.reps || [])) {
       if (typeof r.speed_mph === "number" && t >= r.hit && t <= r.hit + 1.65) {
@@ -675,9 +783,6 @@
     ctx.restore();
   }
 
-  // =========================================================================
-  // 4. TRANSLUCENT FROSTED-GLASS 2D SPATIAL COURT
-  // =========================================================================
   function drawGlassMiniCourt(t) {
     if (!miniCanvas || !clip) return;
     const rect = miniCanvas.getBoundingClientRect();
@@ -786,9 +891,6 @@
     }
   }
 
-  // =========================================================================
-  // 5. MAIN WORLD-SPACE RENDER LOOP
-  // =========================================================================
   function drawVideoSource(ctx, vx, vy, vw, vh) {
     if (arVideo.readyState >= 2 && arVideo.videoWidth > 0) {
       ctx.drawImage(arVideo, vx, vy, vw, vh);
@@ -817,7 +919,7 @@
     for (const ev of (clip.rallyEvents || [])) {
       if (ev.t <= t && (ev.kind === "far_serve" || ev.kind === "near_hit" || ev.kind === "far_hit")) shotIdx++;
     }
-    const totalShots = (clip.autoPoints && clip.autoPoints[0] && clip.autoPoints[0].shots) || 8;
+    const totalShots = (clip.autoPoints && clip.autoPoints[0] && clip.autoPoints[0].shots) || Math.max(1, shotIdx);
     let spd = null;
     for (const r of (clip.reps || [])) {
       if (typeof r.speed_mph === "number" && r.hit <= t) spd = Math.round(r.speed_mph);
@@ -831,14 +933,16 @@
     if (hudMatch) hudMatch.textContent = `${clip.players[0]} vs ${clip.players[1]}`;
     if (hudRally) hudRally.textContent = `${String(Math.min(shotIdx, totalShots)).padStart(2, "0")} / ${String(totalShots).padStart(2, "0")}`;
     if (hudSpeed) hudSpeed.textContent = spdStr;
-    if (hudLock) hudLock.textContent = clip.id === "jodar" ? "97.2%" : "98.6%";
+    if (hudLock) hudLock.textContent = `${Math.round((clip.courtScore || 0.94) * 1000) / 10}%`;
     if (hudStatusDot) hudStatusDot.classList.toggle("locked", scanSweep > 0.35);
   }
 
   function drawArStage() {
-    if (!clip || !arCanvas || !visorVisible) return;
+    if (!clip || !arCanvas) return;
+    if (!reduced && document.fullscreenElement !== mainStage && (stageP < 0.20 || stageP > 0.92)) return;
+
     const t = arVideo.currentTime || 0;
-    const dur = arVideo.duration || clip.duration || 12;
+    const dur = arVideo.duration || clip.duration || 10;
     const players = getPlayersAt(clip.samples, t);
     updateHudReadouts(t);
 
@@ -862,7 +966,7 @@
       arTime.textContent = `0:${t < 10 ? "0" : ""}${t.toFixed(1)} / 0:${dur < 10 ? "0" : ""}${dur.toFixed(1)}`;
     }
 
-    ctx.fillStyle = "#080b0e";
+    ctx.fillStyle = "#080c10";
     ctx.fillRect(0, 0, W, H);
 
     const srcW = arVideo.videoWidth || (posterImg && posterImg.naturalWidth) || 1280;
@@ -941,24 +1045,28 @@
   }
 
   // =========================================================================
-  // 6. CONTROLS & LIFECYCLE
+  // 5. CONTROLS & CLIP LOADING
   // =========================================================================
-  function loadClip(id, autoplay = true, triggerScan = false) {
+  function loadClip(id, autoplay = false, triggerScan = false) {
     const next = clips.find((c) => c.id === id) || clips[0];
     if (!next) return;
     clip = next;
     H_mat = solveHomography(clip.corners);
     frameCacheValid = false;
-    lastSpeedText = clip.id === "jodar" ? "118 mph" : "83 mph";
+    lastSpeedText = "--";
     posterImg = new Image();
     if (clip.poster) posterImg.src = clip.poster;
     if (triggerScan && !reduced) clipScanAnimStart = performance.now();
 
-    clipButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.arClip === clip.id)));
+    clipButtons.forEach((b) => {
+      const match = b.dataset.arClip === clip.id;
+      b.setAttribute("aria-pressed", String(match));
+    });
     arVideo.src = clip.video;
     arVideo.playbackRate = slowmo ? 0.5 : 1.0;
     arVideo.load();
-    if (autoplay && !reduced) {
+    if (autoplay && !reduced && !modalOpen) {
+      userPaused = false;
       arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
     } else if (arPlayBtn) {
       arPlayBtn.textContent = "Play";
@@ -978,14 +1086,16 @@
 
   const togglePlay = () => {
     if (arVideo.paused) {
+      userPaused = false;
       arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
     } else {
+      userPaused = true;
       arVideo.pause();
       if (arPlayBtn) arPlayBtn.textContent = "Play";
     }
   };
   if (arPlayBtn) arPlayBtn.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
-  if (arCanvas) arCanvas.addEventListener("click", () => { if (visorP > 0.35) togglePlay(); });
+  if (arCanvas) arCanvas.addEventListener("click", () => togglePlay());
   if (arScrub) arScrub.addEventListener("input", () => { arVideo.currentTime = parseFloat(arScrub.value); });
 
   if (slowBtn) {
@@ -1004,50 +1114,44 @@
       formatBtn.textContent = verticalMode ? "16:9" : "9:16";
     });
   }
-  if (fsBtn && visorStage) {
+  if (fsBtn && mainStage) {
     fsBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (document.fullscreenElement === visorStage) {
+      if (document.fullscreenElement === mainStage) {
         document.exitFullscreen().catch(() => {});
-      } else if (visorStage.requestFullscreen) {
-        visorStage.requestFullscreen().catch(() => {});
+      } else if (mainStage.requestFullscreen) {
+        mainStage.requestFullscreen().catch(() => {});
       }
     });
     document.addEventListener("fullscreenchange", () => {
-      const on = document.fullscreenElement === visorStage;
+      const on = document.fullscreenElement === mainStage;
       fsBtn.setAttribute("aria-pressed", String(on));
       fsBtn.textContent = on ? "Exit AR" : "Fullscreen";
     });
-  }
-
-  if (visorTrack) {
-    new IntersectionObserver(([e]) => {
-      visorVisible = e.isIntersecting;
-      if (!clip || reduced) return;
-      if (visorVisible) {
-        arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
-      } else {
-        arVideo.pause();
-        if (arPlayBtn) arPlayBtn.textContent = "Play";
-      }
-    }, { threshold: 0.02 }).observe(visorTrack);
   }
 
   fetch("assets/video/ar-telemetry.json")
     .then((r) => r.json())
     .then((data) => {
       clips = data;
-      loadClip(clips[0]?.id, !reduced, false);
+      // Sync button labels & data-ar-clip ids dynamically to exact telemetry clips
+      clipButtons.forEach((btn, idx) => {
+        if (clips[idx]) {
+          btn.dataset.arClip = clips[idx].id;
+          btn.textContent = clips[idx].buttonLabel || clips[idx].title;
+        }
+      });
+      loadClip(clips[0]?.id, false, false);
     })
     .catch(() => {});
 
   function frame(now) {
-    curPtrX += (ptrX - curPtrX) * 0.075;
-    curPtrY += (ptrY - curPtrY) * 0.075;
-    updateVisorChoreography(now);
+    curPtrX += (ptrX - curPtrX) * 0.08;
+    curPtrY += (ptrY - curPtrY) * 0.08;
+    updateStage(now);
     drawArStage();
     requestAnimationFrame(frame);
   }
-  updateVisorChoreography(performance.now());
+  updateStage(performance.now());
   requestAnimationFrame(frame);
 })();
