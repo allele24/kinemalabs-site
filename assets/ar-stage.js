@@ -155,8 +155,27 @@
   let comfortablePace = true; // 0.65x default so viewers can follow every shot comfortably
   let arOverlayEnabled = true; // toggleable AR overlay over the real match footage
   let exactMediaTime = null;  // synced from requestVideoFrameCallback for pixel-exact ball lock
-  const frameCache = document.createElement("canvas");
-  let frameCacheValid = false;
+  let overlayDirty = true;    // avoid redundant 60fps vector redraws while paused
+  let lastDrawnT = -1;
+
+  // Graceful unified homepage reveal (no 750ms white bar or split wall/counter pop-in)
+  (() => {
+    const imgs = [document.getElementById("heroFarImg"), document.getElementById("heroMidImg")].filter(Boolean);
+    const reveal = () => document.documentElement.classList.add("scene-ready");
+    if (!imgs.length) { reveal(); return; }
+    const waitImg = (img) => {
+      if (img.complete && img.naturalWidth > 0) {
+        return typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve();
+      }
+      return new Promise((res) => {
+        const done = () => (typeof img.decode === "function" ? img.decode().catch(() => {}).finally(res) : res());
+        img.addEventListener("load", done, { once: true });
+        img.addEventListener("error", res, { once: true });
+      });
+    };
+    const safety = setTimeout(reveal, 1200);
+    Promise.all(imgs.map(waitImg)).then(() => { clearTimeout(safety); reveal(); });
+  })();
 
   // =========================================================================
   // GENERAL CLIP-AGNOSTIC BALL TRACK SANITIZER & CONTINUOUS GAP-BRIDGING PIPELINE
@@ -578,30 +597,18 @@
   }
 
   // =========================================================================
-  // 2. CLIPBOARD MAIN MENU & SKIP-HOMEPAGE PREFERENCE
+  // 2. CLIPBOARD MAIN MENU, BROWSER BACK-BUTTON HISTORY & SKIP-HOMEPAGE PREF
   // =========================================================================
-  openClipboardTriggers.forEach((el) => {
-    el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-clipboard"); });
-    el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-clipboard"); });
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      clearTutorials();
-      openClipboardOverlay();
-    });
-  });
+  const BASE_URL = window.location.pathname + window.location.search;
 
-  closeClipboardTriggers.forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      closeClipboardOverlay();
-    });
-  });
-
-  function openClipboardOverlay() {
+  function openClipboardOverlay(fromPopState = false) {
     if (!clipboardOverlay) return;
     if (closetStage) closetStage.classList.remove("hover-clipboard");
     clipboardOverlay.classList.add("open");
     clipboardOverlay.setAttribute("aria-hidden", "false");
+    if (!fromPopState && window.location.hash !== "#menu") {
+      try { history.pushState({ view: "menu" }, "", "#menu"); } catch (_) {}
+    }
   }
 
   function closeClipboardOverlay() {
@@ -610,6 +617,34 @@
     clipboardOverlay.classList.remove("open");
     clipboardOverlay.setAttribute("aria-hidden", "true");
   }
+
+  function requestCloseClipboard() {
+    if (history.state && history.state.view === "menu") {
+      history.back();
+      return;
+    }
+    closeClipboardOverlay();
+    if (window.location.hash === "#menu") {
+      try { history.replaceState(null, "", BASE_URL); } catch (_) {}
+    }
+  }
+
+  openClipboardTriggers.forEach((el) => {
+    el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-clipboard"); });
+    el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-clipboard"); });
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      clearTutorials();
+      openClipboardOverlay(false);
+    });
+  });
+
+  closeClipboardTriggers.forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      requestCloseClipboard();
+    });
+  });
 
   const SKIP_INTRO_KEY = "kinema_skip_intro";
   const skipIntroCheck = document.getElementById("skipIntroCheck");
@@ -626,8 +661,11 @@
     });
   }
 
-  if (skipIntroEnabled && (window.innerWidth || 1440) > 720) {
-    openClipboardOverlay();
+  if (window.location.hash === "#menu") {
+    openClipboardOverlay(true);
+    document.documentElement.classList.remove("skip-intro");
+  } else if (skipIntroEnabled && (window.innerWidth || 1440) > 720 && window.location.hash !== "#demo") {
+    openClipboardOverlay(false);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => document.documentElement.classList.remove("skip-intro"));
     });
@@ -1282,6 +1320,7 @@
     if (iosSwingStudentNote) iosSwingStudentNote.textContent = st.note;
 
     if (iosSwingVideo) {
+      if (iosSwingVideo.preload === "none") iosSwingVideo.preload = "auto";
       try { iosSwingVideo.currentTime = st.start; } catch (_) {}
       iosSwingVideo.playbackRate = 0.4;
       if (!reduced && arOverlay && arOverlay.classList.contains("open")) {
@@ -1351,13 +1390,25 @@
     item.addEventListener("click", () => activateIosScene(item.dataset.iosScene));
   });
 
+  // Smooth-scroll demo nav anchor links without polluting browser Back history
+  document.querySelectorAll(".demo-nav-link[href^='#']").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const target = document.querySelector(link.getAttribute("href"));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      }
+    });
+  });
+
   if (demoFooterBackBtn) {
-    demoFooterBackBtn.addEventListener("click", exitArGlasses);
+    demoFooterBackBtn.addEventListener("click", requestExitDemo);
   }
   if (demoFooterMenuBtn) {
     demoFooterMenuBtn.addEventListener("click", () => {
       exitArGlasses();
-      openClipboardOverlay();
+      openClipboardOverlay(true);
+      try { history.replaceState({ view: "menu" }, "", "#menu"); } catch (_) {}
     });
   }
 
@@ -1365,10 +1416,13 @@
   setStudioMode("player");
   renderStudioTimelineAt(STUDIO_SWINGS[0].start);
 
-  window.addEventListener("resize", () => syncAllSliders(true));
+  window.addEventListener("resize", () => {
+    syncAllSliders(true);
+    overlayDirty = true;
+  });
 
   // =========================================================================
-  // 4. CLICK-TRIGGERED "ENTER DEMO" ZOOM & REVERSE EXIT
+  // 4. CLICK-TRIGGERED "ENTER DEMO" ZOOM, REVERSE EXIT & POPSTATE BACK-BUTTON
   // =========================================================================
   putOnTriggers.forEach((el) => {
     el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-glasses"); });
@@ -1377,15 +1431,21 @@
       e.preventDefault();
       clearTutorials();
       closeClipboardOverlay();
-      enterArGlasses();
+      enterArGlasses(false);
     });
   });
 
-  function enterArGlasses() {
+  function enterArGlasses(fromPopState = false) {
     if (putOnState === "entering" || putOnState === "open") return;
     step2Played = false;
     goToStep(1);
-    if (reduced) {
+    if (!fromPopState && window.location.hash !== "#demo") {
+      try { history.pushState({ view: "demo" }, "", "#demo"); } catch (_) {}
+    }
+    if (arVideo && arVideo.preload === "none") {
+      arVideo.preload = "auto";
+    }
+    if (reduced || fromPopState) {
       putOnP = 1;
       putOnState = "open";
       scanSweep = 1;
@@ -1406,12 +1466,15 @@
     document.body.classList.add("ar-active");
     scanAnimStart = performance.now();
     scanSweep = 1;
+    overlayDirty = true;
     requestAnimationFrame(() => syncAllSliders(true));
     // Start Player Mode cleanly paused on opening frame (click-to-play, no frantic auto-looping)
     if (clip && arVideo) {
       arVideo.pause();
       arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
-      try { arVideo.currentTime = rallyLoopStart; exactMediaTime = rallyLoopStart; } catch (_) {}
+      if (arVideo.readyState >= 1) {
+        try { arVideo.currentTime = rallyLoopStart; exactMediaTime = rallyLoopStart; } catch (_) {}
+      }
       setPlayButtonState("paused");
     }
     // Start active Coaching Mode iPhone animation cleanly
@@ -1442,19 +1505,44 @@
     animStart = performance.now();
   }
 
-  if (takeOffBtn) takeOffBtn.addEventListener("click", exitArGlasses);
+  function requestExitDemo() {
+    if (history.state && history.state.view === "demo") {
+      history.back();
+      return;
+    }
+    exitArGlasses();
+    if (window.location.hash === "#demo") {
+      try { history.replaceState(null, "", BASE_URL); } catch (_) {}
+    }
+  }
+
+  window.addEventListener("popstate", (e) => {
+    const view = (e.state && e.state.view) || window.location.hash.replace(/^#/, "");
+    if (view === "menu") {
+      if (putOnState === "open" || putOnState === "entering") exitArGlasses();
+      openClipboardOverlay(true);
+    } else if (view === "demo") {
+      closeClipboardOverlay();
+      enterArGlasses(true);
+    } else {
+      closeClipboardOverlay();
+      if (putOnState === "open" || putOnState === "entering") exitArGlasses();
+    }
+  });
+
+  if (window.location.hash === "#demo") {
+    enterArGlasses(true);
+  }
+
+  if (takeOffBtn) takeOffBtn.addEventListener("click", requestExitDemo);
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (putOnState === "open" || putOnState === "entering") {
-        exitArGlasses();
+        requestExitDemo();
       } else if (clipboardOverlay && clipboardOverlay.classList.contains("open")) {
-        closeClipboardOverlay();
+        requestCloseClipboard();
       }
       return;
-    }
-    if (putOnState === "open") {
-      if (e.key === "ArrowRight" && currentStep < 3) goToStep(currentStep + 1);
-      else if (e.key === "ArrowLeft" && currentStep > 1) goToStep(currentStep - 1);
     }
   });
 
@@ -1996,26 +2084,14 @@
     }
   }
 
-  function drawVideoSource(ctx, vx, vy, vw, vh) {
-    if (arVideo.readyState >= 2 && arVideo.videoWidth > 0) {
-      ctx.drawImage(arVideo, vx, vy, vw, vh);
-      if (frameCache.width !== arVideo.videoWidth || frameCache.height !== arVideo.videoHeight) {
-        frameCache.width = arVideo.videoWidth;
-        frameCache.height = arVideo.videoHeight;
+  if (arVideo) {
+    arVideo.addEventListener("loadedmetadata", () => {
+      if (arVideo.paused && clip) {
+        try { arVideo.currentTime = rallyLoopStart; exactMediaTime = rallyLoopStart; } catch (_) {}
       }
-      frameCache.getContext("2d").drawImage(arVideo, 0, 0);
-      frameCacheValid = true;
-      return true;
-    }
-    if (frameCacheValid && frameCache.width > 0) {
-      ctx.drawImage(frameCache, vx, vy, vw, vh);
-      return true;
-    }
-    if (posterImg && posterImg.complete && posterImg.naturalWidth > 0) {
-      ctx.drawImage(posterImg, vx, vy, vw, vh);
-      return true;
-    }
-    return false;
+      overlayDirty = true;
+    });
+    arVideo.addEventListener("seeked", () => { overlayDirty = true; });
   }
 
   const PTS_LADDER = ["0", "15", "30", "40", "G"];
@@ -2101,11 +2177,18 @@
       arVideo.pause();
       try { arVideo.currentTime = rallyLoopEnd; exactMediaTime = rallyLoopEnd; } catch (_) {}
       setPlayButtonState("ended");
+      overlayDirty = true;
     }
 
     const t = exactMediaTime != null && Math.abs(exactMediaTime - (arVideo.currentTime || 0)) < 0.2
       ? exactMediaTime
       : (arVideo.currentTime || 0);
+
+    // Zero wasted GPU/CPU redraws when paused and overlay state hasn't changed
+    if (arVideo.paused && !overlayDirty && Math.abs(t - lastDrawnT) < 1e-4) return;
+    lastDrawnT = t;
+    overlayDirty = false;
+
     updateStep1Badges(t);
 
     const rect = arCanvas.getBoundingClientRect();
@@ -2119,21 +2202,20 @@
     const ctx = arCanvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    // Pure transparent vector overlay on top of the native GPU-composited <video> element!
     const W = rect.width, H = rect.height;
-    ctx.fillStyle = "#0a0c0e";
-    ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
 
-    const srcW = arVideo.videoWidth || (posterImg && posterImg.naturalWidth) || 1280;
-    const srcH = arVideo.videoHeight || (posterImg && posterImg.naturalHeight) || 720;
+    if (!arOverlayEnabled) return;
+
+    const srcW = arVideo.videoWidth || 1280;
+    const srcH = arVideo.videoHeight || 720;
     const scale = Math.min(W / srcW, H / srcH);
     const vw = srcW * scale, vh = srcH * scale;
     const vx = (W - vw) * 0.5, vy = (H - vh) * 0.5;
 
-    drawVideoSource(ctx, vx, vy, vw, vh);
-    if (arOverlayEnabled) {
-      drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
-      drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, Math.max(0.55, scanSweep), W, H);
-    }
+    drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
+    drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, Math.max(0.55, scanSweep), W, H);
   }
 
   // =========================================================================
@@ -2171,20 +2253,15 @@
     const lastPxT = cleanBallPx.length ? cleanBallPx[cleanBallPx.length - 1][0] : 0;
     rallyLoopStart = cleanBallPx.length ? Math.max(0, cleanBallPx[0][0] - 0.15) : 0;
     rallyLoopEnd = Math.min(clip.duration || 8.0, Math.max(lastEvT + 0.72, lastPxT + 0.45));
-    frameCacheValid = false;
     exactMediaTime = null;
-    posterImg = new Image();
-    if (clip.poster) posterImg.src = clip.poster;
+    overlayDirty = true;
     if (triggerScan && !reduced) scanAnimStart = performance.now();
 
-    arVideo.src = clip.video;
-    arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
-    arVideo.load();
-    if (autoplay && !reduced) {
-      arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
-    } else {
-      setPlayButtonState(false);
+    if (arVideo.getAttribute("src") !== clip.video) {
+      arVideo.src = clip.video;
     }
+    arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
+    setPlayButtonState("paused");
   }
 
   const setPace = (slow) => {
@@ -2201,6 +2278,7 @@
       arOverlayEnabled = !arOverlayEnabled;
       arOverlayToggle.setAttribute("aria-checked", String(arOverlayEnabled));
       if (scoreBug) scoreBug.hidden = !arOverlayEnabled;
+      overlayDirty = true;
     });
   }
 
@@ -2210,11 +2288,15 @@
         studioVideo.pause();
         setStudioPlayUI("paused");
       }
-      if (arVideo.currentTime >= rallyLoopEnd - 0.1 || arVideo.currentTime < rallyLoopStart - 0.1) {
+      if (arVideo.preload === "none") arVideo.preload = "auto";
+      if (arVideo.readyState >= 1 && (arVideo.currentTime >= rallyLoopEnd - 0.1 || arVideo.currentTime < rallyLoopStart - 0.1)) {
         try { arVideo.currentTime = rallyLoopStart; exactMediaTime = rallyLoopStart; } catch (_) {}
       }
       arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
-      arVideo.play().then(() => setPlayButtonState("playing")).catch(() => setPlayButtonState("paused"));
+      arVideo.play().then(() => {
+        overlayDirty = true;
+        setPlayButtonState("playing");
+      }).catch(() => setPlayButtonState("paused"));
     } else {
       arVideo.pause();
       setPlayButtonState("paused");
@@ -2222,7 +2304,7 @@
   };
   if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
   if (arCenterPlayBtn) arCenterPlayBtn.addEventListener("click", togglePlay);
-  if (arCanvas) arCanvas.addEventListener("click", togglePlay);
+  if (arVideo) arVideo.addEventListener("click", togglePlay);
 
   fetch("assets/video/ar-telemetry.json?v=6")
     .then((r) => r.json())
