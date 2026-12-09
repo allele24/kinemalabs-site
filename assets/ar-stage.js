@@ -58,21 +58,46 @@
   const scoreRallyMeta = document.getElementById("scoreRallyMeta");
   const scoreSpeedMeta = document.getElementById("scoreSpeedMeta");
 
-  // Step 2 Watermelon Fluid Tabs + Waveform Scrub + Voice Disclosure DOM
+  // Step 2: Interactive Widescreen Swing Breakdown Studio (Real Video + Player/Coach Switcher)
   const storyStepper = document.getElementById("storyStepper");
   const stepperSlider = document.getElementById("stepperSlider");
-  const splitClipTag = document.getElementById("splitClipTag");
+  const studioVideo = document.getElementById("studioVideo");
+  const studioShotTag = document.getElementById("studioShotTag");
+  const studioMetricTag = document.getElementById("studioMetricTag");
+  const studioPlayBtn = document.getElementById("studioPlayBtn");
+  const studioPlayIcon = document.getElementById("studioPlayIcon");
+  const studioPlayLabel = document.getElementById("studioPlayLabel");
+  const studioSlowBtn = document.getElementById("studioSlowBtn");
   const scrubTimeReadout = document.getElementById("scrubTimeReadout");
   const swingScrubWell = document.getElementById("swingScrubWell");
+  const swingWaveWindows = document.getElementById("swingWaveWindows");
   const swingScrubFill = document.getElementById("swingScrubFill");
   const swingWaveBars = document.getElementById("swingWaveBars");
   const swingPlayhead = document.getElementById("swingPlayhead");
   const swingFluidTrack = document.getElementById("swingFluidTrack");
   const swingFluidPill = document.getElementById("swingFluidPill");
   const swingChips = [...document.querySelectorAll(".swing-chip")];
-  const voiceDisclosure = document.getElementById("voiceDisclosure");
-  const voiceDisclosureBtn = document.getElementById("voiceDisclosureBtn");
-  const voiceDisclosureBody = document.getElementById("voiceDisclosureBody");
+  const studioModeDrawer = document.getElementById("studioModeDrawer");
+  const studioModeTabs = document.getElementById("studioModeTabs");
+  const studioModeSlider = document.getElementById("studioModeSlider");
+  const studioModeBtns = [...document.querySelectorAll("[data-studio-mode]")];
+  const studioModeCaption = document.getElementById("studioModeCaption");
+  const studioPlayerPanel = document.getElementById("studioPlayerPanel");
+  const studioCoachPanel = document.getElementById("studioCoachPanel");
+  const soloPlacement = document.getElementById("soloPlacement");
+  const soloSpeed = document.getElementById("soloSpeed");
+  const soloCall = document.getElementById("soloCall");
+  const soloSaveBtn = document.getElementById("soloSaveBtn");
+  const soloSaveIcon = document.getElementById("soloSaveIcon");
+  const soloSaveLabel = document.getElementById("soloSaveLabel");
+  const coachNoteTag = document.getElementById("coachNoteTag");
+  const studioVoiceStatus = document.getElementById("studioVoiceStatus");
+  const coachNoteText = document.getElementById("coachNoteText");
+  const studioVoiceBtn = document.getElementById("studioVoiceBtn");
+  const studioVoiceLabel = document.getElementById("studioVoiceLabel");
+  const studioSendBtn = document.getElementById("studioSendBtn");
+  const modeTileBtns = [...document.querySelectorAll("[data-set-studio-mode]")];
+  const triggerVoiceTileBtn = document.getElementById("triggerVoiceTileBtn");
   const coachScreenImg = document.getElementById("coachScreenImg");
   const coachSubTabs = document.getElementById("coachSubTabs");
   const coachSubSlider = document.getElementById("coachSubSlider");
@@ -564,10 +589,214 @@
   function syncAllSliders(instant = false) {
     const activeStep = stepPills.find((p) => p.getAttribute("aria-selected") === "true") || stepPills[0];
     positionSlider(storyStepper, stepperSlider, activeStep, instant);
-    const activeSwing = swingChips.find((c) => c.getAttribute("aria-pressed") === "true") || swingChips[2];
+    const activeSwing = swingChips.find((c) => c.getAttribute("aria-pressed") === "true") || swingChips[0];
     positionSlider(swingFluidTrack, swingFluidPill, activeSwing, instant);
+    const activeStudioMode = studioModeBtns.find((b) => b.getAttribute("aria-selected") === "true") || studioModeBtns[0];
+    positionSlider(studioModeTabs, studioModeSlider, activeStudioMode, instant);
     const activeCoach = coachSubBtns.find((b) => b.getAttribute("aria-pressed") === "true") || coachSubBtns[0];
     positionSlider(coachSubTabs, coachSubSlider, activeCoach, instant);
+  }
+
+  // Real auto-sliced swings from assets/video/ar-cal.mp4 (California Tennis 6-shot rally, 11.6s)
+  const STUDIO_DURATION = 11.6;
+  const STUDIO_SWINGS = [
+    {
+      num: 1,
+      label: "Swing 1 · Forehand Return",
+      shortName: "Forehand",
+      start: 1.05,
+      end: 2.55,
+      hit: 1.57,
+      speed: "74 mph",
+      call: "IN",
+      metric: "74 mph · IN",
+      placement: "Crosscourt · Deep",
+      coachNote: "Good weight transfer on the return. Split-step half a beat earlier.",
+      voiceCue: "Split-step earlier on Swing 1 before the return and stay low through contact."
+    },
+    {
+      num: 2,
+      label: "Swing 2 · Backhand Drive",
+      shortName: "Backhand",
+      start: 3.60,
+      end: 5.20,
+      hit: 4.30,
+      speed: "84 mph",
+      call: "IN",
+      metric: "84 mph · IN",
+      placement: "Middle · Deep",
+      coachNote: "Strong shoulder turn through contact. Keep that same extension.",
+      voiceCue: "Great hip and shoulder turn on Swing 2. Keep driving through the middle."
+    },
+    {
+      num: 3,
+      label: "Swing 3 · Inside-Out Forehand",
+      shortName: "Inside-Out",
+      start: 6.25,
+      end: 8.20,
+      hit: 6.87,
+      speed: "56 mph",
+      call: "IN",
+      metric: "56 mph · IN",
+      placement: "Inside-out · Mid",
+      coachNote: "Finish higher over your opposite shoulder when stepping forward.",
+      voiceCue: "Finish higher over your opposite shoulder on Swing 3 to push them back."
+    },
+    {
+      num: 4,
+      label: "Swing 4 · Forehand Winner",
+      shortName: "Winner",
+      start: 9.00,
+      end: 11.15,
+      hit: 9.63,
+      speed: "67 mph",
+      call: "IN · Winner",
+      metric: "67 mph · WINNER",
+      placement: "Crosscourt · Short angle",
+      coachNote: "Clean spacing on the short ball. Let hips and shoulders turn together.",
+      voiceCue: "Textbook spacing on Swing 4. Turn hips and shoulders together on short balls."
+    }
+  ];
+
+  let activeSwingIdx = 0;
+  let studioMode = "player"; // "player" | "coach"
+  let studioSlowMo = true;   // 0.5x default for clear swing review
+  let studioScrubbing = false;
+  let voiceTimer = null;
+  const savedHighlights = new Set();
+  const sentCoachSwings = new Set();
+  const voiceDraftedSwings = new Set();
+  const waveWinEls = [];
+
+  function fmtStudioTime(sec) {
+    const s = clamp(sec || 0, 0, STUDIO_DURATION);
+    const whole = Math.floor(s);
+    const tenths = Math.floor((s - whole) * 10);
+    return `0:${String(whole).padStart(2, "0")}.${tenths}`;
+  }
+
+  function setStudioPlayUI(playing) {
+    if (studioPlayIcon) studioPlayIcon.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+    if (studioPlayLabel) studioPlayLabel.textContent = playing ? "Pause" : "Play";
+  }
+
+  function renderStudioTimelineAt(t) {
+    const pct = clamp((t / STUDIO_DURATION) * 100, 1.5, 98.5);
+    if (swingScrubFill) swingScrubFill.style.width = `${pct}%`;
+    if (swingPlayhead) swingPlayhead.style.left = `${pct}%`;
+    if (scrubTimeReadout) scrubTimeReadout.textContent = `${fmtStudioTime(t)} / 0:11.6`;
+    waveBars.forEach((bar, i) => {
+      const barPct = ((i + 0.5) / WAVE_BAR_COUNT) * 100;
+      bar.classList.toggle("is-played", barPct <= pct);
+    });
+  }
+
+  function syncStudioModeDetails() {
+    const sw = STUDIO_SWINGS[activeSwingIdx] || STUDIO_SWINGS[0];
+    if (studioShotTag) studioShotTag.textContent = sw.label;
+    if (studioMetricTag) studioMetricTag.textContent = sw.metric;
+    if (soloPlacement) soloPlacement.textContent = sw.placement;
+    if (soloSpeed) soloSpeed.textContent = sw.speed;
+    if (soloCall) soloCall.textContent = sw.call;
+
+    const isSaved = savedHighlights.has(activeSwingIdx);
+    if (soloSaveBtn) soloSaveBtn.setAttribute("aria-pressed", String(isSaved));
+    if (soloSaveIcon) soloSaveIcon.innerHTML = isSaved ? "&#9733;" : "&#9734;";
+    if (soloSaveLabel) soloSaveLabel.textContent = isSaved ? "Saved to highlights" : "Save highlight";
+
+    if (coachNoteTag) coachNoteTag.textContent = `Coach cue · Swing ${sw.num}`;
+    const isVoiceDraft = voiceDraftedSwings.has(activeSwingIdx);
+    if (coachNoteText) coachNoteText.textContent = isVoiceDraft ? sw.voiceCue : sw.coachNote;
+    if (studioVoiceStatus && (!studioVoiceBtn || !studioVoiceBtn.classList.contains("is-listening"))) {
+      studioVoiceStatus.textContent = isVoiceDraft ? "Voice cue linked" : "Pinned to clip";
+    }
+
+    const isSent = sentCoachSwings.has(activeSwingIdx);
+    if (studioSendBtn) {
+      studioSendBtn.setAttribute("aria-pressed", String(isSent));
+      studioSendBtn.textContent = isSent ? "✓ Sent to Alex" : "Send to Alex";
+    }
+  }
+
+  function setStudioMode(mode) {
+    studioMode = mode === "coach" ? "coach" : "player";
+    if (studioModeDrawer) studioModeDrawer.dataset.mode = studioMode;
+    studioModeBtns.forEach((btn) => {
+      const active = btn.dataset.studioMode === studioMode;
+      btn.setAttribute("aria-selected", String(active));
+    });
+    if (studioPlayerPanel) studioPlayerPanel.hidden = studioMode !== "player";
+    if (studioCoachPanel) studioCoachPanel.hidden = studioMode !== "coach";
+    if (studioModeCaption) {
+      studioModeCaption.textContent = studioMode === "coach"
+        ? "Auto-routed to Coach Sam's inbox"
+        : "Self-review on your own phone";
+    }
+    modeTileBtns.forEach((tile) => {
+      const active = tile.dataset.setStudioMode === studioMode;
+      tile.classList.toggle("wm-feature-tile-active", active);
+      tile.setAttribute("aria-pressed", String(active));
+    });
+    if (triggerVoiceTileBtn) {
+      triggerVoiceTileBtn.classList.remove("wm-feature-tile-active");
+      triggerVoiceTileBtn.setAttribute("aria-pressed", "false");
+    }
+    syncStudioModeDetails();
+    const activeBtn = studioModeBtns.find((b) => b.dataset.studioMode === studioMode);
+    positionSlider(studioModeTabs, studioModeSlider, activeBtn, false);
+  }
+
+  function selectStudioSwing(idx, seekVideo = true, autoPlay = false) {
+    activeSwingIdx = clamp(Number(idx) || 0, 0, STUDIO_SWINGS.length - 1);
+    const sw = STUDIO_SWINGS[activeSwingIdx];
+
+    swingChips.forEach((c, i) => c.setAttribute("aria-pressed", String(i === activeSwingIdx)));
+    positionSlider(swingFluidTrack, swingFluidPill, swingChips[activeSwingIdx], false);
+    waveWinEls.forEach((w, i) => w.classList.toggle("is-active", i === activeSwingIdx));
+    if (swingScrubWell) swingScrubWell.setAttribute("aria-valuenow", String(sw.num));
+
+    syncStudioModeDetails();
+
+    if (seekVideo && studioVideo) {
+      try { studioVideo.currentTime = sw.start; } catch (_) {}
+      renderStudioTimelineAt(sw.start);
+      if (autoPlay && currentStep === 2 && !reduced) {
+        studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
+        studioVideo.play().then(() => setStudioPlayUI(true)).catch(() => setStudioPlayUI(false));
+      }
+    }
+  }
+
+  function startStudioVoiceCue() {
+    setStudioMode("coach");
+    if (triggerVoiceTileBtn) {
+      modeTileBtns.forEach((t) => {
+        t.classList.remove("wm-feature-tile-active");
+        t.setAttribute("aria-pressed", "false");
+      });
+      triggerVoiceTileBtn.classList.add("wm-feature-tile-active");
+      triggerVoiceTileBtn.setAttribute("aria-pressed", "true");
+    }
+    if (!studioVoiceBtn || !studioVoiceStatus) return;
+    if (voiceTimer) clearTimeout(voiceTimer);
+
+    const targetIdx = activeSwingIdx;
+    const sw = STUDIO_SWINGS[targetIdx];
+    studioVoiceBtn.classList.add("is-listening");
+    if (studioVoiceLabel) studioVoiceLabel.textContent = "Listening...";
+    studioVoiceStatus.textContent = "Capturing voice cue...";
+    if (coachNoteText) coachNoteText.textContent = `“${sw.voiceCue}”`;
+
+    voiceTimer = setTimeout(() => {
+      studioVoiceBtn.classList.remove("is-listening");
+      if (studioVoiceLabel) studioVoiceLabel.textContent = "Voice note";
+      voiceDraftedSwings.add(targetIdx);
+      if (activeSwingIdx === targetIdx) {
+        studioVoiceStatus.textContent = "Voice cue linked";
+        syncStudioModeDetails();
+      }
+      voiceTimer = null;
+    }, reduced ? 200 : 1200);
   }
 
   function goToStep(stepNum) {
@@ -581,14 +810,38 @@
       panel.hidden = Number(panel.dataset.stepPanel) !== currentStep;
     });
 
+    const isOpen = Boolean(arOverlay && arOverlay.classList.contains("open"));
+
     if (currentStep === 1) {
-      if (clip && arOverlay && arOverlay.classList.contains("open") && !reduced) {
+      if (studioVideo) {
+        studioVideo.pause();
+        setStudioPlayUI(false);
+      }
+      if (clip && isOpen && !reduced) {
         arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
         arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
+      }
+    } else if (currentStep === 2) {
+      arVideo.pause();
+      setPlayButtonState(false);
+      if (studioVideo && isOpen) {
+        const sw = STUDIO_SWINGS[activeSwingIdx];
+        if (studioVideo.currentTime < sw.start - 0.1 || studioVideo.currentTime > sw.end + 0.1) {
+          try { studioVideo.currentTime = sw.start; } catch (_) {}
+        }
+        renderStudioTimelineAt(studioVideo.currentTime || sw.start);
+        if (!reduced) {
+          studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
+          studioVideo.play().then(() => setStudioPlayUI(true)).catch(() => setStudioPlayUI(false));
+        }
       }
     } else {
       arVideo.pause();
       setPlayButtonState(false);
+      if (studioVideo) {
+        studioVideo.pause();
+        setStudioPlayUI(false);
+      }
     }
 
     requestAnimationFrame(() => syncAllSliders(false));
@@ -601,96 +854,147 @@
     btn.addEventListener("click", () => goToStep(btn.dataset.goStep));
   });
 
-  // Step 2: Build 35-bar Watermelon Waveform Scrub showing 5 distinct swing peaks & quiet trimmed gaps
-  const WAVE_BAR_COUNT = 35;
+  // Build 44-bar Watermelon Waveform Scrub with real swing window bands vs trimmed dead time
+  const WAVE_BAR_COUNT = 44;
   const waveBars = [];
+  if (swingWaveWindows) {
+    STUDIO_SWINGS.forEach((sw, idx) => {
+      const win = document.createElement("span");
+      win.className = "wm-wave-win" + (idx === 0 ? " is-active" : "");
+      win.style.left = `${(sw.start / STUDIO_DURATION) * 100}%`;
+      win.style.width = `${((sw.end - sw.start) / STUDIO_DURATION) * 100}%`;
+      swingWaveWindows.appendChild(win);
+      waveWinEls.push(win);
+    });
+  }
   if (swingWaveBars) {
-    const swingCenters = [3, 10, 17, 24, 31];
     for (let i = 0; i < WAVE_BAR_COUNT; i++) {
-      let minDist = 99;
-      for (const c of swingCenters) minDist = Math.min(minDist, Math.abs(i - c));
-      const isPeak = minDist <= 1;
-      const heightPct = minDist === 0 ? 78 : (minDist === 1 ? 52 : (minDist === 2 ? 26 : 16));
+      const barT = ((i + 0.5) / WAVE_BAR_COUNT) * STUDIO_DURATION;
+      let inSwing = false;
+      let peakFactor = 0;
+      for (const sw of STUDIO_SWINGS) {
+        if (barT >= sw.start && barT <= sw.end) {
+          inSwing = true;
+          const dist = Math.abs(barT - sw.hit);
+          peakFactor = Math.max(peakFactor, clamp(1 - dist / 0.85, 0.25, 1));
+        }
+      }
+      const heightPct = inSwing
+        ? Math.round(32 + peakFactor * 52)
+        : (14 + ((i * 7) % 10));
       const bar = document.createElement("i");
       bar.style.height = `${heightPct}%`;
-      if (isPeak) bar.classList.add("is-peak");
+      if (inSwing) bar.classList.add("is-swing");
       swingWaveBars.appendChild(bar);
       waveBars.push(bar);
     }
   }
 
-  function setSwingScrubPercent(pct, snapToChip = false) {
-    const p = clamp(pct, 4, 96);
-    if (swingScrubFill) swingScrubFill.style.width = `${p}%`;
-    if (swingPlayhead) swingPlayhead.style.left = `${p}%`;
-    waveBars.forEach((bar, i) => {
-      const barPct = ((i + 0.5) / WAVE_BAR_COUNT) * 100;
-      bar.classList.toggle("is-played", barPct <= p);
-    });
-    if (snapToChip && swingChips.length) {
-      const idx = clamp(Math.floor((p / 100) * swingChips.length), 0, swingChips.length - 1);
-      selectSwingChip(swingChips[idx], false);
-    }
-  }
-
-  function selectSwingChip(chip, updateScrub = true) {
-    if (!chip) return;
-    swingChips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
-    positionSlider(swingFluidTrack, swingFluidPill, chip, false);
-    if (splitClipTag && chip.dataset.swingTag) {
-      splitClipTag.textContent = chip.dataset.swingTag;
-    }
-    if (scrubTimeReadout && chip.dataset.swingTime) {
-      scrubTimeReadout.textContent = chip.dataset.swingTime;
-    }
-    if (swingScrubWell && chip.dataset.swingIdx) {
-      swingScrubWell.setAttribute("aria-valuenow", chip.dataset.swingIdx);
-    }
-    if (updateScrub && chip.dataset.swingPct) {
-      setSwingScrubPercent(Number(chip.dataset.swingPct), false);
-    }
-  }
-
   swingChips.forEach((chip) => {
-    chip.addEventListener("click", () => selectSwingChip(chip, true));
+    chip.addEventListener("click", () => {
+      selectStudioSwing(Number(chip.dataset.swingIdx), true, true);
+    });
   });
-  setSwingScrubPercent(50, false);
 
-  // Interactive pointer drag & click scrubbing on the Watermelon waveform well
+  studioModeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setStudioMode(btn.dataset.studioMode));
+  });
+  modeTileBtns.forEach((tile) => {
+    tile.addEventListener("click", () => setStudioMode(tile.dataset.setStudioMode));
+  });
+  if (triggerVoiceTileBtn) {
+    triggerVoiceTileBtn.addEventListener("click", startStudioVoiceCue);
+  }
+  if (studioVoiceBtn) {
+    studioVoiceBtn.addEventListener("click", startStudioVoiceCue);
+  }
+  if (soloSaveBtn) {
+    soloSaveBtn.addEventListener("click", () => {
+      if (savedHighlights.has(activeSwingIdx)) savedHighlights.delete(activeSwingIdx);
+      else savedHighlights.add(activeSwingIdx);
+      syncStudioModeDetails();
+    });
+  }
+  if (studioSendBtn) {
+    studioSendBtn.addEventListener("click", () => {
+      if (sentCoachSwings.has(activeSwingIdx)) sentCoachSwings.delete(activeSwingIdx);
+      else sentCoachSwings.add(activeSwingIdx);
+      syncStudioModeDetails();
+    });
+  }
+
+  const toggleStudioPlay = () => {
+    if (!studioVideo) return;
+    if (studioVideo.paused) {
+      studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
+      studioVideo.play().then(() => setStudioPlayUI(true)).catch(() => setStudioPlayUI(false));
+    } else {
+      studioVideo.pause();
+      setStudioPlayUI(false);
+    }
+  };
+  if (studioPlayBtn) studioPlayBtn.addEventListener("click", toggleStudioPlay);
+  if (studioVideo) studioVideo.addEventListener("click", toggleStudioPlay);
+
+  if (studioSlowBtn) {
+    studioSlowBtn.addEventListener("click", () => {
+      studioSlowMo = !studioSlowMo;
+      studioSlowBtn.setAttribute("aria-pressed", String(studioSlowMo));
+      studioSlowBtn.textContent = studioSlowMo ? "0.5x Slow-Mo" : "1x Speed";
+      if (studioVideo) studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
+    });
+  }
+
+  // Interactive pointer drag & click scrubbing directly on real video timeline
   if (swingScrubWell) {
-    let scrubbing = false;
     const scrubAtClientX = (clientX) => {
       const rect = swingScrubWell.getBoundingClientRect();
       if (rect.width < 10) return;
-      const pct = ((clientX - rect.left) / rect.width) * 100;
-      setSwingScrubPercent(pct, true);
+      const frac = clamp((clientX - rect.left) / rect.width, 0.01, 0.99);
+      const targetT = frac * STUDIO_DURATION;
+      if (studioVideo) {
+        try { studioVideo.currentTime = targetT; } catch (_) {}
+      }
+      renderStudioTimelineAt(targetT);
+      // Snap active swing tab to nearest swing window
+      let nearest = 0;
+      let bestDist = Infinity;
+      STUDIO_SWINGS.forEach((sw, i) => {
+        const d = targetT >= sw.start && targetT <= sw.end ? 0 : Math.min(Math.abs(targetT - sw.start), Math.abs(targetT - sw.end));
+        if (d < bestDist) { bestDist = d; nearest = i; }
+      });
+      if (nearest !== activeSwingIdx) {
+        selectStudioSwing(nearest, false, false);
+      }
     };
     swingScrubWell.addEventListener("pointerdown", (e) => {
-      scrubbing = true;
+      studioScrubbing = true;
       swingScrubWell.setPointerCapture?.(e.pointerId);
       scrubAtClientX(e.clientX);
     });
     swingScrubWell.addEventListener("pointermove", (e) => {
-      if (scrubbing) scrubAtClientX(e.clientX);
+      if (studioScrubbing) scrubAtClientX(e.clientX);
     });
-    swingScrubWell.addEventListener("pointerup", () => { scrubbing = false; });
-    swingScrubWell.addEventListener("pointercancel", () => { scrubbing = false; });
+    swingScrubWell.addEventListener("pointerup", () => { studioScrubbing = false; });
+    swingScrubWell.addEventListener("pointercancel", () => { studioScrubbing = false; });
   }
 
-  // Step 2: Watermelon Voice Disclosure (starts compact & ancillary, expands on click)
-  if (voiceDisclosure && voiceDisclosureBtn && voiceDisclosureBody) {
-    voiceDisclosureBtn.addEventListener("click", () => {
-      const open = voiceDisclosure.dataset.open !== "true";
-      voiceDisclosure.dataset.open = String(open);
-      voiceDisclosureBtn.setAttribute("aria-expanded", String(open));
-      voiceDisclosureBody.hidden = !open;
-      if (open && !step2Played) {
-        step2Played = true;
-        const replay = voiceDisclosureBody.querySelector("[data-replay]");
-        if (replay) setTimeout(() => replay.click(), 180);
-      }
-    });
+  function tickStudioPlayback() {
+    if (!studioVideo || currentStep !== 2 || !arOverlay || !arOverlay.classList.contains("open")) return;
+    if (studioScrubbing) return;
+    const sw = STUDIO_SWINGS[activeSwingIdx];
+    const t = studioVideo.currentTime || 0;
+    if (!studioVideo.paused && t >= sw.end) {
+      studioVideo.currentTime = sw.start;
+      renderStudioTimelineAt(sw.start);
+      return;
+    }
+    renderStudioTimelineAt(t);
   }
+
+  selectStudioSwing(0, false, false);
+  setStudioMode("player");
+  renderStudioTimelineAt(STUDIO_SWINGS[0].start);
 
   // Step 3 Coach side iPhone sub-tabs (Inbox / Swings / Note) with Watermelon gliding slider
   coachSubBtns.forEach((btn) => {
@@ -755,6 +1059,10 @@
     if (putOnState === "idle" || putOnState === "exiting") return;
     arVideo.pause();
     setPlayButtonState(false);
+    if (studioVideo) {
+      studioVideo.pause();
+      setStudioPlayUI(false);
+    }
     if (arOverlay) {
       arOverlay.classList.remove("open");
       arOverlay.setAttribute("aria-hidden", "true");
@@ -1533,6 +1841,7 @@
   function frame(now) {
     updateAnimation(now);
     drawArStage();
+    tickStudioPlayback();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
