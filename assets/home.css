@@ -908,16 +908,16 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
 
 .court-map-card {
   position: absolute;
-  right: 14px;
-  bottom: 14px;
+  right: 12px;
+  bottom: 12px;
   z-index: 4;
-  width: clamp(132px, 11.2vw, 158px);
-  border-radius: 12px;
-  padding: 8px 9px 7px;
-  background: rgba(14, 18, 16, 0.76);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  width: clamp(118px, 9.8vw, 138px);
+  border-radius: 11px;
+  padding: 7px 8px 6px;
+  background: rgba(14, 18, 16, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f6f8fb;
   pointer-events: none;
 }
@@ -1382,35 +1382,34 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: clamp(26px, 2.8vw, 36px) clamp(24px, 2.6vw, 34px) 22px;
+  padding: clamp(22px, 2.5vw, 32px) clamp(22px, 2.4vw, 30px) 18px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 18px;
+  gap: 15px;
 }
 .story-kicker {
   font-family: var(--mono);
   font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: #2c4a3c;
 }
 .story-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(1.78rem, 2.55vw, 2.32rem);
+  font-size: clamp(1.48rem, 2.05vw, 1.88rem);
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.07;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   color: #111f17;
 }
 .story-lead {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.56;
-  color: #3d4b43;
-  max-width: 34ch;
+  font-size: 0.9rem;
+  line-height: 1.54;
+  color: #3a4840;
 }
 
 /* Step 1: Hairline-ruled live telemetry readout strip */

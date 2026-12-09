@@ -822,88 +822,44 @@
     };
 
     ctx.save();
-    const primary = `rgba(255, 255, 255, ${(0.40 * reveal).toFixed(3)})`;
-    const secondary = `rgba(216, 255, 42, ${(0.34 * reveal).toFixed(3)})`;
+    const primary = `rgba(255, 255, 255, ${(0.22 * reveal).toFixed(3)})`;
+    const secondary = `rgba(216, 255, 42, ${(0.22 * reveal).toFixed(3)})`;
 
-    seg(-5.485, 0, 5.485, 0, 1.2, primary);
-    seg(-5.485, 23.77, 5.485, 23.77, 1.0, primary);
-    seg(-5.485, 0, -5.485, 23.77, 0.9, primary);
-    seg(5.485, 0, 5.485, 23.77, 0.9, primary);
-    seg(-4.115, 0, -4.115, 23.77, 1.25, secondary);
-    seg(4.115, 0, 4.115, 23.77, 1.25, secondary);
-    seg(-4.115, 5.485, 4.115, 5.485, 1.0, primary);
-    seg(-4.115, 18.285, 4.115, 18.285, 1.0, primary);
-    seg(0, 5.485, 0, 18.285, 1.0, primary);
+    seg(-5.485, 0, 5.485, 0, 1.0, primary);
+    seg(-5.485, 23.77, 5.485, 23.77, 0.85, primary);
+    seg(-5.485, 0, -5.485, 23.77, 0.8, primary);
+    seg(5.485, 0, 5.485, 23.77, 0.8, primary);
+    seg(-4.115, 0, -4.115, 23.77, 1.0, secondary);
+    seg(4.115, 0, 4.115, 23.77, 1.0, secondary);
+    seg(-4.115, 5.485, 4.115, 5.485, 0.85, primary);
+    seg(-4.115, 18.285, 4.115, 18.285, 0.85, primary);
+    seg(0, 5.485, 0, 18.285, 0.85, primary);
 
-    const tick = 5.5;
-    [[-4.115, 0], [4.115, 0], [4.115, 23.77], [-4.115, 23.77]].forEach(([cx, cy]) => {
-      if (cy < minY) return;
-      const pt = projNorm(cx, cy);
-      if (!pt) return;
-      const x = vx + pt[0] * vw, y = vy + pt[1] * vh;
-      ctx.strokeStyle = "rgba(216, 255, 42, 0.92)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(x - tick, y); ctx.lineTo(x + tick, y);
-      ctx.moveTo(x, y - tick); ctx.lineTo(x, y + tick);
-      ctx.stroke();
-    });
-
-    const nearCorner = projNorm(-4.115, 0);
-    if (nearCorner && reveal > 0.7 && visW >= 540) {
-      const cx = clamp(vx + nearCorner[0] * vw, 16, visW - 180);
-      const cy = clamp(vy + nearCorner[1] * vh + 22, 34, visH - 22);
-      drawReadablePill(ctx, cx, cy, "Court Lines Locked", null, "#d8ff2a", "left");
-    }
-
+    // Subtle on-court impact dot only — zero laser lines or floating text cluttering the court
     for (const ev of cleanRallyEvents) {
       if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
       const age = t - ev.t;
-      if (age < 0 || age > 1.35) continue;
+      if (age < 0 || age > 1.25) continue;
       const uv = projNorm(ev.x, ev.y, 0);
       if (!uv) continue;
       const bx = vx + uv[0] * vw, by = vy + uv[1] * vh;
-      const fade = clamp(1 - Math.max(0, age - 0.85) / 0.5, 0, 1);
+      const fade = clamp(1 - Math.max(0, age - 0.75) / 0.5, 0, 1);
       const margin = singlesMarginMeters(ev.x, ev.y);
       const isIn = margin >= -0.05;
       const accent = isIn ? "#d8ff2a" : "#fb7185";
-
       const isFar = ev.kind === "far_bounce" || ev.y > 11.885;
+
       ctx.save();
       ctx.globalAlpha = fade;
-      // Clean impact dot ONLY (no pulsing circle around far-out impacts!)
       ctx.fillStyle = "rgba(10, 14, 12, 0.55)";
       ctx.beginPath();
-      ctx.ellipse(bx, by, isFar ? 4.4 : 5.4, isFar ? 2.2 : 2.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(bx, by, isFar ? 4.2 : 5.0, isFar ? 2.1 : 2.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = accent;
       ctx.beginPath();
-      ctx.ellipse(bx, by, isFar ? 3.2 : 4.0, isFar ? 1.6 : 1.9, 0, 0, Math.PI * 2);
+      ctx.ellipse(bx, by, isFar ? 3.0 : 3.6, isFar ? 1.5 : 1.8, 0, 0, Math.PI * 2);
       ctx.fill();
-
-      if (visW >= 460) {
-        const distCm = Math.abs(Math.round(margin * 100));
-        const callText = isIn
-          ? (distCm < 150 ? `IN · ${distCm} cm` : "IN")
-          : `OUT · ${distCm} cm`;
-        // Long diagonal leader line pushing the compact label well clear of the bounce, net & court view
-        const onRight = bx >= visW * 0.44;
-        const dx = Math.round(clamp(visW * 0.115, 84, 122));
-        const dy = Math.round(clamp(visH * 0.125, 70, 98));
-        const elbowX = clamp(bx + (onRight ? dx : -dx), 22, visW - 22);
-        const elbowY = clamp(by - dy, 24, visH - 36);
-        const tailX = clamp(elbowX + (onRight ? 18 : -18), 22, visW - 22);
-
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 1.05;
-        ctx.beginPath();
-        ctx.moveTo(bx + (onRight ? 3 : -3), by - 1.5);
-        ctx.lineTo(elbowX, elbowY);
-        ctx.lineTo(tailX, elbowY);
-        ctx.stroke();
-        drawCompactTag(ctx, tailX + (onRight ? 2 : -2), elbowY, callText, accent, onRight ? "left" : "right");
-      }
       ctx.restore();
     }
     ctx.restore();
@@ -997,59 +953,62 @@
       ctx.restore();
     }
 
-    let active = null;
+    // Quiet broadcast ticker tucked in the top-left corner — never covers players, net, or court
+    let shotText = null;
+    let shotAccent = "#d8ff2a";
     for (const r of (clip.reps || [])) {
       if (t >= r.hit && t <= r.hit + 1.55) {
         const strokeName = (r.stroke || "Shot").replace(/^\w/, (c) => c.toUpperCase());
-        const title = typeof r.speed_mph === "number" ? `${Math.round(r.speed_mph)} mph · ${strokeName}` : strokeName;
-        const sub = r.direction && r.depth ? `${r.depth} ${r.direction}` : "Tracked from baseline";
-        active = { title, sub, age: t - r.hit, x: r.court_x, y: r.court_y, isNear: true };
+        shotText = typeof r.speed_mph === "number"
+          ? `${strokeName} · ${Math.round(r.speed_mph)} mph`
+          : (r.direction && r.depth ? `${strokeName} · ${r.depth} ${r.direction}` : strokeName);
+        shotAccent = "#d8ff2a";
         break;
       }
     }
-    if (!active) {
+    if (!shotText) {
       for (const ev of cleanRallyEvents) {
         if (typeof ev.speed_mph === "number" && ev.speed_mph >= 38 && t >= ev.t && t <= ev.t + 1.45) {
           const label = ev.kind === "far_serve" ? "Serve" : (ev.kind === "near_hit" ? "Forehand" : "Return");
-          active = {
-            title: `${Math.round(ev.speed_mph)} mph · ${label}`,
-            sub: ev.kind === "near_hit" ? "Near player" : "Far player",
-            age: t - ev.t,
-            x: ev.x,
-            y: ev.y,
-            isNear: ev.kind === "near_hit",
-          };
+          shotText = `${label} · ${Math.round(ev.speed_mph)} mph`;
+          shotAccent = ev.kind === "near_hit" ? "#d8ff2a" : "#7dd3fc";
           break;
         }
       }
     }
-    if (!active) return;
 
-    const fade = (active.age < 0.14 ? active.age / 0.14 : active.age > 1.1 ? (1.55 - active.age) / 0.45 : 1) * reveal;
-    if (fade <= 0.02) return;
+    let bounceText = null;
+    let bounceAccent = "#d8ff2a";
+    for (const ev of cleanRallyEvents) {
+      if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
+      const age = t - ev.t;
+      if (age >= 0 && age <= 1.25) {
+        const margin = singlesMarginMeters(ev.x, ev.y);
+        const isIn = margin >= -0.05;
+        const distCm = Math.abs(Math.round(margin * 100));
+        bounceText = isIn
+          ? (distCm < 150 ? `IN · ${distCm} cm` : "IN")
+          : `OUT · ${distCm} cm`;
+        bounceAccent = isIn ? "#d8ff2a" : "#fb7185";
+        break;
+      }
+    }
 
-    const uv = projNorm(active.x ?? 0, active.y ?? (active.isNear ? 1.5 : 22), 1.8);
-    if (!uv) return;
-    const ax = clamp(vx + uv[0] * vw, 32, visW - 32);
-    const ay = clamp(vy + uv[1] * vh, 50, visH - 60);
-    const onRight = ax < visW * 0.56;
-    const lx = clamp(ax + (onRight ? 26 : -26), 16, visW - 16);
-    const ly = clamp(ay - 22, 34, visH - 44);
-    const accent = active.isNear ? "#d8ff2a" : "#7dd3fc";
-
-    ctx.save();
-    ctx.globalAlpha = clamp(fade, 0, 1);
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.arc(ax, ay, 3.0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(ax + (onRight ? 3 : -3), ay - 2);
-    ctx.lineTo(lx, ly);
-    ctx.stroke();
-    drawReadablePill(ctx, lx, ly, active.title, active.sub, accent, onRight ? "left" : "right");
-    ctx.restore();
+    if (visW >= 420 && (shotText || bounceText)) {
+      const topY = 24;
+      let curX = 14;
+      if (shotText) {
+        ctx.save();
+        ctx.font = '600 10.5px "Geist", system-ui, sans-serif';
+        const sw = ctx.measureText(shotText).width + 22;
+        ctx.restore();
+        drawCompactTag(ctx, curX, topY, shotText, shotAccent, "left");
+        curX += sw + 8;
+      }
+      if (bounceText) {
+        drawCompactTag(ctx, curX, topY, bounceText, bounceAccent, "left");
+      }
+    }
   }
 
   function drawGlassMiniCourt(t) {

@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=27">
+  <link rel="stylesheet" href="assets/home.css?v=28">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -295,7 +295,7 @@
 
             <aside class="court-map-card" id="courtMapCard" aria-label="Top-down 2D court map">
               <div class="court-map-head">
-                <span>Top-Down Court</span>
+                <span>2D Court</span>
                 <span class="court-map-key">
                   <i class="key-near" aria-hidden="true"></i>Near
                   <i class="key-far" aria-hidden="true"></i>Far
@@ -319,14 +319,14 @@
 
         <aside class="story-card">
           <div class="story-card-body">
-            <span class="story-kicker">01 &mdash; Match Vision</span>
-            <h2 class="story-title">Pro-level vision.<br>One phone.</h2>
-            <p class="story-lead">Set an iPhone behind the baseline. Every serve, bounce, and rally maps itself in real time &mdash; no court hardware.</p>
+            <span class="story-kicker">01 &middot; Match Vision</span>
+            <h2 class="story-title">Live match tracking from a single phone</h2>
+            <p class="story-lead">Set an iPhone behind the baseline and Kinema calibrates to the court lines, follows the ball across the rally, estimates shot speed, and maps every bounce onto a 2D court diagram.</p>
 
             <div class="telemetry-strip" aria-label="Live match telemetry">
               <div class="telemetry-cell">
                 <span class="telemetry-val" id="storySpeedBadge">92 mph</span>
-                <span class="telemetry-key">Live speed</span>
+                <span class="telemetry-key">Shot speed</span>
               </div>
               <div class="telemetry-cell">
                 <span class="telemetry-val" id="storyCallBadge">In</span>
@@ -334,16 +334,25 @@
               </div>
               <div class="telemetry-cell">
                 <span class="telemetry-val" id="storyRallyBadge">Shot 1</span>
-                <span class="telemetry-key">Rally map</span>
+                <span class="telemetry-key">Rally</span>
               </div>
             </div>
 
-            <p class="editorial-note">Court lines calibrate on arrival. Works on hard, clay, or indoor courts.</p>
+            <dl class="editorial-list">
+              <div class="editorial-row">
+                <dt>Automatic court calibration</dt>
+                <dd>Detects baselines, sidelines, and service boxes on hard, clay, or indoor courts without external sensors.</dd>
+              </div>
+              <div class="editorial-row">
+                <dt>Live speed and landing calls</dt>
+                <dd>Estimates serve and groundstroke speed and flags bounces relative to the singles lines.</dd>
+              </div>
+            </dl>
           </div>
 
           <footer class="story-card-foot">
-            <span class="story-foot-note">iPhone only &middot; No sensors</span>
-            <button type="button" class="story-btn story-btn-primary" data-go-step="2">Swing Breakdown &#8594;</button>
+            <span class="story-foot-note">iPhone only</span>
+            <button type="button" class="story-btn story-btn-primary" data-go-step="2">Next: Swing Breakdown &#8594;</button>
           </footer>
         </aside>
       </div>
@@ -420,29 +429,29 @@
 
         <aside class="story-card">
           <div class="story-card-body">
-            <span class="story-kicker">02 &mdash; Swing Breakdown</span>
-            <h2 class="story-title">Record the hit.<br>Keep the swings.</h2>
-            <p class="story-lead">Practice like normal. Kinema trims the downtime, isolates every swing, and sends the set straight to your coach.</p>
+            <span class="story-kicker">02 &middot; Swing Breakdown</span>
+            <h2 class="story-title">Automatic swing clipping and delivery</h2>
+            <p class="story-lead">When a student records a practice session, Kinema cuts out walking and ball-pickup time, separates each swing into its own clip, and sends the set straight to their coach.</p>
 
             <dl class="editorial-list">
               <div class="editorial-row">
-                <dt>Every swing, isolated</dt>
-                <dd>A 14-minute hit lands as 5 clean clips.</dd>
+                <dt>Individual swing clips</dt>
+                <dd>A 14-minute hit arrives as 5 timestamped clips so coaches can jump directly to any rep without scrubbing.</dd>
               </div>
               <div class="editorial-row">
-                <dt>Sent from the court</dt>
-                <dd>No giant video texts or lost camera-roll files.</dd>
+                <dt>Direct delivery to the coach</dt>
+                <dd>Sessions upload straight into the coach&rsquo;s inbox instead of getting compressed or buried in text threads.</dd>
               </div>
               <div class="editorial-row">
-                <dt>Voice mode, optional</dt>
-                <dd>Speak a cue aloud instead of typing; the right clips link themselves.</dd>
+                <dt>Optional voice notes</dt>
+                <dd>Coaches can type feedback normally or speak a quick cue out loud, and Kinema links the swings they mention.</dd>
               </div>
             </dl>
           </div>
 
           <footer class="story-card-foot">
             <button type="button" class="story-btn" data-go-step="1">&#8592; Back</button>
-            <button type="button" class="story-btn story-btn-primary" data-go-step="3">Coach &amp; Student &#8594;</button>
+            <button type="button" class="story-btn story-btn-primary" data-go-step="3">Next: Coach &amp; Student &#8594;</button>
           </footer>
         </aside>
       </div>
@@ -489,22 +498,22 @@
 
         <aside class="story-card">
           <div class="story-card-body">
-            <span class="story-kicker">03 &mdash; Coach &amp; Student</span>
-            <h2 class="story-title">One rhythm<br>between lessons.</h2>
-            <p class="story-lead">Coaches review a player&rsquo;s week in seconds. Students open straight to today&rsquo;s drill and the exact swings that matter.</p>
+            <span class="story-kicker">03 &middot; Coach &amp; Student</span>
+            <h2 class="story-title">Shared workspace for coaches and students</h2>
+            <p class="story-lead">Both sides stay in sync between lessons. Coaches get an organized queue of recent practice sets, while students see their latest notes, linked clips, and assigned drills in one screen.</p>
 
             <dl class="editorial-list">
               <div class="editorial-row">
-                <dt>Coach inbox</dt>
-                <dd>Every player&rsquo;s latest swings, ready to review in a tap.</dd>
+                <dt>Coach inbox and review</dt>
+                <dd>Sessions are grouped by player so you can review recent swings, leave concise feedback, and move on.</dd>
               </div>
               <div class="editorial-row">
-                <dt>Student view</dt>
-                <dd>Today&rsquo;s drills, coach notes, and linked swings in one place.</dd>
+                <dt>Student Today screen</dt>
+                <dd>Players open straight to their latest feedback, tap any referenced swing to replay it, and record their next set.</dd>
               </div>
               <div class="editorial-row">
-                <dt>Simple plans</dt>
-                <dd>$29/mo per coach or $79/mo per academy. 14 days free.</dd>
+                <dt>Plans and free trial</dt>
+                <dd>Native iPhone app at $29/month per coach or $79/month per academy, with unlimited students and 14 days free.</dd>
               </div>
             </dl>
           </div>
@@ -512,7 +521,7 @@
           <footer class="story-card-foot">
             <button type="button" class="story-btn" data-go-step="2">&#8592; Back</button>
             <div class="story-foot-end">
-              <a class="story-btn story-btn-primary" href="about.html#plans">View Plans &#8594;</a>
+              <a class="story-btn story-btn-primary" href="about.html#plans">Plans &amp; Pricing &#8594;</a>
             </div>
           </footer>
         </aside>
@@ -521,6 +530,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=25" defer></script>
+  <script src="assets/ar-stage.js?v=26" defer></script>
 </body>
 </html>
