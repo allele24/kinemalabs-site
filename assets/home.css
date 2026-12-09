@@ -643,8 +643,50 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
 .menu-foot {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 2.0cqh;
+}
+
+.menu-foot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.menu-back-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.6cqh 1.2cqw 0.6cqh 0.4cqw;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.8cqw;
+  cursor: pointer;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(11.5px, 2.3cqh, 14.5px);
+  font-weight: 500;
+  color: #173327;
+  white-space: nowrap;
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.menu-back-link:hover,
+.menu-back-link:focus-visible {
+  color: #0c2419;
+  background: rgba(23, 51, 39, 0.07);
+}
+.callig-arrow-back {
+  width: clamp(15px, 3.8cqw, 20px);
+  height: auto;
+  color: currentColor;
+  flex: none;
+  transition: transform 160ms var(--ease);
+}
+.menu-back-link:hover .callig-arrow-back,
+.menu-back-link:focus-visible .callig-arrow-back {
+  transform: translateX(-3px);
 }
 
 .skip-intro-toggle {
