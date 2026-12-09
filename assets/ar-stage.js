@@ -71,6 +71,9 @@
   const iosScenes = [...document.querySelectorAll("[data-ios-panel]")];
   const iosRoutineProgress = document.getElementById("iosRoutineProgress");
   const iosRoutineStatus = document.getElementById("iosRoutineStatus");
+  const iosPackChips = [...document.querySelectorAll("[data-pack-sw]")];
+  const iosFlagBadge = document.getElementById("iosFlagBadge");
+  const iosFullRecSwitch = document.getElementById("iosFullRecSwitch");
   const iosAthleteTyped = document.getElementById("iosAthleteTyped");
   const iosAthleteSendBtn = document.getElementById("iosAthleteSendBtn");
   const iosInboxCount = document.getElementById("iosInboxCount");
@@ -437,6 +440,51 @@
         }
         filteredEvents.sort((a, b) => a.t - b.t);
       }
+    }
+
+    // General physics-based serve-impact refinement & ITF aerodynamic drag speed solver:
+    // If a serve event was stamped early during the ball toss, advance it to the true racket-contact
+    // frame (where horizontal/courtward pixel velocity jumps sharply) and recompute launch speed
+    // using the exact sphere drag equation v0 = (exp(k*d) - 1) / (k*dt) for a 57g tennis ball.
+    const K_DRAG = 0.0202; // 0.5 * rho(1.225) * Cd(0.55) * A(0.00342) / m(0.057)
+    if (ballPx && ballPx.length >= 6) {
+      for (let idx = 0; idx < filteredEvents.length; idx++) {
+        const ev = filteredEvents[idx];
+        const isServe = ev.kind === "far_serve" || ev.stroke === "serve";
+        if (!isServe) continue;
+        const expectBounce = ev.kind === "far_serve" ? "near_bounce" : "far_bounce";
+        const bounce = filteredEvents.find((o, j) => j > idx && o.kind === expectBounce && o.t - ev.t >= 0.3 && o.t - ev.t <= 1.45);
+        if (!bounce) continue;
+
+        // Scan ballPx forward from ev.t using 2-frame windows (immune to 3-point sub-pixel smoothing)
+        // to locate the true racket-launch frame where horizontal speed jumps sharply out of the toss.
+        let trueImpactT = ev.t;
+        const winPx = ballPx.filter((p) => p[0] >= ev.t - 0.12 && p[0] <= Math.min(bounce.t - 0.12, ev.t + 0.45));
+        for (let k = 2; k < winPx.length - 2; k++) {
+          const prevDt = Math.max(0.03, winPx[k][0] - winPx[k - 2][0]);
+          const nextDt = Math.max(0.03, winPx[k + 2][0] - winPx[k][0]);
+          const prevVx = Math.abs(winPx[k][1] - winPx[k - 2][1]) / prevDt;
+          const nextVx = Math.abs(winPx[k + 2][1] - winPx[k][1]) / nextDt;
+          if (winPx[k][0] > ev.t + 0.04 && nextVx >= 0.22 && nextVx >= Math.max(0.14, prevVx * 2.5)) {
+            trueImpactT = winPx[k][0];
+            break;
+          }
+        }
+
+        const flightDt = bounce.t - trueImpactT;
+        if (flightDt >= 0.30 && flightDt <= 1.25 && Number.isFinite(ev.x) && Number.isFinite(bounce.x)) {
+          const d3 = Math.hypot(bounce.x - ev.x, bounce.y - ev.y, 2.55);
+          if (d3 >= 12.0 && d3 <= 26.0) {
+            const v0 = (Math.exp(K_DRAG * d3) - 1) / (K_DRAG * flightDt);
+            const mph = v0 * 2.23694;
+            if (mph >= 55 && mph <= 145) {
+              ev.t = trueImpactT;
+              ev.speed_mph = Number(mph.toFixed(1));
+            }
+          }
+        }
+      }
+      filteredEvents.sort((a, b) => a.t - b.t);
     }
 
     // Mark bounce events with a general continuation-hit awareness: if a player on that side
@@ -1146,34 +1194,54 @@
   }
 
   function runIosScene0() {
-    // Athlete: Pack 4 swings -> type note -> press Send routine -> Sent!
-    if (iosRoutineProgress) iosRoutineProgress.style.width = "26%";
-    if (iosRoutineStatus) iosRoutineStatus.textContent = "Trimming downtime...";
+    // Athlete: Isolate 4 swings -> flag Swing 1 & type note -> toggle full recording -> Send routine!
+    if (iosRoutineProgress) iosRoutineProgress.style.width = "16%";
+    if (iosRoutineStatus) iosRoutineStatus.textContent = "Isolating swings from practice...";
+    iosPackChips.forEach((c) => c.classList.remove("is-ready", "is-selected", "has-note"));
+    if (iosFlagBadge) iosFlagBadge.classList.remove("is-shown");
+    if (iosFullRecSwitch) iosFullRecSwitch.classList.remove("is-on");
     if (iosAthleteTyped) iosAthleteTyped.textContent = "";
     if (iosAthleteSendBtn) {
       iosAthleteSendBtn.classList.remove("is-pressed", "is-sent");
       iosAthleteSendBtn.textContent = "Send routine to Coach Sam";
     }
 
+    // Step 1: Light up S1..S4 as Kinema isolates each swing
+    iosPackChips.forEach((chip, i) => {
+      scheduleIos(() => {
+        chip.classList.add("is-ready");
+        if (iosRoutineProgress) iosRoutineProgress.style.width = `${25 * (i + 1)}%`;
+        if (i === iosPackChips.length - 1 && iosRoutineStatus) {
+          iosRoutineStatus.textContent = "4 swings bundled · tap a swing to note";
+        }
+      }, 240 + i * 220);
+    });
+
+    // Step 2: Select S1, flag it, and type the athlete's question
     scheduleIos(() => {
-      if (iosRoutineProgress) iosRoutineProgress.style.width = "100%";
-      if (iosRoutineStatus) iosRoutineStatus.textContent = "4 swings ready to send";
-      typeTextInto(iosAthleteTyped, "Felt a bit too fast on Swing 1 — can you check my prep?", 36, () => {
+      if (iosPackChips[0]) iosPackChips[0].classList.add("is-selected");
+      if (iosFlagBadge) iosFlagBadge.classList.add("is-shown");
+      typeTextInto(iosAthleteTyped, "Felt a bit too fast on Swing 1 — check my prep?", 32, () => {
+        if (iosPackChips[0]) iosPackChips[0].classList.add("has-note");
+        // Step 3: Toggle "Include full recording" on, then press Send
         scheduleIos(() => {
-          if (iosAthleteSendBtn) iosAthleteSendBtn.classList.add("is-pressed");
+          if (iosFullRecSwitch) iosFullRecSwitch.classList.add("is-on");
           scheduleIos(() => {
-            if (iosAthleteSendBtn) {
-              iosAthleteSendBtn.classList.remove("is-pressed");
-              iosAthleteSendBtn.classList.add("is-sent");
-              iosAthleteSendBtn.textContent = "✓ Sent to Coach Sam";
-            }
+            if (iosAthleteSendBtn) iosAthleteSendBtn.classList.add("is-pressed");
             scheduleIos(() => {
-              if (activeIosScene === 0 && arOverlay && arOverlay.classList.contains("open")) runIosScene0();
-            }, 2400);
-          }, 180);
-        }, 420);
+              if (iosAthleteSendBtn) {
+                iosAthleteSendBtn.classList.remove("is-pressed");
+                iosAthleteSendBtn.classList.add("is-sent");
+                iosAthleteSendBtn.textContent = "✓ Sent to Coach Sam (4 swings)";
+              }
+              scheduleIos(() => {
+                if (activeIosScene === 0 && arOverlay && arOverlay.classList.contains("open")) runIosScene0();
+              }, 2400);
+            }, 180);
+          }, 420);
+        }, 360);
       });
-    }, 520);
+    }, 1250);
   }
 
   function runIosScene1() {
@@ -1201,7 +1269,8 @@
   const IOS_SWING_STEPS = [
     { idx: 0, start: 1.15, tag: "Swing 1 · 0:01.6", note: "“Felt a bit too fast on Swing 1.”" },
     { idx: 1, start: 3.85, tag: "Swing 2 · 0:04.3", note: "“Backhand felt much cleaner here.”" },
-    { idx: 2, start: 6.45, tag: "Swing 3 · 0:06.9", note: "“Jammed slightly on this high bounce.”" }
+    { idx: 2, start: 6.45, tag: "Swing 3 · 0:06.9", note: "“Jammed slightly on this high bounce.”" },
+    { idx: 3, start: 9.15, tag: "Swing 4 · 0:09.6", note: "“Stepped into the short ball cleanly.”" }
   ];
 
   function runIosScene2(stepNum = 0) {

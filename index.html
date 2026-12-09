@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=41">
+  <link rel="stylesheet" href="assets/home.css?v=42">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -285,7 +285,7 @@
         <div class="demo-section-head">
           <span class="demo-eyebrow">Player Mode</span>
           <h1 class="demo-h1">Tour-level tracking on your home court</h1>
-          <p class="demo-sub">Track every point automatically from a single phone behind the baseline. Replay matches with live line calls and shot speeds, or export highlights ready to share.</p>
+          <p class="demo-sub">Track every point automatically from a single phone behind the baseline. Replay matches with live line calls and shot speeds or export highlights ready to share.</p>
         </div>
 
         <div class="player-showcase">
@@ -330,9 +330,12 @@
                 </span>
               </button>
 
-              <div class="player-speed-group" role="group" aria-label="Playback speed">
-                <button type="button" class="player-seg-btn" id="arSpeedSlowBtn" aria-pressed="true">0.65x</button>
-                <button type="button" class="player-seg-btn" id="arSpeedNormBtn" aria-pressed="false">1x</button>
+              <div class="player-speed-wrap">
+                <span class="player-ctrl-label">Speed</span>
+                <div class="player-speed-group" role="group" aria-label="Playback speed">
+                  <button type="button" class="player-seg-btn" id="arSpeedSlowBtn" aria-pressed="true">0.65x</button>
+                  <button type="button" class="player-seg-btn" id="arSpeedNormBtn" aria-pressed="false">1.0x</button>
+                </div>
               </div>
 
               <button type="button" class="player-ar-switch" id="arOverlayToggle" role="switch" aria-checked="true">
@@ -430,21 +433,34 @@
 
                   <div class="ios-card ios-routine-card">
                     <div class="ios-row-between">
-                      <span class="ios-card-k">Practice complete</span>
-                      <span class="ios-lime-pill">4 swings</span>
+                      <span class="ios-card-k">Baseline Rally Drill</span>
+                      <span class="ios-lime-pill" id="iosRoutineCountPill">4 swings</span>
                     </div>
-                    <div class="ios-card-title">Baseline Rally Drill</div>
+                    <div class="ios-pack-strip" id="iosPackStrip">
+                      <span class="ios-pack-chip" data-pack-sw="0">S1<i class="ios-pack-dot"></i></span>
+                      <span class="ios-pack-chip" data-pack-sw="1">S2</span>
+                      <span class="ios-pack-chip" data-pack-sw="2">S3</span>
+                      <span class="ios-pack-chip" data-pack-sw="3">S4</span>
+                    </div>
                     <div class="ios-progress-track">
                       <div class="ios-progress-fill" id="iosRoutineProgress"></div>
                     </div>
-                    <div class="ios-progress-meta" id="iosRoutineStatus">4 swings ready to send</div>
+                    <div class="ios-progress-meta" id="iosRoutineStatus">Isolating swings from practice...</div>
                   </div>
 
                   <div class="ios-card ios-note-card">
-                    <div class="ios-card-k">Note for Coach Sam</div>
+                    <div class="ios-row-between">
+                      <span class="ios-card-k">Note on Swing 1</span>
+                      <span class="ios-flag-pill" id="iosFlagBadge">Flagged</span>
+                    </div>
                     <div class="ios-typed-box">
                       <span id="iosAthleteTyped"></span><span class="ios-caret" aria-hidden="true"></span>
                     </div>
+                  </div>
+
+                  <div class="ios-toggle-row" id="iosFullRecRow">
+                    <span>Include full recording</span>
+                    <span class="ios-mini-switch" id="iosFullRecSwitch" aria-hidden="true"><i></i></span>
                   </div>
 
                   <div class="ios-spacer"></div>
@@ -628,6 +644,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=39" defer></script>
+  <script src="assets/ar-stage.js?v=41" defer></script>
 </body>
 </html>
