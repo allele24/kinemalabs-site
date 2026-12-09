@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=30">
+  <link rel="stylesheet" href="assets/home.css?v=31">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -296,16 +296,16 @@
             <!-- TV-style broadcast scoreboard (bottom-left runback, off the court) -->
             <aside class="score-bug" id="scoreBug" aria-label="Live match scoreboard">
               <div class="score-row" id="scoreNearRow">
-                <span class="score-player"><i class="score-serve-dot score-serve-off" id="scoreNearDot" aria-hidden="true"></i><span id="scoreNearName">STANFORD</span></span>
+                <span class="score-player"><i class="score-serve-dot score-serve-off" id="scoreNearDot" aria-hidden="true"></i><span id="scoreNearName">CAL</span></span>
                 <span class="score-col score-set" id="scoreNearSet">0</span>
-                <span class="score-col score-game" id="scoreNearGame">0</span>
-                <span class="score-col score-pts" id="scoreNearPts">0</span>
+                <span class="score-col score-game" id="scoreNearGame">4</span>
+                <span class="score-col score-pts" id="scoreNearPts">30</span>
               </div>
               <div class="score-row score-row-serving" id="scoreFarRow">
-                <span class="score-player"><i class="score-serve-dot" id="scoreFarDot" aria-hidden="true"></i><span id="scoreFarName">USC</span></span>
+                <span class="score-player"><i class="score-serve-dot" id="scoreFarDot" aria-hidden="true"></i><span id="scoreFarName">STANFORD</span></span>
                 <span class="score-col score-set" id="scoreFarSet">0</span>
-                <span class="score-col score-game" id="scoreFarGame">0</span>
-                <span class="score-col score-pts" id="scoreFarPts">30</span>
+                <span class="score-col score-game" id="scoreFarGame">3</span>
+                <span class="score-col score-pts" id="scoreFarPts">15</span>
               </div>
               <div class="score-meta">
                 <span id="scoreRallyMeta">Serve ready</span>
@@ -315,7 +315,7 @@
           </div>
 
           <div class="stage-foot-strip">
-            <span class="stage-meta-pill" id="stageMetaPill">USC vs Stanford &middot; Single baseline camera</span>
+            <span class="stage-meta-pill" id="stageMetaPill">California Tennis &middot; Single baseline camera</span>
             <div class="stage-controls-right">
               <button type="button" class="stage-play-chip" id="arSpeedBtn" aria-pressed="true" aria-label="Toggle comfortable replay speed">0.65x Pace</button>
               <button type="button" class="stage-play-chip" id="arPlayBtn" aria-label="Pause or play match video">
@@ -342,7 +342,7 @@
                 <span class="telemetry-key">Line call</span>
               </div>
               <div class="telemetry-cell">
-                <span class="telemetry-val" id="storyScoreBadge">0&ndash;30</span>
+                <span class="telemetry-val" id="storyScoreBadge">30&ndash;15</span>
                 <span class="telemetry-key">Live score</span>
               </div>
             </div>
@@ -539,6 +539,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=29" defer></script>
+  <script src="assets/ar-stage.js?v=31" defer></script>
 </body>
 </html>

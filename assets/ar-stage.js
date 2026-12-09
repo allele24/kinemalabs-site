@@ -1322,7 +1322,7 @@
 
     const srcW = arVideo.videoWidth || (posterImg && posterImg.naturalWidth) || 1280;
     const srcH = arVideo.videoHeight || (posterImg && posterImg.naturalHeight) || 720;
-    const scale = Math.max(W / srcW, H / srcH);
+    const scale = Math.min(W / srcW, H / srcH);
     const vw = srcW * scale, vh = srcH * scale;
     const vx = (W - vw) * 0.5, vy = (H - vh) * 0.5;
 
@@ -1402,7 +1402,7 @@
   if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
   if (arCanvas) arCanvas.addEventListener("click", togglePlay);
 
-  fetch("assets/video/ar-telemetry.json?v=5")
+  fetch("assets/video/ar-telemetry.json?v=6")
     .then((r) => r.json())
     .then((data) => {
       clips = data;

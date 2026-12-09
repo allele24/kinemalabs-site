@@ -872,25 +872,28 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) clamp(350px, 31vw, 430px);
+  grid-template-columns: minmax(0, 1.85fr) clamp(330px, 27vw, 390px);
   gap: 18px;
 }
 .story-slide[hidden] { display: none; }
 
-/* STEP 1 LEFT: LIVE MATCH VIDEO STAGE */
+/* STEP 1 LEFT: TRUE 16:9 UNCROPPED LIVE MATCH VIDEO STAGE */
 .story-stage-card {
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: 12px;
 }
 
 .demo-video-frame {
   position: relative;
-  flex: 1;
-  min-height: 0;
-  border-radius: 18px;
+  width: min(100%, calc((100svh - 148px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  flex: none;
+  border-radius: 16px;
   overflow: hidden;
   background: #0a0c0e;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -994,6 +997,7 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
 /* Simple, quiet footer strip beneath Step 1 match video */
 .stage-foot-strip {
   flex: none;
+  width: min(100%, calc((100svh - 148px) * 16 / 9));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1598,7 +1602,8 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
     grid-template-columns: 1fr;
     flex: none;
   }
-  .demo-video-frame { min-height: 260px; aspect-ratio: 16 / 10; }
+  .demo-video-frame { width: 100%; aspect-ratio: 16 / 9; }
+  .stage-foot-strip { width: 100%; }
   .score-bug { min-width: 168px; left: 10px; bottom: 10px; }
   .dual-phones { grid-template-columns: 1fr; gap: 16px; }
   .dual-connector { display: none; }
