@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=40">
+  <link rel="stylesheet" href="assets/home.css?v=41">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -285,7 +285,7 @@
         <div class="demo-section-head">
           <span class="demo-eyebrow">Player Mode</span>
           <h1 class="demo-h1">Tour-level tracking on your home court</h1>
-          <p class="demo-sub">Everything players love about SwingVision with stronger accuracy and cleaner overlays. Replay every point in the app or export your highlights ready to share.</p>
+          <p class="demo-sub">Track every point automatically from a single phone behind the baseline. Replay matches with live line calls and shot speeds, or export highlights ready to share.</p>
         </div>
 
         <div class="player-showcase">
@@ -384,22 +384,22 @@
 
         <div class="app-gallery">
           <div class="app-gallery-list" role="tablist" aria-label="Coaching Mode screens">
-            <button type="button" class="app-gallery-item" role="tab" data-app-src="assets/screens/student-today.webp" data-app-alt="Athlete Today screen for recording and sending a full practice routine" aria-selected="true">
+            <button type="button" class="app-gallery-item" role="tab" data-ios-scene="0" aria-selected="true">
               <span class="app-gallery-role app-gallery-role-student">Athlete</span>
               <strong>Send a full practice routine</strong>
               <p>Record your drill and send the whole set straight to your coach when you finish.</p>
             </button>
-            <button type="button" class="app-gallery-item" role="tab" data-app-src="assets/screens/coach-inbox.webp" data-app-alt="Coach Inbox screen receiving student practice routines" aria-selected="false">
+            <button type="button" class="app-gallery-item" role="tab" data-ios-scene="1" aria-selected="false">
               <span class="app-gallery-role">Coach</span>
               <strong>Everything in your inbox</strong>
               <p>Every student&rsquo;s practice routine arrives in your inbox for your convenience.</p>
             </button>
-            <button type="button" class="app-gallery-item" role="tab" data-app-src="assets/screens/coach-swings.webp" data-app-alt="Coach slow-motion swing review screen with athlete notes" aria-selected="false">
+            <button type="button" class="app-gallery-item" role="tab" data-ios-scene="2" aria-selected="false">
               <span class="app-gallery-role">Coach</span>
               <strong>Watch each swing clearly</strong>
               <p>Step through every shot in slow motion alongside your athlete&rsquo;s own notes.</p>
             </button>
-            <button type="button" class="app-gallery-item" role="tab" data-app-src="assets/screens/coach-drafts.webp" data-app-alt="Coach reply composer with typed or optional voice notes" aria-selected="false">
+            <button type="button" class="app-gallery-item" role="tab" data-ios-scene="3" aria-selected="false">
               <span class="app-gallery-role">Coach</span>
               <strong>Reply in seconds</strong>
               <p>Type your note or use the mic for quick feedback your athlete sees right away.</p>
@@ -407,9 +407,204 @@
           </div>
 
           <div class="app-gallery-stage">
-            <div class="iphone-mock app-gallery-phone">
+            <div class="iphone-mock app-gallery-phone" id="coachingPhone">
               <div class="iphone-notch" aria-hidden="true"></div>
-              <img id="appGalleryImg" src="assets/screens/student-today.webp" alt="Athlete Today screen for recording and sending a full practice routine" width="590" height="1280">
+              <div class="ios-viewport">
+                <!-- True iOS safe-area status bar (below notch, zero clipping) -->
+                <div class="ios-status-bar" aria-hidden="true">
+                  <span class="ios-time">9:41</span>
+                  <span class="ios-signals">
+                    <i class="ios-sig-bars"></i>
+                    <i class="ios-battery"></i>
+                  </span>
+                </div>
+
+                <!-- SCENE 0: ATHLETE — SEND FULL PRACTICE ROUTINE -->
+                <div class="ios-scene" data-ios-panel="0" data-phase="0">
+                  <div class="ios-head">
+                    <div>
+                      <div class="ios-title">Today</div>
+                      <div class="ios-sub">Alex &middot; Baseline Rally</div>
+                    </div>
+                  </div>
+
+                  <div class="ios-card ios-routine-card">
+                    <div class="ios-row-between">
+                      <span class="ios-card-k">Practice complete</span>
+                      <span class="ios-lime-pill">4 swings</span>
+                    </div>
+                    <div class="ios-card-title">Baseline Rally Drill</div>
+                    <div class="ios-progress-track">
+                      <div class="ios-progress-fill" id="iosRoutineProgress"></div>
+                    </div>
+                    <div class="ios-progress-meta" id="iosRoutineStatus">4 swings ready to send</div>
+                  </div>
+
+                  <div class="ios-card ios-note-card">
+                    <div class="ios-card-k">Note for Coach Sam</div>
+                    <div class="ios-typed-box">
+                      <span id="iosAthleteTyped"></span><span class="ios-caret" aria-hidden="true"></span>
+                    </div>
+                  </div>
+
+                  <div class="ios-spacer"></div>
+
+                  <div class="ios-cta-btn" id="iosAthleteSendBtn">Send routine to Coach Sam</div>
+
+                  <div class="ios-tabbar" aria-hidden="true">
+                    <span class="ios-tab is-on">Today</span>
+                    <span class="ios-tab">Coach</span>
+                    <span class="ios-tab">History</span>
+                    <span class="ios-tab">Settings</span>
+                  </div>
+                </div>
+
+                <!-- SCENE 1: COACH — INBOX RECEIVING ROUTINE BUNDLE -->
+                <div class="ios-scene" data-ios-panel="1" data-phase="0" hidden>
+                  <div class="ios-head">
+                    <div>
+                      <div class="ios-title">Inbox</div>
+                      <div class="ios-sub" id="iosInboxCount">1 waiting &middot; newest first</div>
+                    </div>
+                  </div>
+
+                  <div class="ios-section-label">Waiting for you</div>
+
+                  <div class="ios-inbox-stack">
+                    <div class="ios-inbox-item ios-inbox-new" id="iosInboxNewRow">
+                      <span class="ios-inbox-icon ios-icon-lime" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="3.5" width="13" height="11" rx="2"/><path d="M6.5 3.5v11M11.5 3.5v11"/></svg>
+                      </span>
+                      <div class="ios-inbox-copy">
+                        <div class="ios-inbox-row-top">
+                          <strong>Alex &middot; Baseline Rally</strong>
+                          <span class="ios-new-dot">New</span>
+                        </div>
+                        <p>4 swings &middot; &ldquo;Felt too fast on Swing 1&rdquo;</p>
+                      </div>
+                      <span class="ios-chev" aria-hidden="true">&#8250;</span>
+                    </div>
+
+                    <div class="ios-inbox-item">
+                      <span class="ios-inbox-icon" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="3.5" width="13" height="11" rx="2"/><path d="M6.5 3.5v11M11.5 3.5v11"/></svg>
+                      </span>
+                      <div class="ios-inbox-copy">
+                        <strong>Maya &middot; Forehand finish</strong>
+                        <p>3 swings &middot; 2 hours ago</p>
+                      </div>
+                      <span class="ios-chev" aria-hidden="true">&#8250;</span>
+                    </div>
+
+                    <div class="ios-inbox-item">
+                      <span class="ios-inbox-icon" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6.5"/><path d="M9 6.5v3M9 12h.01"/></svg>
+                      </span>
+                      <div class="ios-inbox-copy">
+                        <strong>Jordan asked</strong>
+                        <p>Serve toss height &middot; Yesterday</p>
+                      </div>
+                      <span class="ios-chev" aria-hidden="true">&#8250;</span>
+                    </div>
+                  </div>
+
+                  <div class="ios-spacer"></div>
+
+                  <div class="ios-tabbar" aria-hidden="true">
+                    <span class="ios-tab is-on">Inbox <em class="ios-badge" id="iosInboxBadge">1</em></span>
+                    <span class="ios-tab">Students</span>
+                    <span class="ios-tab">Drills</span>
+                    <span class="ios-tab">Court</span>
+                  </div>
+                </div>
+
+                <!-- SCENE 2: COACH — SLOW-MOTION SWING REVIEW WITH REAL VIDEO -->
+                <div class="ios-scene" data-ios-panel="2" data-phase="0" hidden>
+                  <div class="ios-nav-mini">
+                    <span class="ios-back-pill">&#8249; Inbox</span>
+                    <span class="ios-nav-title">Alex &middot; Rally</span>
+                    <span class="ios-nav-spacer"></span>
+                  </div>
+
+                  <div class="ios-video-box">
+                    <video id="iosSwingVideo" class="ios-swing-video" src="assets/video/ar-cal.mp4" poster="assets/video/ar-cal.jpg" muted playsinline preload="metadata"></video>
+                    <span class="ios-video-tag" id="iosSwingTag">Swing 1 &middot; 0:01.6</span>
+                  </div>
+
+                  <div class="ios-player-controls" aria-hidden="true">
+                    <span class="ios-speed-chip">0.35x</span>
+                    <span class="ios-step-btn">&#9664;&#10074;</span>
+                    <span class="ios-play-pill">&#9654;</span>
+                    <span class="ios-step-btn" id="iosStepNext">&#10074;&#9654;</span>
+                  </div>
+
+                  <div class="ios-card ios-student-said">
+                    <div class="ios-card-k">Alex said</div>
+                    <p id="iosSwingStudentNote">&ldquo;Felt a bit too fast on Swing 1.&rdquo;</p>
+                  </div>
+
+                  <div class="ios-swing-grid" id="iosSwingChips">
+                    <div class="ios-swing-chip is-active" data-ios-sw="0"><strong>Swing 1</strong><span>0:01.6</span></div>
+                    <div class="ios-swing-chip" data-ios-sw="1"><strong>Swing 2</strong><span>0:04.3</span></div>
+                    <div class="ios-swing-chip" data-ios-sw="2"><strong>Swing 3</strong><span>0:06.9</span></div>
+                    <div class="ios-swing-chip" data-ios-sw="3"><strong>Swing 4</strong><span>0:09.6</span></div>
+                  </div>
+
+                  <div class="ios-spacer"></div>
+
+                  <div class="ios-tabbar" aria-hidden="true">
+                    <span class="ios-tab is-on">Inbox</span>
+                    <span class="ios-tab">Students</span>
+                    <span class="ios-tab">Drills</span>
+                    <span class="ios-tab">Court</span>
+                  </div>
+                </div>
+
+                <!-- SCENE 3: COACH — REPLY IN SECONDS (TYPED OR QUICK MIC) -->
+                <div class="ios-scene" data-ios-panel="3" data-phase="0" hidden>
+                  <div class="ios-nav-mini">
+                    <span class="ios-back-pill">&#8249; Back</span>
+                    <span class="ios-nav-title">Reply to Alex</span>
+                    <span class="ios-nav-spacer"></span>
+                  </div>
+
+                  <div class="ios-card ios-reply-composer">
+                    <div class="ios-row-between">
+                      <span class="ios-card-k">Message</span>
+                      <span class="ios-mic-pill" id="iosReplyMic">
+                        <svg viewBox="0 0 18 18" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6.5" y="2.5" width="5" height="8" rx="2.5"/><path d="M4 8.5a5 5 0 0 0 10 0M9 13.5v2"/></svg>
+                        <span id="iosReplyMicText">Mic</span>
+                      </span>
+                    </div>
+                    <div class="ios-reply-box">
+                      <span id="iosCoachTyped"></span><span class="ios-caret" aria-hidden="true"></span>
+                    </div>
+                    <div class="ios-linked-row" id="iosLinkedSwings">
+                      <span class="ios-link-chip">&#9654; Swing 1</span>
+                      <span class="ios-link-chip">&#9654; Swing 3</span>
+                    </div>
+                  </div>
+
+                  <div class="ios-card ios-cat-card">
+                    <div class="ios-card-k">Focus tag</div>
+                    <div class="ios-cat-row">
+                      <span class="ios-cat-pill">Keep doing</span>
+                      <span class="ios-cat-pill is-picked">Adjust</span>
+                    </div>
+                  </div>
+
+                  <div class="ios-spacer"></div>
+
+                  <div class="ios-cta-btn" id="iosCoachSendBtn">Send reply to Alex</div>
+
+                  <div class="ios-tabbar" aria-hidden="true">
+                    <span class="ios-tab is-on">Inbox</span>
+                    <span class="ios-tab">Students</span>
+                    <span class="ios-tab">Drills</span>
+                    <span class="ios-tab">Court</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -433,6 +628,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=38" defer></script>
+  <script src="assets/ar-stage.js?v=39" defer></script>
 </body>
 </html>

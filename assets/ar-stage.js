@@ -66,9 +66,26 @@
   const scoreBug = document.getElementById("scoreBug");
   const demoFooterBackBtn = document.getElementById("demoFooterBackBtn");
 
-  // Section 3: Inside the App click-through gallery
+  // Section 2: Unified Coaching Mode animated iPhone scenes
   const appGalleryItems = [...document.querySelectorAll(".app-gallery-item")];
-  const appGalleryImg = document.getElementById("appGalleryImg");
+  const iosScenes = [...document.querySelectorAll("[data-ios-panel]")];
+  const iosRoutineProgress = document.getElementById("iosRoutineProgress");
+  const iosRoutineStatus = document.getElementById("iosRoutineStatus");
+  const iosAthleteTyped = document.getElementById("iosAthleteTyped");
+  const iosAthleteSendBtn = document.getElementById("iosAthleteSendBtn");
+  const iosInboxCount = document.getElementById("iosInboxCount");
+  const iosInboxBadge = document.getElementById("iosInboxBadge");
+  const iosInboxNewRow = document.getElementById("iosInboxNewRow");
+  const iosSwingVideo = document.getElementById("iosSwingVideo");
+  const iosSwingTag = document.getElementById("iosSwingTag");
+  const iosStepNext = document.getElementById("iosStepNext");
+  const iosSwingStudentNote = document.getElementById("iosSwingStudentNote");
+  const iosSwingChips = [...document.querySelectorAll("[data-ios-sw]")];
+  const iosReplyMic = document.getElementById("iosReplyMic");
+  const iosReplyMicText = document.getElementById("iosReplyMicText");
+  const iosCoachTyped = document.getElementById("iosCoachTyped");
+  const iosLinkedSwings = document.getElementById("iosLinkedSwings");
+  const iosCoachSendBtn = document.getElementById("iosCoachSendBtn");
 
   // Section 2: Coach Mode Routine Bundle Workbench (Independent Player <-> Coach)
   const storyStepper = document.getElementById("storyStepper");
@@ -1089,15 +1106,179 @@
     renderStudioTimelineAt(t);
   }
 
-  // Section 3: Independent Inside-the-App click-through gallery
-  appGalleryItems.forEach((item) => {
-    item.addEventListener("click", () => {
-      appGalleryItems.forEach((b) => b.setAttribute("aria-selected", String(b === item)));
-      if (appGalleryImg && item.dataset.appSrc) {
-        appGalleryImg.src = item.dataset.appSrc;
-        if (item.dataset.appAlt) appGalleryImg.alt = item.dataset.appAlt;
+  // Section 2: Unified Coaching Mode animated iPhone director
+  let activeIosScene = 0;
+  let iosTimers = [];
+
+  function clearIosTimers() {
+    iosTimers.forEach((id) => clearTimeout(id));
+    iosTimers = [];
+    if (iosSwingVideo && !iosSwingVideo.paused) {
+      iosSwingVideo.pause();
+    }
+  }
+
+  function scheduleIos(fn, ms) {
+    const id = setTimeout(fn, ms);
+    iosTimers.push(id);
+    return id;
+  }
+
+  function typeTextInto(el, fullText, msPerChar, onDone) {
+    if (!el) return;
+    if (reduced) {
+      el.textContent = fullText;
+      if (onDone) onDone();
+      return;
+    }
+    el.textContent = "";
+    let i = 0;
+    const step = () => {
+      i += 2;
+      el.textContent = fullText.slice(0, i);
+      if (i < fullText.length) {
+        scheduleIos(step, msPerChar);
+      } else if (onDone) {
+        onDone();
       }
-    });
+    };
+    scheduleIos(step, msPerChar);
+  }
+
+  function runIosScene0() {
+    // Athlete: Pack 4 swings -> type note -> press Send routine -> Sent!
+    if (iosRoutineProgress) iosRoutineProgress.style.width = "26%";
+    if (iosRoutineStatus) iosRoutineStatus.textContent = "Trimming downtime...";
+    if (iosAthleteTyped) iosAthleteTyped.textContent = "";
+    if (iosAthleteSendBtn) {
+      iosAthleteSendBtn.classList.remove("is-pressed", "is-sent");
+      iosAthleteSendBtn.textContent = "Send routine to Coach Sam";
+    }
+
+    scheduleIos(() => {
+      if (iosRoutineProgress) iosRoutineProgress.style.width = "100%";
+      if (iosRoutineStatus) iosRoutineStatus.textContent = "4 swings ready to send";
+      typeTextInto(iosAthleteTyped, "Felt a bit too fast on Swing 1 — can you check my prep?", 36, () => {
+        scheduleIos(() => {
+          if (iosAthleteSendBtn) iosAthleteSendBtn.classList.add("is-pressed");
+          scheduleIos(() => {
+            if (iosAthleteSendBtn) {
+              iosAthleteSendBtn.classList.remove("is-pressed");
+              iosAthleteSendBtn.classList.add("is-sent");
+              iosAthleteSendBtn.textContent = "✓ Sent to Coach Sam";
+            }
+            scheduleIos(() => {
+              if (activeIosScene === 0 && arOverlay && arOverlay.classList.contains("open")) runIosScene0();
+            }, 2400);
+          }, 180);
+        }, 420);
+      });
+    }, 520);
+  }
+
+  function runIosScene1() {
+    // Coach: Inbox receives new routine bundle -> badge increments -> tap highlight
+    if (iosInboxNewRow) iosInboxNewRow.classList.remove("is-arrived", "is-tapped");
+    if (iosInboxCount) iosInboxCount.textContent = "1 waiting · newest first";
+    if (iosInboxBadge) iosInboxBadge.textContent = "1";
+
+    scheduleIos(() => {
+      if (iosInboxNewRow) iosInboxNewRow.classList.add("is-arrived");
+      if (iosInboxCount) iosInboxCount.textContent = "2 waiting · newest first";
+      if (iosInboxBadge) iosInboxBadge.textContent = "2";
+      scheduleIos(() => {
+        if (iosInboxNewRow) iosInboxNewRow.classList.add("is-tapped");
+        scheduleIos(() => {
+          if (iosInboxNewRow) iosInboxNewRow.classList.remove("is-tapped");
+          scheduleIos(() => {
+            if (activeIosScene === 1 && arOverlay && arOverlay.classList.contains("open")) runIosScene1();
+          }, 2200);
+        }, 240);
+      }, 1450);
+    }, 550);
+  }
+
+  const IOS_SWING_STEPS = [
+    { idx: 0, start: 1.15, tag: "Swing 1 · 0:01.6", note: "“Felt a bit too fast on Swing 1.”" },
+    { idx: 1, start: 3.85, tag: "Swing 2 · 0:04.3", note: "“Backhand felt much cleaner here.”" },
+    { idx: 2, start: 6.45, tag: "Swing 3 · 0:06.9", note: "“Jammed slightly on this high bounce.”" }
+  ];
+
+  function runIosScene2(stepNum = 0) {
+    // Coach: Real slow-mo swing video stepping through swings with student notes
+    const st = IOS_SWING_STEPS[stepNum % IOS_SWING_STEPS.length];
+    iosSwingChips.forEach((c) => c.classList.toggle("is-active", Number(c.dataset.iosSw) === st.idx));
+    if (iosSwingTag) iosSwingTag.textContent = st.tag;
+    if (iosSwingStudentNote) iosSwingStudentNote.textContent = st.note;
+
+    if (iosSwingVideo) {
+      try { iosSwingVideo.currentTime = st.start; } catch (_) {}
+      iosSwingVideo.playbackRate = 0.4;
+      if (!reduced && arOverlay && arOverlay.classList.contains("open")) {
+        iosSwingVideo.play().catch(() => {});
+      }
+    }
+
+    scheduleIos(() => {
+      if (iosStepNext) iosStepNext.classList.add("is-flash");
+      scheduleIos(() => {
+        if (iosStepNext) iosStepNext.classList.remove("is-flash");
+        if (activeIosScene === 2 && arOverlay && arOverlay.classList.contains("open")) {
+          runIosScene2(stepNum + 1);
+        }
+      }, 220);
+    }, 2400);
+  }
+
+  function runIosScene3() {
+    // Coach: Compose/dictate cue -> link swings -> Send reply to Alex
+    if (iosCoachTyped) iosCoachTyped.textContent = "";
+    if (iosLinkedSwings) iosLinkedSwings.classList.remove("is-shown");
+    if (iosReplyMic) iosReplyMic.classList.remove("is-live");
+    if (iosReplyMicText) iosReplyMicText.textContent = "Mic";
+    if (iosCoachSendBtn) {
+      iosCoachSendBtn.classList.remove("is-pressed", "is-sent");
+      iosCoachSendBtn.textContent = "Send reply to Alex";
+    }
+
+    scheduleIos(() => {
+      if (iosReplyMic) iosReplyMic.classList.add("is-live");
+      if (iosReplyMicText) iosReplyMicText.textContent = "Listening";
+      typeTextInto(iosCoachTyped, "Split-step half a beat earlier on Swing 1 and finish high on Swing 3.", 34, () => {
+        if (iosReplyMic) iosReplyMic.classList.remove("is-live");
+        if (iosReplyMicText) iosReplyMicText.textContent = "Mic";
+        if (iosLinkedSwings) iosLinkedSwings.classList.add("is-shown");
+        scheduleIos(() => {
+          if (iosCoachSendBtn) iosCoachSendBtn.classList.add("is-pressed");
+          scheduleIos(() => {
+            if (iosCoachSendBtn) {
+              iosCoachSendBtn.classList.remove("is-pressed");
+              iosCoachSendBtn.classList.add("is-sent");
+              iosCoachSendBtn.textContent = "✓ Sent to Alex";
+            }
+            scheduleIos(() => {
+              if (activeIosScene === 3 && arOverlay && arOverlay.classList.contains("open")) runIosScene3();
+            }, 2400);
+          }, 180);
+        }, 550);
+      });
+    }, 450);
+  }
+
+  function activateIosScene(idx) {
+    activeIosScene = clamp(Number(idx) || 0, 0, 3);
+    clearIosTimers();
+    appGalleryItems.forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.iosScene) === activeIosScene)));
+    iosScenes.forEach((p) => { p.hidden = Number(p.dataset.iosPanel) !== activeIosScene; });
+    if (!arOverlay || !arOverlay.classList.contains("open")) return;
+    if (activeIosScene === 0) runIosScene0();
+    else if (activeIosScene === 1) runIosScene1();
+    else if (activeIosScene === 2) runIosScene2(0);
+    else runIosScene3();
+  }
+
+  appGalleryItems.forEach((item) => {
+    item.addEventListener("click", () => activateIosScene(item.dataset.iosScene));
   });
 
   if (demoFooterBackBtn) {
@@ -1157,20 +1338,15 @@
       try { arVideo.currentTime = rallyLoopStart; exactMediaTime = rallyLoopStart; } catch (_) {}
       setPlayButtonState("paused");
     }
-    // Position Coach Mode video on Swing 1 start frame (paused until user clicks Play or a swing)
-    if (studioVideo) {
-      studioVideo.pause();
-      const sw = STUDIO_SWINGS[activeSwingIdx] || STUDIO_SWINGS[0];
-      try { studioVideo.currentTime = sw.start; } catch (_) {}
-      renderStudioTimelineAt(sw.start);
-      setStudioPlayUI("paused");
-    }
+    // Start active Coaching Mode iPhone animation cleanly
+    activateIosScene(activeIosScene);
   }
 
   function exitArGlasses() {
     if (putOnState === "idle" || putOnState === "exiting") return;
     arVideo.pause();
     setPlayButtonState(false);
+    clearIosTimers();
     if (studioVideo) {
       studioVideo.pause();
       setStudioPlayUI("paused");
