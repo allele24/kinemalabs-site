@@ -463,7 +463,7 @@
     chip.addEventListener("click", () => {
       swingChips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
       if (splitClipTag && chip.dataset.swingTag) {
-        splitClipTag.textContent = `${chip.dataset.swingTag} · Auto-clipped`;
+        splitClipTag.textContent = chip.dataset.swingTag;
       }
     });
   });

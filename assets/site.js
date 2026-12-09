@@ -70,7 +70,7 @@
   const finished = () => {
     live.dataset.stage = "done";
     said.innerHTML = said.dataset.change;
-    status.textContent = "Kinema changed the message";
+    status.textContent = "Updated";
     words.textContent = message.dataset.short;
     message.classList.add("show");
     send.classList.add("show", "sent");
@@ -102,23 +102,23 @@
     send.textContent = "Send";
     await talk(said.dataset.text);
     if (!alive()) return;
-    status.innerHTML = '<span class="spin"></span> Kinema is writing it up';
+    status.innerHTML = '<span class="spin"></span> Drafting note';
     await wait(1400);
     if (!alive()) return;
     words.textContent = message.dataset.first;
     message.classList.add("show");
-    status.textContent = "One message, in your words";
+    status.textContent = "Draft ready";
     await wait(2600);
     if (!alive()) return;
     // Changes go by voice.
     await talk(said.dataset.change);
     if (!alive()) return;
-    status.innerHTML = '<span class="spin"></span> Kinema is changing it';
+    status.innerHTML = '<span class="spin"></span> Tightening note';
     await wait(1200);
     if (!alive()) return;
     words.classList.remove("rewrite"); void words.offsetWidth; words.classList.add("rewrite");
     words.textContent = message.dataset.short;
-    status.textContent = "Kinema changed the message";
+    status.textContent = "Updated";
     await wait(1200);
     if (!alive()) return;
     send.classList.add("show");

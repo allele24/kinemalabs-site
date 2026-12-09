@@ -1189,9 +1189,26 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   padding: 5px 10px;
   font-size: 0.71rem;
   font-weight: 600;
-  color: #4b5650;
+  color: #24332b;
   background: #fbf8f2;
   border-bottom: 1px solid rgba(22, 32, 26, 0.09);
+}
+.live-ancillary-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.optional-pill {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(23, 51, 39, 0.08);
+  color: #4f5c54;
 }
 .live-foot {
   display: flex;
@@ -1346,14 +1363,14 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   flex: none;
 }
 
-/* RIGHT EDITORIAL STORY CARD (IDENTICAL ACROSS ALL 3 STEPS) */
+/* RIGHT EDITORIAL STORY CARD (LUXURY PRINT / AGENCY TYPOGRAPHY — NO SAAS BOXES) */
 .story-card {
   min-width: 0;
   min-height: 0;
   border-radius: 18px;
-  background: #f7f3eb;
-  color: #16201a;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #f6f2e9;
+  color: #15211a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72);
   display: flex;
   flex-direction: column;
@@ -1365,73 +1382,105 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: clamp(20px, 2.4vw, 28px) clamp(20px, 2.2vw, 26px) 18px;
+  padding: clamp(26px, 2.8vw, 36px) clamp(24px, 2.6vw, 34px) 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  justify-content: center;
+  gap: 18px;
 }
 .story-kicker {
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #173327;
+  color: #2c4a3c;
 }
 .story-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(1.45rem, 2.2vw, 1.92rem);
+  font-size: clamp(1.78rem, 2.55vw, 2.32rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  color: #122018;
+  letter-spacing: -0.025em;
+  line-height: 1.07;
+  color: #111f17;
 }
 .story-lead {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.52;
-  color: #415047;
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: #3d4b43;
+  max-width: 34ch;
 }
 
-.story-highlights {
+/* Step 1: Hairline-ruled live telemetry readout strip */
+.telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 8px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(23, 51, 39, 0.18);
+  border-bottom: 1px solid rgba(23, 51, 39, 0.18);
+}
+.telemetry-cell {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 4px;
+  padding: 0 12px;
 }
-.story-point {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid rgba(22, 32, 26, 0.1);
+.telemetry-cell:first-child { padding-left: 0; }
+.telemetry-cell + .telemetry-cell {
+  border-left: 1px solid rgba(23, 51, 39, 0.14);
 }
-.story-point-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 3px;
-}
-.story-point-head strong {
-  font-size: 0.88rem;
+.telemetry-val {
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 1.6vw, 1.48rem);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   color: #132119;
-}
-.story-live-badge {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #173327;
-  color: #d8ff2a;
   white-space: nowrap;
 }
-.story-point p {
+.telemetry-key {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5a6860;
+}
+.editorial-note {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.42;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #58665e;
+  max-width: 34ch;
+}
+
+/* Steps 2 & 3: Borderless hairline-ruled editorial callouts */
+.editorial-list {
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px solid rgba(23, 51, 39, 0.16);
+}
+.editorial-row {
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(23, 51, 39, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.editorial-row dt {
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #132119;
+}
+.editorial-row dd {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.46;
   color: #4f5c54;
 }
 
