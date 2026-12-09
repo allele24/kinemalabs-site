@@ -531,10 +531,10 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   flex: none;
 }
 .menu-brand-name {
-  font-family: var(--sans);
-  font-size: clamp(16px, 3.6cqh, 22px);
+  font-family: var(--serif);
+  font-size: clamp(18px, 4.0cqh, 25px);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--ink-paper);
 }
@@ -568,11 +568,11 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 3.1cqh 0.6cqw;
-  font-family: var(--sans);
-  font-size: clamp(17px, 4.0cqh, 25px);
+  padding: 3.0cqh 0.6cqw;
+  font-family: var(--serif);
+  font-size: clamp(19px, 4.4cqh, 28px);
   font-weight: 500;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
   line-height: 1.15;
   color: var(--ink-paper);
   transition: color 160ms var(--ease), padding-left 180ms var(--ease);
@@ -647,9 +647,10 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   outline-offset: 2px;
 }
 .skip-intro-label {
-  font-size: clamp(10px, 2.05cqh, 13px);
+  font-family: var(--serif);
+  font-size: clamp(11px, 2.2cqh, 14px);
   font-weight: 500;
-  color: rgba(22, 32, 26, 0.76);
+  color: rgba(22, 32, 26, 0.78);
   white-space: nowrap;
 }
 .skip-intro-toggle:hover .skip-intro-label {
@@ -1171,9 +1172,10 @@ dialog.kinema-modal::backdrop {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 1.05rem;
+    font-family: var(--serif);
+    font-size: 1.18rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     color: var(--ink-paper);
   }
   .m-menu-brand img {
@@ -1206,9 +1208,10 @@ dialog.kinema-modal::backdrop {
     justify-content: space-between;
     gap: 10px;
     padding: 13px 2px;
-    font-size: 1.08rem;
+    font-family: var(--serif);
+    font-size: 1.2rem;
     font-weight: 500;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
     color: var(--ink-paper);
   }
   .m-menu-arrow {
