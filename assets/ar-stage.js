@@ -87,18 +87,16 @@
   const tutTargets = [
     {
       key: "menu",
-      storageKey: "kinema_tut_count_menu",
+      storageKey: "kinema_wii_tut_v3_menu",
       pin: document.getElementById("openClipboardBtn"),
-      hit: document.querySelector(".clipboard-hit-zone"),
       hoverCls: "hover-clipboard",
       inside: false,
       count: 0,
     },
     {
       key: "demo",
-      storageKey: "kinema_tut_count_demo",
+      storageKey: "kinema_wii_tut_v3_demo",
       pin: document.getElementById("enterDemoBtn"),
-      hit: document.querySelector(".glasses-hit-zone"),
       hoverCls: "hover-glasses",
       inside: false,
       count: 0,
@@ -121,17 +119,13 @@
 
   function pointInProximityBubble(mx, my, target) {
     if (!target.pin) return false;
-    // Interactive proximity bubble centered cleanly around the pill ABOVE the dot!
-    const tag = target.pin.querySelector(".counter-tag") || target.pin;
-    const tr = tag.getBoundingClientRect();
-    if (tr.width === 0 && tr.height === 0) return false;
-    const cx = tr.left + tr.width * 0.5;
-    const cy = tr.top + tr.height * 0.5;
-    const rx = Math.max(105, tr.width * 0.95);
-    const ry = Math.max(72, tr.height * 2.4);
-    const dx = (mx - cx) / rx;
-    const dy = (my - cy) / ry;
-    return dx * dx + dy * dy <= 1.0;
+    // True circular proximity radius centered squarely around the pill + stem + dot pin assembly
+    const pr = target.pin.getBoundingClientRect();
+    if (pr.width === 0 && pr.height === 0) return false;
+    const cx = pr.left + pr.width * 0.5;
+    const cy = pr.top + pr.height * 0.44;
+    const radius = clamp(Math.max(120, pr.width * 1.18), 120, 150);
+    return Math.hypot(mx - cx, my - cy) <= radius;
   }
 
   if (finePointer) {
