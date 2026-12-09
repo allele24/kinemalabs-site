@@ -518,10 +518,9 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   gap: 2.4cqw;
 }
 .menu-brand-mark {
-  width: clamp(20px, 4.4cqh, 28px);
-  height: clamp(20px, 4.4cqh, 28px);
-  border-radius: 26%;
-  box-shadow: 0 2px 6px rgba(16, 24, 18, 0.14);
+  width: clamp(22px, 4.8cqh, 30px);
+  height: clamp(22px, 4.8cqh, 30px);
+  border-radius: 50%;
   flex: none;
 }
 .menu-brand-name {
@@ -1223,9 +1222,9 @@ dialog.kinema-modal::backdrop {
     color: #132119;
   }
   .m-menu-brand img {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
   }
   .m-menu-kicker {
     font-family: var(--serif);
