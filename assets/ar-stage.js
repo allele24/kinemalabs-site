@@ -58,8 +58,10 @@
   const scoreRallyMeta = document.getElementById("scoreRallyMeta");
   const scoreSpeedMeta = document.getElementById("scoreSpeedMeta");
 
-  // Mode 1: Player Mode (Click-to-play AR Match Replay + AR Overlay toggle)
+  // Mode 1: Player Mode (Click-to-play AR Match Replay + sleek speed & AR switch)
   const arCenterPlayBtn = document.getElementById("arCenterPlayBtn");
+  const arSpeedSlowBtn = document.getElementById("arSpeedSlowBtn");
+  const arSpeedNormBtn = document.getElementById("arSpeedNormBtn");
   const arOverlayToggle = document.getElementById("arOverlayToggle");
   const scoreBug = document.getElementById("scoreBug");
   const demoFooterBackBtn = document.getElementById("demoFooterBackBtn");
@@ -570,12 +572,16 @@
   // =========================================================================
   // 3. 3-STEP GUIDED STORY NAVIGATION
   // =========================================================================
+  const ICON_PLAY_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M4.2 2.6L13.2 8l-9 5.4V2.6z"/></svg>';
+  const ICON_PAUSE_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><rect x="3.5" y="2.6" width="3.2" height="10.8" rx="1"/><rect x="9.3" y="2.6" width="3.2" height="10.8" rx="1"/></svg>';
+  const ICON_REPLAY_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 7.8a4.8 4.8 0 1 1 1.4 3.5"/><path d="M3.2 3.8v4h4"/></svg>';
+
   function setPlayButtonState(state) {
     // state: true/"playing" | false/"paused" | "ended"
     const isPlaying = state === true || state === "playing";
     const isEnded = state === "ended";
-    if (arPlayIcon) arPlayIcon.innerHTML = isPlaying ? "&#10074;&#10074;" : (isEnded ? "&#8635;" : "&#9654;");
-    if (arPlayLabel) arPlayLabel.textContent = isPlaying ? "Pause" : (isEnded ? "Replay" : "Play");
+    if (arPlayIcon) arPlayIcon.innerHTML = isPlaying ? ICON_PAUSE_SVG : (isEnded ? ICON_REPLAY_SVG : ICON_PLAY_SVG);
+    if (arPlayBtn) arPlayBtn.setAttribute("aria-label", isPlaying ? "Pause match replay" : (isEnded ? "Replay match" : "Play match replay"));
     if (arCenterPlayBtn) {
       arCenterPlayBtn.hidden = isPlaying;
       const lbl = arCenterPlayBtn.querySelector("span:last-child");
@@ -1929,20 +1935,19 @@
     }
   }
 
-  if (arSpeedBtn) {
-    arSpeedBtn.addEventListener("click", () => {
-      comfortablePace = !comfortablePace;
-      arSpeedBtn.setAttribute("aria-pressed", String(comfortablePace));
-      arSpeedBtn.textContent = comfortablePace ? "0.65x Pace" : "1x Real Time";
-      arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
-    });
-  }
+  const setPace = (slow) => {
+    comfortablePace = Boolean(slow);
+    if (arSpeedSlowBtn) arSpeedSlowBtn.setAttribute("aria-pressed", String(comfortablePace));
+    if (arSpeedNormBtn) arSpeedNormBtn.setAttribute("aria-pressed", String(!comfortablePace));
+    if (arVideo) arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
+  };
+  if (arSpeedSlowBtn) arSpeedSlowBtn.addEventListener("click", () => setPace(true));
+  if (arSpeedNormBtn) arSpeedNormBtn.addEventListener("click", () => setPace(false));
 
   if (arOverlayToggle) {
     arOverlayToggle.addEventListener("click", () => {
       arOverlayEnabled = !arOverlayEnabled;
-      arOverlayToggle.setAttribute("aria-pressed", String(arOverlayEnabled));
-      arOverlayToggle.textContent = arOverlayEnabled ? "AR Overlay: On" : "AR Overlay: Off";
+      arOverlayToggle.setAttribute("aria-checked", String(arOverlayEnabled));
       if (scoreBug) scoreBug.hidden = !arOverlayEnabled;
     });
   }
