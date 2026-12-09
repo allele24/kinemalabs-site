@@ -121,16 +121,17 @@
 
   function pointInProximityBubble(mx, my, target) {
     if (!target.pin) return false;
-    const pr = target.pin.getBoundingClientRect();
-    if (pr.width === 0 && pr.height === 0) return false;
-    // Bubble center blends the floating label and the physical object hit zone below it
-    const hr = target.hit ? target.hit.getBoundingClientRect() : pr;
-    const cx = hr.width > 0 ? hr.left + hr.width * 0.5 : pr.left + pr.width * 0.5;
-    const cy = hr.height > 0 ? hr.top + hr.height * 0.35 : pr.top + pr.height * 0.5;
-    const radius = clamp((window.innerWidth || 1440) * 0.145, 145, 235);
-    const inCircle = Math.hypot(mx - cx, my - cy) <= radius;
-    const inPinPad = mx >= pr.left - 34 && mx <= pr.right + 34 && my >= pr.top - 30 && my <= pr.bottom + 30;
-    return inCircle || inPinPad;
+    // Interactive proximity bubble centered cleanly around the pill ABOVE the dot!
+    const tag = target.pin.querySelector(".counter-tag") || target.pin;
+    const tr = tag.getBoundingClientRect();
+    if (tr.width === 0 && tr.height === 0) return false;
+    const cx = tr.left + tr.width * 0.5;
+    const cy = tr.top + tr.height * 0.5;
+    const rx = Math.max(105, tr.width * 0.95);
+    const ry = Math.max(72, tr.height * 2.4);
+    const dx = (mx - cx) / rx;
+    const dy = (my - cy) / ry;
+    return dx * dx + dy * dy <= 1.0;
   }
 
   if (finePointer) {
@@ -216,14 +217,14 @@
       row.setAttribute("data-user-signed", "true");
       if (isMobileList) {
         row.className = "sheet-row";
-        row.innerHTML = `<span class="sheet-time sheet-time-now"></span><span class="sheet-copy"><span class="sheet-name"></span><span class="sheet-note">Checked in · Welcome to Kinema</span></span><span class="sheet-link">&#10003;</span>`;
-        row.querySelector(".sheet-time").textContent = entry.time;
+        row.innerHTML = `<span class="sheet-name"></span><span class="sheet-court">Court 4 · Checked in</span><span class="sheet-times"></span>`;
         row.querySelector(".sheet-name").textContent = entry.name;
+        row.querySelector(".sheet-times").textContent = `${entry.time}–—`;
       } else {
         row.className = "flatlay-entry flatlay-entry-signed";
-        row.innerHTML = `<span class="entry-time entry-time-now"></span><span class="entry-name"></span><span class="entry-activity"><span>Checked in · Welcome to Kinema</span><span class="entry-cta">Signed &#10003;</span></span>`;
-        row.querySelector(".entry-time").textContent = entry.time;
+        row.innerHTML = `<span class="entry-name"></span><span class="entry-court">Court 4 · Checked in</span><span class="entry-time entry-time-now"></span><span class="entry-time entry-time-out">&mdash;:&mdash;</span>`;
         row.querySelector(".entry-name").textContent = entry.name;
+        row.querySelector(".entry-time-now").textContent = entry.time;
       }
       list.appendChild(row);
     });

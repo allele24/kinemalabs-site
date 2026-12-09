@@ -265,7 +265,7 @@ h1, h2, h3, p { margin-top: 0; }
   box-shadow: 0 0 9px var(--lime);
 }
 
-/* Nintendo-style tutorial white opacity ripple + button flash + clicking hand (retires after 3rd appearance) */
+/* Wii / Nintendo-style white pointer hand tapping directly onto the pill + concentric circular light waves from the fingertip! */
 .counter-flash {
   position: absolute;
   inset: 0;
@@ -274,64 +274,83 @@ h1, h2, h3, p { margin-top: 0; }
   opacity: 0;
   pointer-events: none;
 }
-.counter-ripple {
+
+/* Exact fingertip contact origin on the right side of the pill */
+.fingertip-waves {
   position: absolute;
-  inset: -1px;
-  border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.82);
-  background: rgba(255, 255, 255, 0.16);
-  opacity: 0;
-  transform: scale(0.98);
+  right: 12px;
+  top: 54%;
+  width: 0;
+  height: 0;
+  z-index: 5;
   pointer-events: none;
 }
+.tip-wave {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 70%);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.72);
+  opacity: 0;
+  transform: scale(0.15);
+}
+
+/* Iconic white Wii/Nintendo gloved pointing hand whose index fingertip lands directly on (right: 12px, top: 54%)! */
 .tut-hand {
   position: absolute;
-  right: -13px;
-  bottom: -17px;
-  z-index: 6;
+  right: -1px;
+  top: 46%;
+  z-index: 7;
   pointer-events: none;
   opacity: 0;
-  transform: translate(6px, 8px) rotate(-8deg);
-  filter: drop-shadow(0 4px 8px rgba(10, 6, 2, 0.6));
+  transform: translate(6px, 8px) rotate(-14deg);
+  filter: drop-shadow(0 5px 9px rgba(10, 6, 2, 0.62));
   transition: opacity 200ms var(--ease);
 }
 
 .counter-pin.tut-active .tut-hand {
   opacity: 1;
-  animation: nintendoHandClick 1.15s cubic-bezier(0.32, 0, 0.24, 1) infinite;
+  animation: wiiHandTap 1.2s cubic-bezier(0.3, 0, 0.22, 1) infinite;
 }
 .counter-pin.tut-active .counter-tag {
-  animation: nintendoBtnPress 1.15s cubic-bezier(0.32, 0, 0.24, 1) infinite;
+  animation: wiiBtnPress 1.2s cubic-bezier(0.3, 0, 0.22, 1) infinite;
 }
 .counter-pin.tut-active .counter-flash {
-  animation: nintendoWhiteFlash 1.15s ease-out infinite;
+  animation: wiiWhiteFlash 1.2s ease-out infinite;
 }
-.counter-pin.tut-active .counter-ripple {
-  animation: nintendoWhiteRipple 1.15s ease-out infinite;
+.counter-pin.tut-active .tip-wave-1 {
+  animation: wiiFingertipWave 1.2s ease-out infinite;
 }
-
-@keyframes nintendoHandClick {
-  0%, 100% { transform: translate(5px, 7px) scale(1) rotate(-6deg); }
-  32% { transform: translate(3px, 5px) scale(1.02) rotate(-4deg); }
-  46% { transform: translate(-2px, -3px) scale(0.88) rotate(-14deg); }
-  58% { transform: translate(3px, 4px) scale(1) rotate(-6deg); }
+.counter-pin.tut-active .tip-wave-2 {
+  animation: wiiFingertipWave 1.2s ease-out 0.16s infinite;
 }
 
-@keyframes nintendoBtnPress {
+@keyframes wiiHandTap {
+  0%, 100% { transform: translate(6px, 9px) scale(1.02) rotate(-12deg); }
+  30% { transform: translate(4px, 6px) scale(1.02) rotate(-10deg); }
+  46% { transform: translate(0px, -1px) scale(0.9) rotate(-19deg); }
+  62% { transform: translate(5px, 7px) scale(1.02) rotate(-12deg); }
+}
+
+@keyframes wiiBtnPress {
   0%, 40%, 66%, 100% { transform: translateY(-4px) scale(1); }
   47% { transform: translateY(-2px) scale(0.955); }
 }
 
-@keyframes nintendoWhiteFlash {
-  0%, 42% { opacity: 0; }
-  48% { opacity: 0.44; }
-  82%, 100% { opacity: 0; }
+@keyframes wiiWhiteFlash {
+  0%, 43% { opacity: 0; }
+  48% { opacity: 0.36; }
+  80%, 100% { opacity: 0; }
 }
 
-@keyframes nintendoWhiteRipple {
-  0%, 44% { opacity: 0; transform: scale(0.98, 0.96); }
-  50% { opacity: 0.78; transform: scale(1.04, 1.08); }
-  94%, 100% { opacity: 0; transform: scale(1.36, 1.85); }
+@keyframes wiiFingertipWave {
+  0%, 44% { opacity: 0; transform: scale(0.15); }
+  49% { opacity: 0.96; transform: scale(0.45); }
+  94%, 100% { opacity: 0; transform: scale(2.45); }
 }
 
 .counter-stem {
@@ -345,49 +364,27 @@ h1, h2, h3, p { margin-top: 0; }
   background: linear-gradient(180deg, rgba(196, 255, 77, 0.8), rgba(196, 255, 77, 0.22));
 }
 
+/* Calm, steady pinhead anchor dot at the bottom of the stem (ZERO constant pulsing!) */
 .counter-beacon {
   position: relative;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   display: grid;
   place-items: center;
 }
-.counter-beacon::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  animation: pinPulse 2.8s var(--ease) infinite;
-}
-.counter-beacon-ivory::before {
-  border: 1.25px solid rgba(251, 246, 238, 0.8);
-  background: rgba(251, 246, 238, 0.14);
-}
-.counter-beacon-lime::before {
-  border: 1.25px solid rgba(196, 255, 77, 0.88);
-  background: rgba(196, 255, 77, 0.16);
-  animation-delay: 0.9s;
-}
-
 .counter-core {
-  width: 8px;
-  height: 8px;
+  width: 7.5px;
+  height: 7.5px;
   border-radius: 50%;
   transition: transform 200ms var(--ease);
 }
 .counter-beacon-ivory .counter-core {
   background: var(--ivory);
-  box-shadow: 0 0 0 2px rgba(18, 12, 7, 0.6), 0 0 10px rgba(251, 246, 238, 0.7);
+  box-shadow: 0 0 0 2px rgba(18, 12, 7, 0.62);
 }
 .counter-beacon-lime .counter-core {
   background: var(--lime);
-  box-shadow: 0 0 0 2px rgba(18, 12, 7, 0.65), 0 0 10px var(--lime);
-}
-
-@keyframes pinPulse {
-  0% { transform: scale(0.5); opacity: 0.92; }
-  70% { transform: scale(1.25); opacity: 0; }
-  100% { transform: scale(1.25); opacity: 0; }
+  box-shadow: 0 0 0 2px rgba(18, 12, 7, 0.65);
 }
 
 .closet-stage.hover-clipboard .clipboard-pin .counter-tag,
@@ -545,12 +542,12 @@ h1, h2, h3, p { margin-top: 0; }
   color: rgba(36, 46, 39, 0.72);
 }
 
-/* Ruled Sign-In Register Column Bar */
+/* Ruled Sign-In Register Column Bar: PLAYER / COACH | COURT | SIGN IN | SIGN OUT */
 .flatlay-col-bar {
   display: grid;
-  grid-template-columns: 11cqw 23cqw 1fr;
+  grid-template-columns: 23cqw 1fr 12.5cqw 14cqw;
   align-items: center;
-  gap: 2.2cqw;
+  gap: 2.0cqw;
   margin-top: 1.4cqh;
   padding: 1.0cqh 2.0cqw;
   margin-inline: -2.0cqw;
@@ -563,6 +560,10 @@ h1, h2, h3, p { margin-top: 0; }
   font-weight: 500;
   letter-spacing: 0.08em;
   color: rgba(23, 51, 39, 0.8);
+}
+.flatlay-col-bar > span:nth-child(3),
+.flatlay-col-bar > span:nth-child(4) {
+  text-align: right;
 }
 
 .flatlay-register {
@@ -588,9 +589,9 @@ h1, h2, h3, p { margin-top: 0; }
   width: calc(100% + 4.0cqw);
   border-radius: 4px;
   display: grid;
-  grid-template-columns: 11cqw 23cqw 1fr;
+  grid-template-columns: 23cqw 1fr 12.5cqw 14cqw;
   align-items: center;
-  gap: 2.2cqw;
+  gap: 2.0cqw;
   cursor: pointer;
   text-align: left;
   font-family: inherit;
@@ -606,18 +607,6 @@ h1, h2, h3, p { margin-top: 0; }
   background: rgba(23, 51, 39, 0.055);
 }
 
-.entry-time {
-  font-family: var(--mono);
-  font-size: clamp(8.5px, 1.75cqh, 11px);
-  color: rgba(36, 46, 39, 0.65);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.entry-time-now {
-  color: var(--club-forest);
-  font-weight: 600;
-}
-
 .entry-name {
   font-family: var(--serif);
   font-style: italic;
@@ -629,49 +618,46 @@ h1, h2, h3, p { margin-top: 0; }
   text-overflow: ellipsis;
 }
 
-.entry-activity {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.entry-court {
   font-size: clamp(9.5px, 1.95cqh, 12px);
-  color: var(--muted-paper);
-  min-width: 0;
-}
-.entry-activity > span:first-child {
+  color: var(--club-forest);
+  text-decoration: underline;
+  text-decoration-color: rgba(23, 51, 39, 0.28);
+  text-underline-offset: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.entry-cta {
-  font-family: var(--mono);
-  font-size: clamp(8px, 1.6cqh, 10px);
-  font-weight: 600;
-  color: var(--club-forest);
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: rgba(23, 51, 39, 0.36);
-  text-underline-offset: 2px;
-  flex: none;
-}
-.entry-cta-primary {
+.flatlay-entry-signed .entry-court {
+  color: var(--muted-paper);
   text-decoration: none;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: var(--club-forest);
-  color: #f7f3eb;
 }
-.flatlay-entry:hover .entry-cta {
+.flatlay-entry:hover .entry-court {
   text-decoration-color: var(--club-forest);
 }
 
-/* THE REAL INTERACTIVE SIGN-IN LINE ON THE PAPER */
+.entry-time {
+  font-family: var(--mono);
+  font-size: clamp(8.5px, 1.75cqh, 11px);
+  color: var(--club-forest);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.entry-time-out {
+  color: rgba(36, 46, 39, 0.62);
+}
+.entry-time-now {
+  font-weight: 600;
+}
+
+/* LIVE SIGN-IN LINE ON THE PAPER */
 .flatlay-signin-form {
   display: grid;
-  grid-template-columns: 11cqw 1fr auto;
+  grid-template-columns: 1fr 14cqw 12cqw 15cqw;
   align-items: center;
-  gap: 2.2cqw;
-  padding: 1.6cqh 2.0cqw;
+  gap: 2.0cqw;
+  padding: 1.5cqh 2.0cqw;
   margin-inline: -2.0cqw;
   width: calc(100% + 4.0cqw);
   border-bottom: 1.5px solid var(--club-forest);
@@ -685,12 +671,18 @@ h1, h2, h3, p { margin-top: 0; }
   min-width: 0;
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(12.5px, 2.6cqh, 16px);
+  font-size: clamp(12px, 2.5cqh, 15.5px);
   color: #102418;
   outline: none;
 }
 .flatlay-input::placeholder {
   color: rgba(45, 58, 49, 0.55);
+}
+.entry-court-slot {
+  font-family: var(--sans);
+  font-size: clamp(9.5px, 1.9cqh, 11.5px);
+  color: rgba(45, 58, 49, 0.72);
+  white-space: nowrap;
 }
 .flatlay-sign-btn {
   appearance: none;
@@ -698,13 +690,14 @@ h1, h2, h3, p { margin-top: 0; }
   border-radius: 4px;
   background: var(--club-forest);
   color: #f7f3eb;
-  padding: 0.7cqh 2.4cqw;
+  padding: 0.65cqh 1.4cqw;
   font-family: var(--mono);
-  font-size: clamp(8.5px, 1.75cqh, 11px);
+  font-size: clamp(8px, 1.65cqh, 10.5px);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   cursor: pointer;
   white-space: nowrap;
+  justify-self: end;
   transition: background-color 150ms var(--ease);
 }
 .flatlay-sign-btn:hover {
@@ -742,13 +735,19 @@ h1, h2, h3, p { margin-top: 0; }
   justify-content: space-evenly;
 }
 .blank-rule {
-  display: flex;
+  display: grid;
+  grid-template-columns: 23cqw 1fr 12.5cqw 14cqw;
+  gap: 2.0cqw;
   align-items: center;
   padding: 1.4cqh 0;
   border-bottom: 1px solid rgba(23, 51, 39, 0.16);
   font-family: var(--mono);
   font-size: clamp(8px, 1.6cqh, 10px);
   color: rgba(36, 46, 39, 0.28);
+}
+.blank-rule > span:nth-child(3),
+.blank-rule > span:nth-child(4) {
+  text-align: right;
 }
 
 .flatlay-foot {
@@ -1247,11 +1246,10 @@ dialog.kinema-modal::backdrop {
    6. RESPONSIVE & REDUCED MOTION
    ========================================================================= */
 @media (prefers-reduced-motion: reduce) {
-  .counter-beacon::before { animation: none; opacity: 0.45; }
   .counter-pin.tut-active .tut-hand,
   .counter-pin.tut-active .counter-tag,
   .counter-pin.tut-active .counter-flash,
-  .counter-pin.tut-active .counter-ripple { animation: none; }
+  .counter-pin.tut-active .tip-wave { animation: none; }
 }
 
 @media (max-width: 960px) {
@@ -1348,7 +1346,7 @@ dialog.kinema-modal::backdrop {
   }
   .mobile-sheet .sheet-col-bar {
     display: grid;
-    grid-template-columns: 38px 1fr auto;
+    grid-template-columns: 76px 1fr auto;
     gap: 8px;
     padding: 5px 8px;
     margin-inline: -8px;
@@ -1370,7 +1368,7 @@ dialog.kinema-modal::backdrop {
     margin-inline: -8px;
     width: calc(100% + 16px);
     display: grid;
-    grid-template-columns: 38px 1fr auto;
+    grid-template-columns: 76px 1fr auto;
     align-items: center;
     gap: 8px;
     cursor: pointer;
@@ -1378,37 +1376,18 @@ dialog.kinema-modal::backdrop {
     font-family: inherit;
     color: var(--ink-paper);
   }
-  .mobile-sheet .sheet-time {
+  .mobile-sheet .sheet-name { font-family: var(--serif); font-style: italic; font-size: 0.88rem; font-weight: 600; color: #16281e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-sheet .sheet-court { font-size: 0.72rem; color: var(--muted-paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-sheet .sheet-times {
     font-family: var(--mono);
-    font-size: 0.64rem;
-    color: rgba(36, 46, 39, 0.65);
+    font-size: 0.62rem;
+    color: var(--club-forest);
     font-variant-numeric: tabular-nums;
-  }
-  .mobile-sheet .sheet-time-now {
-    color: var(--club-forest);
-    font-weight: 600;
-  }
-  .mobile-sheet .sheet-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .mobile-sheet .sheet-name { font-family: var(--serif); font-style: italic; font-size: 0.9rem; font-weight: 600; color: #16281e; }
-  .mobile-sheet .sheet-note { font-size: 0.7rem; color: var(--muted-paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mobile-sheet .sheet-link {
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    font-weight: 600;
-    color: var(--club-forest);
-    text-decoration: underline;
     white-space: nowrap;
-  }
-  .mobile-sheet .sheet-link-primary {
-    text-decoration: none;
-    padding: 3px 7px;
-    border-radius: 3px;
-    background: var(--club-forest);
-    color: #f7f3eb;
   }
   .mobile-sheet .sheet-signin-form {
     display: grid;
-    grid-template-columns: 38px 1fr auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 8px;
     padding: 8px 8px;
