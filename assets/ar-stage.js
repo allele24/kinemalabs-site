@@ -65,6 +65,7 @@
   const arOverlayToggle = document.getElementById("arOverlayToggle");
   const scoreBug = document.getElementById("scoreBug");
   const demoFooterBackBtn = document.getElementById("demoFooterBackBtn");
+  const demoFooterMenuBtn = document.getElementById("demoFooterMenuBtn");
 
   // Section 2: Unified Coaching Mode animated iPhone scenes
   const appGalleryItems = [...document.querySelectorAll(".app-gallery-item")];
@@ -1352,6 +1353,12 @@
 
   if (demoFooterBackBtn) {
     demoFooterBackBtn.addEventListener("click", exitArGlasses);
+  }
+  if (demoFooterMenuBtn) {
+    demoFooterMenuBtn.addEventListener("click", () => {
+      exitArGlasses();
+      openClipboardOverlay();
+    });
   }
 
   selectStudioSwing(0, false, false);
