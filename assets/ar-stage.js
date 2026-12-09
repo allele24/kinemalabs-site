@@ -1,10 +1,4 @@
-// Kinema Scene-Integrated Clubhouse + Click-Triggered AR Glasses Engine:
-// - Main page: calm 3-plane sunlit Hamptons clubhouse storage room with subtle 2.5D pointer depth
-//   (shelves shift gently through the transparent lenses of the AR glasses; ZERO scroll-hijack).
-// - Click "Put on the AR glasses" (or click the physical glasses on the shelf): runs the smooth
-//   3-plane forward animation (shutters part, walnut counter & glasses glide into optical focus blur)
-//   and opens the full-screen Open-Periphery Waveguide AR Match Demo over clean real tennis footage.
-// - Click "Take off glasses" or press Escape: reverses smoothly back onto the clubhouse shelf.
+// Kinema Pro-Shop Counter + Steady Split-Showcase AR Demo & Synced iPhone App Engine
 (() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -16,7 +10,7 @@
     return t * t * (3 - 2 * t);
   };
 
-  // DOM references
+  // Counter & Clipboard Main Menu DOM
   const closetStage = document.getElementById("closetStage");
   const counterPins = [...document.querySelectorAll(".counter-pin")];
   const mobileClipboard = document.querySelector(".mobile-clipboard-wrap");
@@ -25,38 +19,43 @@
   const closeClipboardTriggers = [...document.querySelectorAll("[data-close-clipboard]")];
   const planeFar = document.getElementById("planeFar");
   const planeMid = document.getElementById("planeMid");
-  const planeNear = document.getElementById("planeNear");
   const putOnTriggers = [...document.querySelectorAll("[data-put-on]")];
 
+  // Split Showcase AR Demo DOM
   const arOverlay = document.getElementById("arOverlay");
   const takeOffBtn = document.getElementById("takeOffBtn");
-  const visorHudLayer = document.getElementById("visorHudLayer");
-  const visorDock = document.getElementById("visorDock");
-
   const arVideo = document.getElementById("arSrcVideo");
   const arCanvas = document.getElementById("arWorldCanvas");
   const miniCanvas = document.getElementById("arMiniCanvas");
+  const courtMapCard = document.getElementById("courtMapCard");
   const arScrub = document.getElementById("arScrub");
   const arTime = document.getElementById("arTime");
   const arPlayBtn = document.getElementById("arPlayBtn");
+  const arPlayIcon = document.getElementById("arPlayIcon");
+  const arPlayLabel = document.getElementById("arPlayLabel");
   const slowBtn = document.getElementById("arSlowBtn");
-  const formatBtn = document.getElementById("arFormatBtn");
-  const fsBtn = document.getElementById("arFsBtn");
-
-  const hudMatch = document.getElementById("hudMatch");
-  const hudRally = document.getElementById("hudRally");
-  const hudSpeed = document.getElementById("hudSpeed");
-  const hudLock = document.getElementById("hudLock");
   const hudStatusDot = document.getElementById("hudStatusDot");
+  const demoLiveStatus = document.getElementById("demoLiveStatus");
+  const playerMarkers = document.getElementById("playerMarkers");
 
+  // Synced iPhone App Companion DOM
+  const appTabs = [...document.querySelectorAll("[data-app-tab]")];
+  const panelMatch = document.getElementById("panelMatch");
+  const panelCoaching = document.getElementById("panelCoaching");
+  const nowKicker = document.getElementById("nowKicker");
+  const nowHeadline = document.getElementById("nowHeadline");
+  const nowDetail = document.getElementById("nowDetail");
+  const shotLogEl = document.getElementById("shotLog");
   const clipButtons = [...document.querySelectorAll("[data-ar-clip]")];
-  const lensButtons = [...document.querySelectorAll("[data-ar-lens]")];
+
+  const toggleBall = document.getElementById("toggleBall");
+  const toggleLines = document.getElementById("toggleLines");
+  const toggleMap = document.getElementById("toggleMap");
 
   // State
-  let ptrX = 0, ptrY = 0, curPtrX = 0, curPtrY = 0;
   let putOnState = "idle"; // "idle" | "entering" | "open" | "exiting"
   let animStart = 0;
-  let putOnP = 0; // 0 = resting on clubhouse shelf, 1 = wearing AR glasses
+  let putOnP = 0;
   let scanAnimStart = -1;
   let scanSweep = 0;
 
@@ -64,43 +63,24 @@
   let clip = null;
   let H_mat = null;
   let posterImg = null;
+  let timelineShots = [];
+  let activeShotIndex = -1;
   const frameCache = document.createElement("canvas");
   let frameCacheValid = false;
 
-  let lensMode = "full";
+  let showBall = true;
+  let showLines = true;
+  let showMap = true;
   let slowmo = false;
-  let verticalMode = false;
-  let lastSpeedText = "--";
-
-  if (finePointer && !reduced) {
-    window.addEventListener("pointermove", (e) => {
-      ptrX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-      ptrY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-    }, { passive: true });
-  }
+  let coachingPlayedOnce = false;
 
   // =========================================================================
-  // 0B. NINTENDO-STYLE PROXIMITY BUBBLE TUTORIAL (HAND CLICK + WHITE RIPPLE)
-  //     Fires up to 3 times per counter object, then retires cleanly!
+  // 1. NINTENDO / WII-STYLE PROXIMITY BUBBLE TUTORIAL ON COUNTER PINS
   // =========================================================================
   const TUT_MAX = 3;
   const tutTargets = [
-    {
-      key: "menu",
-      storageKey: "kinema_wii_tut_v3_menu",
-      pin: document.getElementById("openClipboardBtn"),
-      hoverCls: "hover-clipboard",
-      inside: false,
-      count: 0,
-    },
-    {
-      key: "demo",
-      storageKey: "kinema_wii_tut_v3_demo",
-      pin: document.getElementById("enterDemoBtn"),
-      hoverCls: "hover-glasses",
-      inside: false,
-      count: 0,
-    },
+    { key: "menu", storageKey: "kinema_wii_tut_v3_menu", pin: document.getElementById("openClipboardBtn"), inside: false, count: 0 },
+    { key: "demo", storageKey: "kinema_wii_tut_v3_demo", pin: document.getElementById("enterDemoBtn"), inside: false, count: 0 },
   ];
 
   tutTargets.forEach((t) => {
@@ -119,7 +99,6 @@
 
   function pointInProximityBubble(mx, my, target) {
     if (!target.pin) return false;
-    // True circular proximity radius centered squarely around the pill + stem + dot pin assembly
     const pr = target.pin.getBoundingClientRect();
     if (pr.width === 0 && pr.height === 0) return false;
     const cx = pr.left + pr.width * 0.5;
@@ -130,16 +109,13 @@
 
   if (finePointer) {
     window.addEventListener("pointermove", (e) => {
-      // Only run proximity tutorial on the resting pro-shop counter
       const overlayOpen =
         (clipboardOverlay && clipboardOverlay.classList.contains("open")) ||
-        putOnState !== "idle" ||
-        !!document.querySelector("dialog.kinema-modal[open]");
+        putOnState !== "idle";
       if (overlayOpen) {
         clearTutorials();
         return;
       }
-
       const mx = e.clientX, my = e.clientY;
       tutTargets.forEach((t) => {
         const nowInside = pointInProximityBubble(mx, my, t);
@@ -158,7 +134,9 @@
     }, { passive: true });
   }
 
-  // Hover & click wiring for BOTH counter hero objects (Clipboard & AR Glasses)
+  // =========================================================================
+  // 2. CLIPBOARD MAIN MENU & SKIP-HOMEPAGE PREFERENCE
+  // =========================================================================
   openClipboardTriggers.forEach((el) => {
     el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-clipboard"); });
     el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-clipboard"); });
@@ -168,6 +146,7 @@
       openClipboardOverlay();
     });
   });
+
   closeClipboardTriggers.forEach((el) => {
     el.addEventListener("click", (e) => {
       e.preventDefault();
@@ -189,37 +168,36 @@
     clipboardOverlay.setAttribute("aria-hidden", "true");
   }
 
-  // Skip-intro preference: lets returning users land straight on the Main Menu screen
   const SKIP_INTRO_KEY = "kinema_skip_intro";
   const skipIntroCheck = document.getElementById("skipIntroCheck");
   let skipIntroEnabled = false;
-  try {
-    skipIntroEnabled = localStorage.getItem(SKIP_INTRO_KEY) === "1";
-  } catch (_) {}
+  try { skipIntroEnabled = localStorage.getItem(SKIP_INTRO_KEY) === "1"; } catch (_) {}
 
   if (skipIntroCheck) {
     skipIntroCheck.checked = skipIntroEnabled;
     skipIntroCheck.addEventListener("change", () => {
       try {
-        if (skipIntroCheck.checked) {
-          localStorage.setItem(SKIP_INTRO_KEY, "1");
-        } else {
-          localStorage.removeItem(SKIP_INTRO_KEY);
-        }
+        if (skipIntroCheck.checked) localStorage.setItem(SKIP_INTRO_KEY, "1");
+        else localStorage.removeItem(SKIP_INTRO_KEY);
       } catch (_) {}
     });
   }
 
   if (skipIntroEnabled && (window.innerWidth || 1440) > 720) {
     openClipboardOverlay();
-    // Release the instant no-transition helper on next frame so "Back to counter" still fades smoothly
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        document.documentElement.classList.remove("skip-intro");
-      });
+      requestAnimationFrame(() => document.documentElement.classList.remove("skip-intro"));
     });
   } else {
     document.documentElement.classList.remove("skip-intro");
+  }
+
+  // =========================================================================
+  // 3. CLICK-TRIGGERED "ENTER DEMO" ZOOM & REVERSE EXIT
+  // =========================================================================
+  function setPlayButtonState(playing) {
+    if (arPlayIcon) arPlayIcon.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+    if (arPlayLabel) arPlayLabel.textContent = playing ? "Pause" : "Play";
   }
 
   putOnTriggers.forEach((el) => {
@@ -227,14 +205,12 @@
     el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-glasses"); });
     el.addEventListener("click", (e) => {
       e.preventDefault();
+      clearTutorials();
       closeClipboardOverlay();
       enterArGlasses();
     });
   });
 
-  // =========================================================================
-  // 1. CLICK-ONLY "PUT ON THE AR GLASSES" ANIMATION & SMOOTH REVERSE EXIT
-  // =========================================================================
   function enterArGlasses() {
     if (putOnState === "entering" || putOnState === "open") return;
     if (reduced) {
@@ -257,17 +233,14 @@
     document.body.classList.add("ar-active");
     scanAnimStart = performance.now();
     if (clip && !reduced) {
-      arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
+      arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
     }
   }
 
   function exitArGlasses() {
     if (putOnState === "idle" || putOnState === "exiting") return;
-    if (document.fullscreenElement === arOverlay) {
-      document.exitFullscreen().catch(() => {});
-    }
     arVideo.pause();
-    if (arPlayBtn) arPlayBtn.textContent = "Play";
+    setPlayButtonState(false);
     if (arOverlay) {
       arOverlay.classList.remove("open");
       arOverlay.setAttribute("aria-hidden", "true");
@@ -289,39 +262,15 @@
     if (putOnState === "open" || putOnState === "entering") {
       exitArGlasses();
     } else if (clipboardOverlay && clipboardOverlay.classList.contains("open")) {
-      // Only close clipboard overlay if no modal dialog is open above it
-      const openDlg = document.querySelector("dialog.kinema-modal[open]");
-      if (!openDlg) closeClipboardOverlay();
+      closeClipboardOverlay();
     }
   });
 
-  // =========================================================================
-  // 2. NATIVE <dialog> MODALS (Voice Coaching & Pricing / FAQ)
-  // =========================================================================
-  document.querySelectorAll("[data-open-modal]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const dlg = document.getElementById(btn.dataset.openModal);
-      if (!dlg || typeof dlg.showModal !== "function") return;
-      dlg.showModal();
-      const replayBtn = dlg.querySelector("[data-replay]");
-      if (replayBtn) setTimeout(() => replayBtn.click(), 220);
-    });
-  });
-
-  document.querySelectorAll("dialog.kinema-modal").forEach((dlg) => {
-    dlg.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", () => dlg.close()));
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  });
-
-  // =========================================================================
-  // 3. 3-PLANE CLUBHOUSE DEPTH & CLICK-ANIMATION UPDATE
-  // =========================================================================
   function applyClubhousePlanes(p) {
     const isMobile = (window.innerWidth || 1440) <= 720;
     const easeP = smoothstep(0, 1, p);
     const rushP = smoothstep(0.16, 1.0, p);
 
-    // Fade counter beacons cleanly as you lift the glasses to your eyes
     const uiOp = (1 - smoothstep(0.0, 0.24, p)).toFixed(3);
     const uiPointer = p > 0.04 ? "none" : "";
     for (const pin of counterPins) {
@@ -334,14 +283,10 @@
     }
 
     if (isMobile) {
-      if (planeFar) {
-        const fs = lerp(1.0, 1.22, easeP);
-        planeFar.style.transform = `scale(${fs.toFixed(4)})`;
-      }
+      if (planeFar) planeFar.style.transform = `scale(${lerp(1.0, 1.22, easeP).toFixed(4)})`;
       return;
     }
 
-    // Rock-solid calm resting counter (zero annoying mouse-jiggle table shear!); zooms smoothly ONLY when putting on AR glasses!
     if (p <= 0.0005) {
       if (planeFar) planeFar.style.transform = "none";
       if (planeMid) {
@@ -352,35 +297,24 @@
     }
 
     if (planeFar) {
-      const farScale = lerp(1.0, 1.2, easeP);
-      const farX = lerp(0, -18, easeP);
-      const farY = lerp(0, -10, easeP);
-      planeFar.style.transform = `translate3d(${farX.toFixed(1)}px, ${farY.toFixed(1)}px, 0) scale(${farScale.toFixed(4)})`;
+      planeFar.style.transform = `translate3d(${lerp(0, -18, easeP).toFixed(1)}px, ${lerp(0, -10, easeP).toFixed(1)}px, 0) scale(${lerp(1.0, 1.2, easeP).toFixed(4)})`;
     }
-
     if (planeMid) {
-      const midScale = lerp(1.0, 4.7, rushP);
-      const midX = lerp(0, -28, easeP);
-      const midY = lerp(0, 18, easeP);
       const blurPx = rushP > 0.2 ? (rushP - 0.2) * 13 : 0;
-      planeMid.style.transform = `translate3d(${midX.toFixed(1)}px, ${midY.toFixed(1)}px, 0) scale(${midScale.toFixed(4)})`;
+      planeMid.style.transform = `translate3d(${lerp(0, -28, easeP).toFixed(1)}px, ${lerp(0, 18, easeP).toFixed(1)}px, 0) scale(${lerp(1.0, 4.7, rushP).toFixed(4)})`;
       planeMid.style.filter = blurPx > 0.3 ? `blur(${blurPx.toFixed(1)}px)` : "none";
     }
   }
 
   function updateAnimation(now) {
     if (putOnState === "entering") {
-      const elapsed = (now - animStart) / 860;
-      putOnP = clamp(elapsed, 0, 1);
+      putOnP = clamp((now - animStart) / 840, 0, 1);
       if (putOnP >= 0.48 && arOverlay && !arOverlay.classList.contains("open")) {
         openOverlayDOM();
       }
-      if (putOnP >= 1) {
-        putOnState = "open";
-      }
+      if (putOnP >= 1) putOnState = "open";
     } else if (putOnState === "exiting") {
-      const elapsed = (now - animStart) / 620;
-      putOnP = clamp(1 - elapsed, 0, 1);
+      putOnP = clamp(1 - (now - animStart) / 600, 0, 1);
       if (putOnP <= 0) {
         putOnState = "idle";
         document.body.classList.remove("ar-active");
@@ -389,34 +323,15 @@
 
     applyClubhousePlanes(putOnP);
 
-    // Optical calibration scan wave inside the open AR glasses demo
     if (putOnState === "open" || (putOnState === "entering" && arOverlay && arOverlay.classList.contains("open"))) {
-      if (reduced) {
-        scanSweep = 1;
-      } else if (scanAnimStart >= 0) {
-        scanSweep = smoothstep(0, 1, clamp((now - scanAnimStart) / 960, 0, 1));
-      } else {
-        scanSweep = 1;
-      }
-
-      const tiltX = finePointer && !reduced ? -curPtrY * 2.8 : 0;
-      const tiltY = finePointer && !reduced ? curPtrX * 3.4 : 0;
-      const shiftX = finePointer && !reduced ? -curPtrX * 14 : 0;
-      const shiftY = finePointer && !reduced ? -curPtrY * 8 : 0;
-
-      if (visorHudLayer) {
-        visorHudLayer.style.opacity = lensMode === "raw" ? "0" : clamp(scanSweep * 1.4, 0, 1).toFixed(3);
-        visorHudLayer.style.transform =
-          `perspective(1400px) translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
-      }
-      if (visorDock) {
-        visorDock.style.transform = `translate3d(${(shiftX * 0.25).toFixed(1)}px, 0, 0)`;
-      }
+      if (reduced) scanSweep = 1;
+      else if (scanAnimStart >= 0) scanSweep = smoothstep(0, 1, clamp((now - scanAnimStart) / 920, 0, 1));
+      else scanSweep = 1;
     }
   }
 
   // =========================================================================
-  // 4. COURT HOMOGRAPHY & OPEN-PERIPHERY WAVEGUIDE AR RENDERING
+  // 4. STEADY COURT HOMOGRAPHY & CALM OPTICAL AR RENDERING (ZERO SHAKE / ZERO SMEAR)
   // =========================================================================
   function solveHomography(corners) {
     if (!corners || corners.length !== 4) return null;
@@ -470,6 +385,50 @@
     ctx.closePath();
   }
 
+  function drawReadablePill(ctx, x, y, text, subtext, accentColor, align = "left") {
+    ctx.save();
+    const titleFs = 12.5;
+    const subFs = 10.5;
+    ctx.font = `600 ${titleFs}px "Geist", system-ui, sans-serif`;
+    const w1 = ctx.measureText(text).width;
+    let w2 = 0;
+    if (subtext) {
+      ctx.font = `500 ${subFs}px "Geist", system-ui, sans-serif`;
+      w2 = ctx.measureText(subtext).width;
+    }
+    const padX = 10;
+    const boxW = Math.max(w1, w2) + padX * 2 + 8;
+    const boxH = subtext ? 38 : 24;
+    const bx = align === "right" ? x - boxW : (align === "center" ? x - boxW * 0.5 : x);
+    const by = y - boxH * 0.5;
+
+    roundRect(ctx, bx, by, boxW, boxH, 8);
+    ctx.fillStyle = "rgba(14, 18, 16, 0.82)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Accent indicator dot on left edge
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.arc(bx + 10, by + (subtext ? 13 : boxH * 0.5), 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = `600 ${titleFs}px "Geist", system-ui, sans-serif`;
+    ctx.fillStyle = "#fbf8f2";
+    ctx.fillText(text, bx + 18, by + (subtext ? 13 : boxH * 0.5 + 0.5));
+
+    if (subtext) {
+      ctx.font = `500 ${subFs}px "Geist", system-ui, sans-serif`;
+      ctx.fillStyle = accentColor;
+      ctx.fillText(subtext, bx + 18, by + 27.5);
+    }
+    ctx.restore();
+  }
+
   function getPlayersAt(samples, t) {
     if (!samples || !samples.length) return { near: null, far: null };
     let lo = 0, hi = samples.length - 1;
@@ -515,7 +474,7 @@
     return Math.min(dx, dy);
   }
 
-  function drawOpticalCourtPlane(ctx, vx, vy, vw, vh, reveal) {
+  function drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, reveal, visW, visH) {
     if (!H_mat || reveal <= 0.01) return;
     const minY = lerp(24.2, -0.4, reveal);
     const clipSeg = (x1, y1, x2, y2) => {
@@ -544,375 +503,207 @@
     };
 
     ctx.save();
-    ctx.globalCompositeOperation = "lighter";
+    const primary = `rgba(255, 255, 255, ${(0.42 * reveal).toFixed(3)})`;
+    const secondary = `rgba(216, 255, 42, ${(0.34 * reveal).toFixed(3)})`;
 
-    const primary = `rgba(220, 246, 255, ${(0.36 * reveal).toFixed(3)})`;
-    const secondary = `rgba(125, 211, 252, ${(0.26 * reveal).toFixed(3)})`;
-    const netGlow = `rgba(196, 255, 77, ${(0.32 * reveal).toFixed(3)})`;
-
-    seg(-5.485, 0, 5.485, 0, 1.1, primary);
+    seg(-5.485, 0, 5.485, 0, 1.2, primary);
     seg(-5.485, 23.77, 5.485, 23.77, 1.0, primary);
-    seg(-5.485, 0, -5.485, 23.77, 0.9, secondary);
-    seg(5.485, 0, 5.485, 23.77, 0.9, secondary);
-    seg(-4.115, 0, -4.115, 23.77, 1.05, primary);
-    seg(4.115, 0, 4.115, 23.77, 1.05, primary);
-    seg(-4.115, 5.485, 4.115, 5.485, 0.9, secondary);
-    seg(-4.115, 18.285, 4.115, 18.285, 0.9, secondary);
-    seg(0, 5.485, 0, 18.285, 0.9, secondary);
+    seg(-5.485, 0, -5.485, 23.77, 0.9, primary);
+    seg(5.485, 0, 5.485, 23.77, 0.9, primary);
+    seg(-4.115, 0, -4.115, 23.77, 1.25, secondary);
+    seg(4.115, 0, 4.115, 23.77, 1.25, secondary);
+    seg(-4.115, 5.485, 4.115, 5.485, 1.0, primary);
+    seg(-4.115, 18.285, 4.115, 18.285, 1.0, primary);
+    seg(0, 5.485, 0, 18.285, 1.0, primary);
 
-    if (11.885 >= minY) {
-      const nL = projNorm(-5.485, 11.885, 0.914), nR = projNorm(5.485, 11.885, 0.914);
-      if (nL && nR) {
-        ctx.strokeStyle = netGlow;
-        ctx.lineWidth = 1.0;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(vx + nL[0] * vw, vy + nL[1] * vh);
-        ctx.lineTo(vx + nR[0] * vw, vy + nR[1] * vh);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-
-    if (reveal > 0.02 && reveal < 0.98) {
-      const scanY = clamp(minY, 0, 23.77);
-      const sL = projNorm(-6.2, scanY, 0), sR = projNorm(6.2, scanY, 0);
-      if (sL && sR) {
-        ctx.shadowColor = "#7dd3fc";
-        ctx.shadowBlur = 18;
-        ctx.strokeStyle = "rgba(196, 255, 77, 0.92)";
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        ctx.moveTo(vx + sL[0] * vw, vy + sL[1] * vh);
-        ctx.lineTo(vx + sR[0] * vw, vy + sR[1] * vh);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
-    }
-
-    const tick = Math.max(4, 6.5 * clamp(vw / 1200, 0.55, 1.05));
-    [[-5.485, 0], [5.485, 0], [5.485, 23.77], [-5.485, 23.77]].forEach(([cx, cy]) => {
+    // Subtle corner lock brackets
+    const tick = 5.5;
+    [[-4.115, 0], [4.115, 0], [4.115, 23.77], [-4.115, 23.77]].forEach(([cx, cy]) => {
       if (cy < minY) return;
       const pt = projNorm(cx, cy);
       if (!pt) return;
       const x = vx + pt[0] * vw, y = vy + pt[1] * vh;
-      ctx.strokeStyle = "rgba(196, 255, 77, 0.88)";
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = "rgba(216, 255, 42, 0.92)";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(x - tick, y); ctx.lineTo(x + tick, y);
       ctx.moveTo(x, y - tick); ctx.lineTo(x, y + tick);
       ctx.stroke();
     });
+
+    // Subtle plain-English court calibration callout on near-left baseline corner
+    const nearCorner = projNorm(-4.115, 0);
+    if (nearCorner && reveal > 0.7 && visW >= 540) {
+      const cx = clamp(vx + nearCorner[0] * vw, 16, visW - 180);
+      const cy = clamp(vy + nearCorner[1] * vh + 22, 34, visH - 22);
+      drawReadablePill(ctx, cx, cy, "Court Lines Tracked", null, "#d8ff2a", "left");
+    }
+
+    // Bounce rings + crisp plain-English IN / OUT calls
+    for (const ev of (clip.rallyEvents || [])) {
+      if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
+      const age = t - ev.t;
+      if (age < 0 || age > 1.35) continue;
+      const uv = projNorm(ev.x, ev.y, 0);
+      if (!uv) continue;
+      const bx = vx + uv[0] * vw, by = vy + uv[1] * vh;
+      const fade = clamp(1 - Math.max(0, age - 0.85) / 0.5, 0, 1);
+      const margin = singlesMarginMeters(ev.x, ev.y);
+      const isIn = margin >= -0.05;
+      const accent = isIn ? "#d8ff2a" : "#fb7185";
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 4.2, 2.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const ringGrow = clamp(age / 0.55, 0, 1);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 6 + ringGrow * 14, 2.6 + ringGrow * 5.2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (visW >= 460) {
+        const distCm = Math.abs(Math.round(margin * 100));
+        const callTitle = isIn ? "IN" : "OUT";
+        const callSub = isIn
+          ? (distCm < 150 ? `${distCm} cm inside line` : "Inside court")
+          : `${distCm} cm wide`;
+        const lx = clamp(bx + 18, 16, visW - 150);
+        const ly = clamp(by - 20, 34, visH - 42);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(bx + 4, by - 2);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+        drawReadablePill(ctx, lx, ly, `Bounce: ${callTitle}`, callSub, accent, "left");
+      }
+      ctx.restore();
+    }
     ctx.restore();
   }
 
-  function drawOpticalPlayers(ctx, vx, vy, vw, vh, players, reveal, visW, visH) {
-    if (!H_mat || reveal <= 0.15) return;
-    const minX = Math.max(vx, 24), maxX = Math.min(vx + vw, visW - 24);
-    const minY = Math.max(vy, 24), maxY = Math.min(vy + vh, visH - 28);
-    const drawOne = (p, rgb, label) => {
-      if (!p) return;
-      const uv = projNorm(p.x, p.y, 0);
-      if (!uv) return;
-      const rawX = vx + uv[0] * vw;
-      const rawY = vy + uv[1] * vh;
-      const offCam = p.inf || rawX < minX + 16 || rawX > maxX - 16 || rawY > maxY - 12;
-      const rx = clamp(rawX, minX + 28, maxX - 28);
-      const ry = clamp(rawY, minY + 26, maxY - 24);
-      const rW = (p.y < 11.8 ? 25 : 12.5) * clamp(vw / 1100, 0.55, 1.15);
-      const rH = rW * 0.31;
-
-      ctx.save();
-      ctx.globalAlpha = clamp((reveal - 0.15) / 0.35, 0, 1);
-      ctx.globalCompositeOperation = "lighter";
-
-      ctx.strokeStyle = `rgba(${rgb}, ${offCam ? 0.65 : 0.88})`;
-      ctx.lineWidth = 1.4;
-      if (offCam) ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.ellipse(rx, ry, rW, rH, 0, -Math.PI * 0.15, Math.PI * 1.15);
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(${rgb}, 0.26)`;
-      ctx.lineWidth = 0.95;
-      ctx.beginPath();
-      ctx.ellipse(rx, ry, rW * 1.32, rH * 1.32, 0, Math.PI * 0.12, Math.PI * 0.88);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      if (offCam && vw >= 480) {
-        ctx.globalCompositeOperation = "source-over";
-        const fs = Math.max(9.5, Math.round(vw * 0.0092));
-        ctx.font = `500 ${fs}px "Geist Mono", ui-monospace, monospace`;
-        const txt = `${label} · INFERRED`;
-        const tw = ctx.measureText(txt).width;
-        const bx = clamp(rx, minX + tw * 0.5 + 18, maxX - tw * 0.5 - 18);
-        const by = clamp(ry - 24, minY + 22, maxY - 24);
-        roundRect(ctx, bx - tw * 0.5 - 8, by - 9, tw + 16, 18, 4);
-        ctx.fillStyle = "rgba(8, 12, 18, 0.58)";
-        ctx.fill();
-        ctx.strokeStyle = `rgba(${rgb}, 0.48)`;
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-        ctx.fillStyle = `rgba(${rgb}, 0.96)`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(txt, bx, by + 0.5);
-      }
-      ctx.restore();
-    };
-    drawOne(players.near, "196, 255, 77", clip.players[0]);
-    drawOne(players.far, "125, 211, 252", clip.players[1]);
-  }
-
-  function drawOpticalBallAndBounces(ctx, vx, vy, vw, vh, t, reveal) {
-    if (reveal <= 0.05) return;
-    const ballPx = clip.ballPx || [];
+  // CRISP, DELICATE BALL ARC & PRECISION MARKER (NEVER smears, NEVER bunches up!)
+  function drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, reveal, visW, visH) {
+    if (!H_mat || reveal <= 0.1) return;
     const legs = clip.ballLegs || [];
     const curLeg = legs.find((l) => t >= l.t0 && t <= l.t1);
 
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = clamp(reveal, 0, 1);
-
-    let headPx = null;
-    let drewPixel = false;
-    if (ballPx.length > 0) {
-      let lo = 0, hi = ballPx.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi + 1) >> 1;
-        if (ballPx[mid][0] <= t) lo = mid; else hi = mid - 1;
-      }
-      if (ballPx[lo] && t >= ballPx[lo][0] && t - ballPx[lo][0] <= 0.16) {
-        const tid = ballPx[lo][3];
-        const trail = [];
-        for (let i = lo; i >= 0; i--) {
-          const p = ballPx[i];
-          if (t - p[0] > 0.46) break;
-          if (p[3] !== tid && trail.length > 0 && t - p[0] > 0.16) break;
-          trail.push(p);
-        }
-        trail.reverse();
-        if (trail.length >= 2) {
-          drewPixel = true;
-          const baseScale = clamp(vw / 1000, 0.55, 1.25);
-          for (let i = 1; i < trail.length; i++) {
-            const a = trail[i - 1], b = trail[i];
-            if (Math.hypot((b[1] - a[1]) * vw, (b[2] - a[2]) * vh) > vw * 0.16) continue;
-            const frac = i / (trail.length - 1);
-            ctx.strokeStyle = `rgba(196, 255, 77, ${(0.07 + 0.32 * frac * frac).toFixed(3)})`;
-            ctx.lineWidth = (3.6 + 8.4 * frac) * baseScale;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(vx + a[1] * vw, vy + a[2] * vh);
-            ctx.lineTo(vx + b[1] * vw, vy + b[2] * vh);
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(246, 255, 198, ${(0.14 + 0.85 * frac * frac).toFixed(3)})`;
-            ctx.lineWidth = (0.9 + 2.4 * frac) * baseScale;
-            ctx.beginPath();
-            ctx.moveTo(vx + a[1] * vw, vy + a[2] * vh);
-            ctx.lineTo(vx + b[1] * vw, vy + b[2] * vh);
-            ctx.stroke();
+    if (curLeg) {
+      const dist = Math.hypot(curLeg.x1 - curLeg.x0, curLeg.y1 - curLeg.y0);
+      if (dist > 1.2) {
+        const pts = [];
+        const trailSpan = 0.21; // Short, crisp 0.21s optical arc — zero comet smear!
+        const steps = 14;
+        for (let k = steps; k >= 0; k--) {
+          const tk = t - (k / steps) * trailSpan;
+          if (tk < curLeg.t0) continue;
+          const b3 = legBallAt(curLeg, tk);
+          const uv = projNorm(b3.x, b3.y, b3.z);
+          if (uv) {
+            const px = vx + uv[0] * vw;
+            const py = vy + uv[1] * vh;
+            // Skip stagnant points so the arc never clumps or bunches up
+            if (pts.length > 0 && Math.hypot(px - pts[pts.length - 1].x, py - pts[pts.length - 1].y) < 1.2) continue;
+            pts.push({ x: px, y: py, frac: 1 - k / steps });
           }
-          const hd = trail[trail.length - 1];
-          headPx = [vx + hd[1] * vw, vy + hd[2] * vh];
         }
-      }
-    }
 
-    const curBall3D = curLeg ? legBallAt(curLeg, t) : null;
-    if (!drewPixel && curLeg && H_mat) {
-      const pts = [];
-      for (let k = 20; k >= 0; k--) {
-        const tk = t - (k / 20) * 0.42;
-        if (tk < curLeg.t0) continue;
-        const b3 = legBallAt(curLeg, tk);
-        const uv = projNorm(b3.x, b3.y, b3.z);
-        if (uv) pts.push({ u: uv[0], v: uv[1], frac: 1 - k / 20 });
-      }
-      const rgb = curLeg.dir === "out" ? "196, 255, 77" : "125, 211, 252";
-      const baseScale = clamp(vw / 1000, 0.55, 1.25);
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1], b = pts[i];
-        ctx.strokeStyle = `rgba(${rgb}, ${(0.07 + 0.30 * b.frac * b.frac).toFixed(3)})`;
-        ctx.lineWidth = (3.6 + 8.0 * b.frac) * baseScale;
+        const isOut = curLeg.dir === "out";
+        const rgb = isOut ? "216, 255, 42" : "125, 211, 252";
+        ctx.save();
         ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(vx + a.u * vw, vy + a.v * vh);
-        ctx.lineTo(vx + b.u * vw, vy + b.v * vh);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(240, 252, 255, ${(0.14 + 0.85 * b.frac * b.frac).toFixed(3)})`;
-        ctx.lineWidth = (0.9 + 2.2 * b.frac) * baseScale;
-        ctx.beginPath();
-        ctx.moveTo(vx + a.u * vw, vy + a.v * vh);
-        ctx.lineTo(vx + b.u * vw, vy + b.v * vh);
-        ctx.stroke();
-      }
-      if (pts.length) {
-        const hd = pts[pts.length - 1];
-        headPx = [vx + hd.u * vw, vy + hd.v * vh];
-      }
-    }
-
-    if (curBall3D && curBall3D.z > 0.15 && H_mat) {
-      const groundUv = projNorm(curBall3D.x, curBall3D.y, 0);
-      const airUv = headPx ? null : projNorm(curBall3D.x, curBall3D.y, curBall3D.z);
-      const ax = headPx ? headPx[0] : (airUv ? vx + airUv[0] * vw : null);
-      const ay = headPx ? headPx[1] : (airUv ? vy + airUv[1] * vh : null);
-      if (groundUv && ax != null) {
-        const gx = vx + groundUv[0] * vw, gy = vy + groundUv[1] * vh;
-        if (gy > ay + 6 && Math.abs(gx - ax) < vw * 0.12) {
-          ctx.strokeStyle = "rgba(220, 244, 255, 0.38)";
-          ctx.lineWidth = 0.9;
-          ctx.setLineDash([2, 3]);
+        ctx.lineJoin = "round";
+        for (let i = 1; i < pts.length; i++) {
+          const a = pts[i - 1], b = pts[i];
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.08 + 0.78 * b.frac * b.frac).toFixed(3)})`;
+          ctx.lineWidth = 0.9 + 1.5 * b.frac; // Crisp 1–2.4px optical line, NO 12px blur blob!
           ctx.beginPath();
-          ctx.moveTo(ax, ay);
-          ctx.lineTo(gx, gy);
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
           ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = "rgba(125, 211, 252, 0.68)";
+        }
+
+        // Precision optical ball target ring at current ball position
+        const head = pts[pts.length - 1];
+        if (head) {
+          ctx.strokeStyle = `rgba(${rgb}, 0.96)`;
+          ctx.lineWidth = 1.75;
           ctx.beginPath();
-          ctx.ellipse(gx, gy, 3.5, 1.35, 0, 0, Math.PI * 2);
+          ctx.arc(head.x, head.y, 6.2, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(head.x, head.y, 2.2, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
       }
     }
 
-    if (headPx) {
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "#c4ff4d";
-      ctx.shadowBlur = 16;
-      ctx.beginPath();
-      ctx.arc(headPx[0], headPx[1], Math.max(2.5, 3.8 * clamp(vw / 1000, 0.55, 1.15)), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-    }
-
-    if (H_mat) {
-      for (const ev of (clip.rallyEvents || [])) {
-        if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
-        const age = t - ev.t;
-        if (age < 0 || age > 1.1) continue;
-        const uv = projNorm(ev.x, ev.y, 0.01);
-        if (!uv) continue;
-        const bx = vx + uv[0] * vw, by = vy + uv[1] * vh;
-        const f = clamp(age / 0.95, 0, 1);
-        const fade = clamp(1 - age / 1.1, 0, 1);
-        const margin = singlesMarginMeters(ev.x, ev.y);
-        const isIn = margin >= -0.05;
-        const rgb = isIn ? "196, 255, 77" : "251, 113, 133";
-        const s = clamp(vw / 1000, 0.55, 1.15);
-
-        ctx.strokeStyle = `rgba(${rgb}, ${(fade * 0.92).toFixed(3)})`;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.ellipse(bx, by, (5 + f * 24) * s, (2 + f * 8.5) * s, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(fade * 0.45).toFixed(3)})`;
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.ellipse(bx, by, (2 + f * 12) * s, (0.9 + f * 4.2) * s, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        if (age > 0.04 && age < 0.92 && vw >= 540) {
-          ctx.save();
-          ctx.globalCompositeOperation = "source-over";
-          ctx.globalAlpha = fade * 0.94;
-          const distCm = Math.abs(Math.round(margin * 100));
-          const callTxt = isIn ? (distCm < 120 ? `IN · ${distCm} cm` : "IN") : `OUT · ${distCm} cm`;
-          const fs = Math.max(9.5, Math.round(vw * 0.0086));
-          ctx.font = `500 ${fs}px "Geist Mono", ui-monospace, monospace`;
-          const lx = bx + 16 * s, ly = by - 14 * s;
-          ctx.strokeStyle = `rgba(${rgb}, 0.65)`;
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.moveTo(bx + 3, by - 2);
-          ctx.lineTo(lx - 2, ly);
-          ctx.stroke();
-          ctx.fillStyle = `rgba(${rgb}, 0.96)`;
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.fillText(callTxt, lx + 2, ly);
-          ctx.restore();
-        }
-      }
-    }
-    ctx.restore();
-  }
-
-  function drawOpticalSpeedLeader(ctx, vx, vy, vw, vh, t, reveal, visW, visH) {
-    if (!H_mat || reveal <= 0.15) return;
-    const minX = Math.max(vx, 32), maxX = Math.min(vx + vw, visW - 32);
-    const minY = Math.max(vy, 44), maxY = Math.min(vy + vh, visH - 64);
+    // Plain-English shot speed & stroke callout pill near strike point
     let active = null;
     for (const r of (clip.reps || [])) {
-      if (typeof r.speed_mph === "number" && t >= r.hit && t <= r.hit + 1.65) {
-        active = { mph: Math.round(r.speed_mph), label: (r.stroke || "SHOT").toUpperCase(), age: t - r.hit, x: r.court_x, y: r.court_y, isNear: true };
+      if (t >= r.hit && t <= r.hit + 1.55) {
+        const strokeName = (r.stroke || "Shot").replace(/^\w/, (c) => c.toUpperCase());
+        const title = typeof r.speed_mph === "number" ? `${Math.round(r.speed_mph)} mph · ${strokeName}` : strokeName;
+        const sub = r.direction && r.depth ? `${r.depth} ${r.direction}` : "Tracked from baseline";
+        active = { title, sub, age: t - r.hit, x: r.court_x, y: r.court_y, isNear: true };
         break;
       }
     }
     if (!active) {
       for (const ev of (clip.rallyEvents || [])) {
         if (typeof ev.speed_mph === "number" && ev.speed_mph >= 38 && t >= ev.t && t <= ev.t + 1.45) {
-          const lbl = ev.kind === "far_serve" ? "SERVE" : (ev.kind === "near_hit" ? "STROKE" : "RETURN");
-          active = { mph: Math.round(ev.speed_mph), label: lbl, age: t - ev.t, x: ev.x, y: ev.y, isNear: ev.kind === "near_hit" };
+          const label = ev.kind === "far_serve" ? "Serve" : (ev.kind === "near_hit" ? "Forehand" : "Return");
+          active = {
+            title: `${Math.round(ev.speed_mph)} mph · ${label}`,
+            sub: ev.kind === "near_hit" ? "Near player" : "Far player",
+            age: t - ev.t,
+            x: ev.x,
+            y: ev.y,
+            isNear: ev.kind === "near_hit",
+          };
           break;
         }
       }
     }
     if (!active) return;
 
-    lastSpeedText = `${active.mph} mph`;
-    const a = active.age;
-    const alpha = (a < 0.12 ? a / 0.12 : a > 1.1 ? (1.55 - a) / 0.45 : 1) * clamp(reveal, 0, 1);
-    if (alpha <= 0.02) return;
+    const fade = (active.age < 0.14 ? active.age / 0.14 : active.age > 1.1 ? (1.55 - active.age) / 0.45 : 1) * reveal;
+    if (fade <= 0.02) return;
 
-    const uv = projNorm(active.x ?? 0, active.y ?? (active.isNear ? 1.5 : 22), 1.9);
+    const uv = projNorm(active.x ?? 0, active.y ?? (active.isNear ? 1.5 : 22), 1.8);
     if (!uv) return;
-    const ax = clamp(vx + uv[0] * vw, minX + 40, maxX - 40);
-    const ay = clamp(vy + uv[1] * vh, minY + 70, maxY - 60);
-
-    const dir = ax > (minX + maxX) * 0.55 ? -1 : 1;
-    const leadW = Math.max(22, (maxX - minX) * 0.032);
-    const tx = clamp(ax + dir * leadW, minX + 104, maxX - 104);
-    const ty = clamp(ay - 26, minY + 64, maxY - 68);
-    const accent = active.isNear ? "#c4ff4d" : "#7dd3fc";
+    const ax = clamp(vx + uv[0] * vw, 32, visW - 32);
+    const ay = clamp(vy + uv[1] * vh, 50, visH - 60);
+    const onRight = ax < visW * 0.56;
+    const lx = clamp(ax + (onRight ? 26 : -26), 16, visW - 16);
+    const ly = clamp(ay - 22, 34, visH - 44);
+    const accent = active.isNear ? "#d8ff2a" : "#7dd3fc";
 
     ctx.save();
-    ctx.globalAlpha = clamp(alpha, 0, 1);
+    ctx.globalAlpha = clamp(fade, 0, 1);
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.05;
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(ax, ay, 2.8, 0, Math.PI * 2);
+    ctx.arc(ax, ay, 3.2, 0, Math.PI * 2);
     ctx.stroke();
-
     ctx.beginPath();
-    ctx.moveTo(ax + dir * 3, ay - 2);
-    ctx.lineTo(tx, ty);
-    ctx.lineTo(tx + dir * 62, ty);
+    ctx.moveTo(ax + (onRight ? 3 : -3), ay - 2);
+    ctx.lineTo(lx, ly);
     ctx.stroke();
-
-    const bigFs = Math.max(14, Math.round(vw * 0.0165));
-    const smFs = Math.max(9, Math.round(vw * 0.0085));
-    ctx.textAlign = dir > 0 ? "left" : "right";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.78)";
-    ctx.shadowBlur = 10;
-
-    ctx.font = `600 ${bigFs}px "Geist", system-ui, sans-serif`;
-    ctx.fillStyle = "#f8fbff";
-    ctx.fillText(`${active.mph} MPH`, tx + dir * 4, ty - 7);
-
-    ctx.font = `500 ${smFs}px "Geist Mono", ui-monospace, monospace`;
-    ctx.fillStyle = accent;
-    ctx.fillText(active.label, tx + dir * 4, ty + smFs + 3);
+    drawReadablePill(ctx, lx, ly, active.title, active.sub, accent, onRight ? "left" : "right");
     ctx.restore();
   }
 
   function drawGlassMiniCourt(t) {
-    if (!miniCanvas || !clip) return;
+    if (!miniCanvas || !clip || !showMap) return;
     const rect = miniCanvas.getBoundingClientRect();
     if (rect.width < 16 || rect.height < 16) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -926,16 +717,16 @@
     const W = rect.width, H = rect.height;
     ctx.clearRect(0, 0, W, H);
 
-    const padX = W * 0.14, padY = H * 0.11;
+    const padX = W * 0.12, padY = H * 0.08;
     const cw = W - padX * 2, ch = H - padY * 2;
     const mx = (xm) => padX + ((clamp(xm, -6.4, 6.4) + 5.485) / 10.97) * cw;
     const my = (ym) => padY + ((23.77 - clamp(ym, -3.5, 27.5)) / 23.77) * ch;
 
-    ctx.fillStyle = "rgba(125, 211, 252, 0.06)";
+    ctx.fillStyle = "rgba(23, 51, 39, 0.55)";
     ctx.fillRect(padX, padY, cw, ch);
 
-    ctx.strokeStyle = "rgba(235, 246, 255, 0.44)";
-    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = "rgba(248, 251, 255, 0.55)";
+    ctx.lineWidth = 1;
     ctx.strokeRect(padX, padY, cw, ch);
 
     const sl = mx(-4.115), sr = mx(4.115), mid = mx(0);
@@ -948,74 +739,47 @@
     ctx.moveTo(mid, ny1); ctx.lineTo(mid, ny2);
     ctx.stroke();
 
-    ctx.setLineDash([2.5, 2.5]);
-    ctx.strokeStyle = "rgba(196, 255, 77, 0.48)";
+    ctx.setLineDash([3, 2.5]);
+    ctx.strokeStyle = "rgba(216, 255, 42, 0.65)";
     ctx.beginPath(); ctx.moveTo(padX - 4, netY); ctx.lineTo(padX + cw + 4, netY); ctx.stroke();
     ctx.setLineDash([]);
 
-    const samples = clip.samples || [];
     const legs = clip.ballLegs || [];
-
-    const drawTrail = (xk, yk, rgb) => {
-      let prev = null;
-      for (const s of samples) {
-        if (s.t > t) break;
-        if (t - s.t > 2.5 || s[xk] == null) { prev = null; continue; }
-        if (prev && s.t - prev.t <= 1.25) {
-          const frac = clamp(1 - (t - s.t) / 2.5, 0, 1);
-          ctx.strokeStyle = `rgba(${rgb}, ${(0.10 + 0.55 * frac).toFixed(3)})`;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(mx(prev[xk]), my(prev[yk]));
-          ctx.lineTo(mx(s[xk]), my(s[yk]));
-          ctx.stroke();
-        }
-        prev = s;
-      }
-    };
-    drawTrail("nx", "ny", "196, 255, 77");
-    drawTrail("fx", "fy", "125, 211, 252");
-
     let curLeg = null, lastLeg = null;
     for (const l of legs) {
       if (t >= l.t0 && t <= l.t1) { curLeg = l; break; }
       if (l.t1 <= t) lastLeg = l;
     }
-    const refLeg = curLeg || (lastLeg && t - lastLeg.t1 <= 0.8 ? lastLeg : null);
+    const refLeg = curLeg || (lastLeg && t - lastLeg.t1 <= 0.9 ? lastLeg : null);
     if (refLeg) {
-      const recent = legs.filter((l) => l.rally_id === refLeg.rally_id && l.t0 <= t).slice(-5);
+      const recent = legs.filter((l) => l.rally_id === refLeg.rally_id && l.t0 <= t).slice(-4);
       for (const l of recent) {
         const isCur = l === curLeg;
         const b = isCur ? legBallAt(l, t) : { x: l.x1, y: l.y1 };
         ctx.strokeStyle = l.dir === "out"
-          ? (isCur ? "#c4ff4d" : "rgba(196, 255, 77, 0.30)")
-          : (isCur ? "#7dd3fc" : "rgba(125, 211, 252, 0.30)");
+          ? (isCur ? "#d8ff2a" : "rgba(216, 255, 42, 0.34)")
+          : (isCur ? "#7dd3fc" : "rgba(125, 211, 252, 0.34)");
         ctx.lineWidth = isCur ? 1.8 : 1.0;
-        if (l.phase === "rebound") ctx.setLineDash([2.5, 2]);
         ctx.beginPath(); ctx.moveTo(mx(l.x0), my(l.y0)); ctx.lineTo(mx(b.x), my(b.y)); ctx.stroke();
-        ctx.setLineDash([]);
         if (l.phase === "flight" && t >= l.t1) {
-          ctx.fillStyle = l.dir === "out" ? "#c4ff4d" : "#7dd3fc";
-          ctx.beginPath(); ctx.arc(mx(l.x1), my(l.y1), 2.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = l.dir === "out" ? "#d8ff2a" : "#7dd3fc";
+          ctx.beginPath(); ctx.arc(mx(l.x1), my(l.y1), 2.3, 0, Math.PI * 2); ctx.fill();
         }
         if (isCur) {
           ctx.fillStyle = "#ffffff";
-          ctx.shadowColor = "#c4ff4d";
-          ctx.shadowBlur = 8;
           ctx.beginPath(); ctx.arc(mx(b.x), my(b.y), 2.8, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0;
         }
       }
     }
 
-    const { near, far } = getPlayersAt(samples, t);
+    const { near, far } = getPlayersAt(clip.samples, t);
     if (near) {
-      ctx.fillStyle = "#c4ff4d";
-      ctx.beginPath(); ctx.arc(mx(near.x), my(near.y), 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d8ff2a";
+      ctx.beginPath(); ctx.arc(mx(near.x), my(near.y), 4.0, 0, Math.PI * 2); ctx.fill();
     }
     if (far) {
       ctx.fillStyle = "#7dd3fc";
-      ctx.beginPath(); ctx.arc(mx(far.x), my(far.y), 3.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx(far.x), my(far.y), 3.8, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -1041,28 +805,118 @@
     return false;
   }
 
-  function updateHudReadouts(t) {
-    if (!clip) return;
-    let shotIdx = 0;
-    for (const ev of (clip.rallyEvents || [])) {
-      if (ev.t <= t && (ev.kind === "far_serve" || ev.kind === "near_hit" || ev.kind === "far_hit")) shotIdx++;
-    }
-    const totalShots = (clip.autoPoints && clip.autoPoints[0] && clip.autoPoints[0].shots) || Math.max(1, shotIdx);
-    let spd = null;
-    for (const r of (clip.reps || [])) {
-      if (typeof r.speed_mph === "number" && r.hit <= t) spd = Math.round(r.speed_mph);
-    }
-    for (const ev of (clip.rallyEvents || [])) {
-      if (typeof ev.speed_mph === "number" && ev.t <= t && ev.speed_mph >= 38) {
-        if (!spd || ev.t > 1.0) spd = Math.round(ev.speed_mph);
+  // =========================================================================
+  // 5. SYNCED PLAIN-ENGLISH LIVE MOMENT CARD & CLICKABLE SHOT LOG
+  // =========================================================================
+  function formatClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? "0" : ""}${r}`;
+  }
+
+  function buildShotLogForClip(c) {
+    timelineShots = [];
+    const reps = c.reps || [];
+    for (const ev of (c.rallyEvents || [])) {
+      if (ev.kind === "far_bounce" || ev.kind === "near_bounce") {
+        const margin = singlesMarginMeters(ev.x, ev.y);
+        const isIn = margin >= -0.05;
+        const distCm = Math.abs(Math.round(margin * 100));
+        timelineShots.push({
+          t: ev.t,
+          title: isIn ? "Bounce called In" : "Bounce called Out",
+          badge: isIn ? "IN" : "OUT",
+          kicker: "LINE CALL",
+          detail: isIn
+            ? `Landed ${distCm < 150 ? `${distCm} cm inside the line` : "cleanly inside the singles court"}.`
+            : `Landed ${distCm} cm outside the line.`,
+        });
+      } else if (ev.kind === "near_hit" || ev.kind === "far_hit" || ev.kind === "far_serve") {
+        const rep = reps.find((r) => Math.abs(r.hit - ev.t) < 0.25);
+        const rawStroke = (rep && rep.stroke) || ev.stroke || (ev.kind === "far_serve" ? "serve" : (ev.kind === "far_hit" ? "return" : "forehand"));
+        const stroke = rawStroke.charAt(0).toUpperCase() + rawStroke.slice(1);
+        const mph = typeof ev.speed_mph === "number" ? Math.round(ev.speed_mph)
+          : (rep && typeof rep.speed_mph === "number" ? Math.round(rep.speed_mph) : null);
+        const depthDir = rep && rep.depth && rep.direction ? `${rep.depth} ${rep.direction}` : null;
+        timelineShots.push({
+          t: ev.t,
+          title: mph ? `${stroke} · ${mph} mph` : (depthDir ? `${stroke} (${depthDir})` : stroke),
+          badge: mph ? `${mph} mph` : (depthDir ? "Deep" : "Shot"),
+          kicker: ev.kind === "near_hit" ? "NEAR PLAYER" : "FAR PLAYER",
+          detail: mph
+            ? `Kinema measured this ${stroke.toLowerCase()} at ${mph} mph from a single phone behind the baseline.`
+            : `Detected ${depthDir ? `${depthDir} ` : ""}${stroke.toLowerCase()} and plotted landing spot on the 2D court.`,
+        });
       }
     }
-    const spdStr = spd ? `${spd} mph` : (lastSpeedText || "--");
-    if (hudMatch) hudMatch.textContent = `${clip.players[0]} vs ${clip.players[1]}`;
-    if (hudRally) hudRally.textContent = `${String(Math.min(shotIdx, totalShots)).padStart(2, "0")} / ${String(totalShots).padStart(2, "0")}`;
-    if (hudSpeed) hudSpeed.textContent = spdStr;
-    if (hudLock) hudLock.textContent = `${Math.round((clip.courtScore || 0.94) * 1000) / 10}%`;
+
+    // Keep clean top 5 distinct rally moments for scannability
+    timelineShots = timelineShots.slice(0, 6);
+    activeShotIndex = -1;
+
+    if (shotLogEl) {
+      shotLogEl.textContent = "";
+      timelineShots.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "shot-row";
+        btn.dataset.shotIdx = String(idx);
+        btn.innerHTML = `<span class="shot-time"></span><span class="shot-title"></span><span class="shot-badge"></span>`;
+        btn.querySelector(".shot-time").textContent = formatClock(s.t);
+        btn.querySelector(".shot-title").textContent = s.title;
+        btn.querySelector(".shot-badge").textContent = s.badge;
+        btn.addEventListener("click", () => {
+          arVideo.currentTime = Math.max(0, s.t - 0.08);
+          if (arVideo.paused) {
+            arVideo.play().then(() => setPlayButtonState(true)).catch(() => {});
+          }
+        });
+        shotLogEl.appendChild(btn);
+      });
+    }
+
+    if (playerMarkers) {
+      playerMarkers.textContent = "";
+      const dur = c.duration || 8.6;
+      timelineShots.forEach((s) => {
+        const dot = document.createElement("span");
+        dot.className = "player-marker-dot";
+        dot.style.left = `${clamp((s.t / dur) * 100, 2, 98).toFixed(1)}%`;
+        playerMarkers.appendChild(dot);
+      });
+    }
+  }
+
+  function updateCompanionReadout(t) {
+    if (!clip) return;
     if (hudStatusDot) hudStatusDot.classList.toggle("locked", scanSweep > 0.35);
+
+    let idx = -1;
+    for (let i = 0; i < timelineShots.length; i++) {
+      if (t >= timelineShots[i].t - 0.08) idx = i;
+    }
+
+    if (idx !== activeShotIndex) {
+      activeShotIndex = idx;
+      if (shotLogEl) {
+        shotLogEl.querySelectorAll(".shot-row").forEach((row, rIdx) => {
+          row.classList.toggle("active", rIdx === idx);
+        });
+      }
+      if (idx >= 0) {
+        const cur = timelineShots[idx];
+        if (nowKicker) nowKicker.textContent = cur.kicker;
+        if (nowHeadline) nowHeadline.textContent = cur.title;
+        if (nowDetail) nowDetail.textContent = cur.detail;
+        if (demoLiveStatus) demoLiveStatus.textContent = `${cur.title} — tracked on-device`;
+      } else {
+        if (nowKicker) nowKicker.textContent = "MATCH VISION READY";
+        if (nowHeadline) nowHeadline.textContent = clip.id === "stanford" ? "Outdoor College Rally" : "Indoor Club Rally";
+        if (nowDetail) nowDetail.textContent = "Watch Kinema lock onto the court lines, measure serve speed, and call each bounce automatically.";
+        if (demoLiveStatus) demoLiveStatus.textContent = "Recorded on one iPhone behind the baseline";
+      }
+    }
   }
 
   function drawArStage() {
@@ -1070,8 +924,7 @@
 
     const t = arVideo.currentTime || 0;
     const dur = arVideo.duration || clip.duration || 8.6;
-    const players = getPlayersAt(clip.samples, t);
-    updateHudReadouts(t);
+    updateCompanionReadout(t);
 
     const rect = arCanvas.getBoundingClientRect();
     if (rect.width < 20 || rect.height < 20) return;
@@ -1090,89 +943,36 @@
       arScrub.value = t.toFixed(2);
     }
     if (arTime) {
-      arTime.textContent = `0:${t < 10 ? "0" : ""}${t.toFixed(1)} / 0:${dur < 10 ? "0" : ""}${dur.toFixed(1)}`;
+      arTime.textContent = `${formatClock(t)} / ${formatClock(dur)}`;
     }
 
-    ctx.fillStyle = "#080c10";
+    ctx.fillStyle = "#0a0c0e";
     ctx.fillRect(0, 0, W, H);
 
     const srcW = arVideo.videoWidth || (posterImg && posterImg.naturalWidth) || 1280;
     const srcH = arVideo.videoHeight || (posterImg && posterImg.naturalHeight) || 720;
-    const va = srcW / Math.max(1, srcH);
 
-    const worldDx = finePointer && !reduced ? curPtrX * 6 : 0;
-    const worldDy = finePointer && !reduced ? curPtrY * 4 : 0;
-
-    if (verticalMode) {
-      const phH = Math.min(H - 136, 660);
-      const phW = Math.min(W - 32, phH * (9 / 16));
-      const px = (W - phW) * 0.5, py = (H - phH) * 0.5 - 12;
-      ctx.save();
-      roundRect(ctx, px, py, phW, phH, 24);
-      ctx.clip();
-      ctx.fillStyle = "#060a10";
-      ctx.fillRect(px, py, phW, phH);
-
-      const vidH = phH * 0.58;
-      let vw = phW, vh = phW / va;
-      let vx = px, vy = py + (vidH - vh) * 0.5;
-      if (vh > vidH) { vh = vidH; vw = vh * va; vx = px + (phW - vw) * 0.5; vy = py; }
-      if (drawVideoSource(ctx, vx, vy, vw, vh) && lensMode !== "raw") {
-        const rev = Math.max(0.85, scanSweep);
-        if (lensMode === "full") {
-          drawOpticalCourtPlane(ctx, vx, vy, vw, vh, rev);
-          drawOpticalPlayers(ctx, vx, vy, vw, vh, players, rev, px + phW, py + phH);
-        }
-        drawOpticalBallAndBounces(ctx, vx, vy, vw, vh, t, rev);
-        drawOpticalSpeedLeader(ctx, vx, vy, vw, vh, t, rev, px + phW, py + phH);
-      }
-
-      ctx.fillStyle = "rgba(242, 246, 255, 0.55)";
-      ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
-      ctx.textAlign = "center";
-      ctx.fillText("9:16 REELS / SHORTS EXPORT VIEW", px + phW * 0.5, py + phH - 22);
-      ctx.restore();
-
-      roundRect(ctx, px, py, phW, phH, 24);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      drawGlassMiniCourt(t);
-      return;
-    }
-
-    const isPortrait = W / H < 0.82;
-    let vx, vy, vw, vh;
-    if (isPortrait) {
-      vw = W * 1.12;
-      vh = vw / va;
-      vx = (W - vw) * 0.5;
-      vy = (H - vh) * 0.43;
-    } else {
-      const scale = Math.max((W * 1.03) / srcW, (H * 1.03) / srcH);
-      vw = srcW * scale;
-      vh = srcH * scale;
-      vx = (W - vw) * 0.5 + worldDx;
-      vy = (H - vh) * 0.52 + worldDy;
-    }
+    // 100% steady camera cover framing — ZERO VR shake!
+    const scale = Math.max(W / srcW, H / srcH);
+    const vw = srcW * scale;
+    const vh = srcH * scale;
+    const vx = (W - vw) * 0.5;
+    const vy = (H - vh) * 0.5;
 
     drawVideoSource(ctx, vx, vy, vw, vh);
 
-    if (lensMode !== "raw") {
-      const ballRev = Math.max(0.45, scanSweep);
-      if (lensMode === "full") {
-        drawOpticalCourtPlane(ctx, vx, vy, vw, vh, scanSweep);
-        drawOpticalPlayers(ctx, vx, vy, vw, vh, players, scanSweep, W, H);
-      }
-      drawOpticalBallAndBounces(ctx, vx, vy, vw, vh, t, ballRev);
-      drawOpticalSpeedLeader(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
+    if (showLines) {
+      drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
+    }
+    if (showBall) {
+      drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, Math.max(0.55, scanSweep), W, H);
     }
 
     drawGlassMiniCourt(t);
   }
 
   // =========================================================================
-  // 5. CONTROLS & CLIP LOADING
+  // 6. CONTROLS, FEATURE TOGGLES, TABS & CLIP LOADING
   // =========================================================================
   function loadClip(id, autoplay = false, triggerScan = false) {
     const next = clips.find((c) => c.id === id) || clips[0];
@@ -1180,74 +980,70 @@
     clip = next;
     H_mat = solveHomography(clip.corners);
     frameCacheValid = false;
-    lastSpeedText = "--";
     posterImg = new Image();
     if (clip.poster) posterImg.src = clip.poster;
     if (triggerScan && !reduced) scanAnimStart = performance.now();
+
+    buildShotLogForClip(clip);
+    updateCompanionReadout(0);
 
     clipButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.arClip === clip.id)));
     arVideo.src = clip.video;
     arVideo.playbackRate = slowmo ? 0.5 : 1.0;
     arVideo.load();
     if (autoplay && !reduced) {
-      arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
-    } else if (arPlayBtn) {
-      arPlayBtn.textContent = "Play";
+      arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
+    } else {
+      setPlayButtonState(false);
     }
   }
 
-  clipButtons.forEach((b) => b.addEventListener("click", (e) => {
-    e.stopPropagation();
+  clipButtons.forEach((b) => b.addEventListener("click", () => {
     loadClip(b.dataset.arClip, true, true);
   }));
 
-  lensButtons.forEach((b) => b.addEventListener("click", (e) => {
-    e.stopPropagation();
-    lensMode = b.dataset.arLens;
-    lensButtons.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.arLens === lensMode)));
-  }));
+  if (toggleBall) toggleBall.addEventListener("change", () => { showBall = toggleBall.checked; });
+  if (toggleLines) toggleLines.addEventListener("change", () => { showLines = toggleLines.checked; });
+  if (toggleMap) {
+    toggleMap.addEventListener("change", () => {
+      showMap = toggleMap.checked;
+      if (courtMapCard) courtMapCard.classList.toggle("hidden", !showMap);
+    });
+  }
+
+  // Live Match vs Voice Coaching iPhone App tabs
+  appTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.appTab;
+      appTabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      if (panelMatch) panelMatch.hidden = target !== "match";
+      if (panelCoaching) panelCoaching.hidden = target !== "coaching";
+      if (target === "coaching" && !coachingPlayedOnce) {
+        coachingPlayedOnce = true;
+        const replay = panelCoaching && panelCoaching.querySelector("[data-replay]");
+        if (replay) setTimeout(() => replay.click(), 180);
+      }
+    });
+  });
 
   const togglePlay = () => {
     if (arVideo.paused) {
-      arVideo.play().then(() => { if (arPlayBtn) arPlayBtn.textContent = "Pause"; }).catch(() => {});
+      arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
     } else {
       arVideo.pause();
-      if (arPlayBtn) arPlayBtn.textContent = "Play";
+      setPlayButtonState(false);
     }
   };
-  if (arPlayBtn) arPlayBtn.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
-  if (arCanvas) arCanvas.addEventListener("click", () => togglePlay());
+  if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
+  if (arCanvas) arCanvas.addEventListener("click", togglePlay);
   if (arScrub) arScrub.addEventListener("input", () => { arVideo.currentTime = parseFloat(arScrub.value); });
 
   if (slowBtn) {
-    slowBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
+    slowBtn.addEventListener("click", () => {
       slowmo = !slowmo;
       slowBtn.setAttribute("aria-pressed", String(slowmo));
+      slowBtn.textContent = slowmo ? "Slow Motion: On" : "Slow Motion";
       arVideo.playbackRate = slowmo ? 0.5 : 1.0;
-    });
-  }
-  if (formatBtn) {
-    formatBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      verticalMode = !verticalMode;
-      formatBtn.setAttribute("aria-pressed", String(verticalMode));
-      formatBtn.textContent = verticalMode ? "16:9" : "9:16";
-    });
-  }
-  if (fsBtn && arOverlay) {
-    fsBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (document.fullscreenElement === arOverlay) {
-        document.exitFullscreen().catch(() => {});
-      } else if (arOverlay.requestFullscreen) {
-        arOverlay.requestFullscreen().catch(() => {});
-      }
-    });
-    document.addEventListener("fullscreenchange", () => {
-      const on = document.fullscreenElement === arOverlay;
-      fsBtn.setAttribute("aria-pressed", String(on));
-      fsBtn.textContent = on ? "Exit AR" : "Fullscreen";
     });
   }
 
@@ -1255,19 +1051,11 @@
     .then((r) => r.json())
     .then((data) => {
       clips = data;
-      clipButtons.forEach((btn, idx) => {
-        if (clips[idx]) {
-          btn.dataset.arClip = clips[idx].id;
-          btn.textContent = clips[idx].buttonLabel || clips[idx].title;
-        }
-      });
       loadClip(clips[0]?.id, false, false);
     })
     .catch(() => {});
 
   function frame(now) {
-    curPtrX += (ptrX - curPtrX) * 0.08;
-    curPtrY += (ptrY - curPtrY) * 0.08;
     updateAnimation(now);
     drawArStage();
     requestAnimationFrame(frame);
