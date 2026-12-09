@@ -30,9 +30,9 @@
 
       <!-- Shared 16:9 3-Plane Depth Rig -->
       <div class="plane-rig" id="planeRig">
-        <!-- Z-FAR: Sunlit Hamptons honey-walnut shelves with mounted KINEMA shop sign and twin-peg modern graphite rackets -->
+        <!-- Z-FAR: Sunlit Hamptons honey-walnut shelves with mounted KINEMA shop sign and uniform forest-green modern graphite rackets -->
         <div class="depth-plane plane-far" id="planeFar">
-          <img class="plane-img" src="assets/art/clubhouse-z-far.webp" alt="Sunlit wooden Hamptons tennis clubhouse pro-shop shelving wall with a forest-green and brushed-brass KINEMA shop sign, modern graphite tour tennis rackets resting on twin throat pegs, folded white towels, and sunlit cedar shutters" width="1920" height="1080">
+          <img class="plane-img" src="assets/art/clubhouse-z-far.webp" alt="Sunlit wooden Hamptons tennis clubhouse pro-shop shelving wall with a forest-green and brushed-brass KINEMA shop sign, uniform matte club-forest-green modern graphite tour rackets resting on twin throat pegs, folded white towels, and sunlit cedar shutters" width="1920" height="1080">
           <a class="shop-sign-hit" href="./" aria-label="Kinema home"></a>
         </div>
 
@@ -78,45 +78,51 @@
           <div class="mobile-brass-clip" aria-hidden="true"></div>
           <nav class="mobile-sheet" aria-label="Kinema pro-shop menu">
             <div class="sheet-head">
-              <span class="sheet-kicker">EQUIPMENT CHECKOUT · MENU</span>
-              <span class="sheet-season">NO. 01</span>
+              <span class="sheet-kicker">KINEMA PRO SHOP</span>
+              <span class="sheet-stamp">COURT READY</span>
+            </div>
+
+            <div class="sheet-col-bar" aria-hidden="true">
+              <span>CODE</span>
+              <span>EQUIPMENT &amp; ACCESS</span>
+              <span>ACTION</span>
             </div>
 
             <div class="sheet-list">
               <button type="button" class="sheet-item sheet-item-primary" data-put-on>
-                <span class="sheet-check" aria-hidden="true"></span>
+                <span class="sheet-code">AR-01</span>
                 <span class="sheet-copy">
-                  <span class="sheet-title">Put on AR Glasses</span>
+                  <span class="sheet-title">Kinema AR Glasses</span>
                   <span class="sheet-desc">Live 92 mph match vision · 30 fps</span>
                 </span>
-                <span class="sheet-arrow" aria-hidden="true">&#8594;</span>
+                <span class="sheet-rate sheet-rate-primary">TRY &#8594;</span>
               </button>
 
               <button type="button" class="sheet-item" data-open-modal="voiceDialog">
-                <span class="sheet-check" aria-hidden="true"></span>
+                <span class="sheet-code">IOS-02</span>
                 <span class="sheet-copy">
                   <span class="sheet-title">Voice Coaching</span>
-                  <span class="sheet-desc">Spoken notes &amp; iPhone app</span>
+                  <span class="sheet-desc">Spoken notes &amp; 4 iPhone screens</span>
                 </span>
-                <span class="sheet-arrow" aria-hidden="true">&#8594;</span>
+                <span class="sheet-rate">VIEW &#8594;</span>
               </button>
 
               <button type="button" class="sheet-item" data-open-modal="pricingDialog">
-                <span class="sheet-check" aria-hidden="true"></span>
+                <span class="sheet-code">MEM-03</span>
                 <span class="sheet-copy">
-                  <span class="sheet-title">Pricing &amp; FAQ</span>
-                  <span class="sheet-desc">$29/mo coach · 14 days free</span>
+                  <span class="sheet-title">Coach &amp; Academy</span>
+                  <span class="sheet-desc">Unlimited students · 14d free</span>
                 </span>
-                <span class="sheet-arrow" aria-hidden="true">&#8594;</span>
+                <span class="sheet-rate">$29/mo</span>
               </button>
 
               <a class="sheet-item" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
-                <span class="sheet-check" aria-hidden="true"></span>
+                <span class="sheet-code">WEB-04</span>
                 <span class="sheet-copy">
                   <span class="sheet-title">Web Workspace</span>
-                  <span class="sheet-desc">Try live match &amp; practice app</span>
+                  <span class="sheet-desc">Live browser match workspace</span>
                 </span>
-                <span class="sheet-arrow" aria-hidden="true">&#8599;</span>
+                <span class="sheet-rate">OPEN &#8599;</span>
               </a>
             </div>
 
@@ -139,8 +145,8 @@
     </section>
   </main>
 
-  <!-- FULL-SCREEN 90-DEGREE TOP-DOWN CLIPBOARD OVERLAY (OPENED BY CLICKING THE CLIPBOARD & PEN ON THE COUNTER) -->
-  <section class="clipboard-overlay" id="clipboardOverlay" aria-label="Top-down Kinema pro-shop clipboard menu" aria-hidden="true">
+  <!-- FULL-SCREEN 90-DEGREE TOP-DOWN PRO-SHOP EQUIPMENT LEDGER OVERLAY -->
+  <section class="clipboard-overlay" id="clipboardOverlay" aria-label="Top-down Kinema pro-shop equipment ledger" aria-hidden="true">
     <div class="flatlay-backdrop-click" data-close-clipboard aria-hidden="true"></div>
 
     <div class="flatlay-top-bar">
@@ -152,67 +158,82 @@
       <img class="flatlay-img" src="assets/art/clipboard-topdown.webp" alt="Top-down view of the wooden brass-clip Kinema clipboard and black-and-brass pen resting on the honey-walnut table" width="1920" height="1080">
 
       <!-- Exact measured writable blank cotton paper area below the brass wire clip (35.62%, 22.04%, 28.70% x 63.43%) -->
-      <nav class="flatlay-sheet" id="flatlayMenu" aria-label="Kinema pro-shop clipboard menu">
+      <nav class="flatlay-sheet" id="flatlayMenu" aria-label="Kinema pro-shop equipment ledger">
         <div class="flatlay-sheet-inner">
           <header class="flatlay-head">
             <div class="flatlay-head-top">
-              <span class="flatlay-brand">KINEMA PRO SHOP</span>
-              <span class="flatlay-no">FORM 01</span>
+              <span class="flatlay-brand">KINEMA TENNIS LABS · PRO SHOP</span>
+              <span class="flatlay-stamp">COURT READY</span>
             </div>
-            <h2 class="flatlay-title">Equipment Checkout &amp; Menu</h2>
+            <h2 class="flatlay-title">Court &amp; Equipment Ledger</h2>
+            <div class="flatlay-meta">
+              <span>SINGLE PHONE · ZERO SENSORS</span>
+              <span>14 DAYS FREE</span>
+            </div>
           </header>
+
+          <div class="flatlay-col-bar" aria-hidden="true">
+            <span>CODE</span>
+            <span>EQUIPMENT / SERVICE</span>
+            <span>ACCESS / RATE</span>
+          </div>
 
           <div class="flatlay-list">
             <button type="button" class="flatlay-row flatlay-row-primary" data-put-on>
-              <span class="flatlay-check" aria-hidden="true"></span>
+              <span class="flatlay-code">AR-01</span>
               <span class="flatlay-copy">
-                <span class="flatlay-row-title">
-                  <span>Put on AR Glasses</span>
-                  <span class="flatlay-badge">LIVE DEMO</span>
-                </span>
-                <span class="flatlay-row-desc">Step into 30 fps match vision · 92 mph &amp; 110 mph footage</span>
+                <span class="flatlay-row-title">Kinema AR Glasses</span>
+                <span class="flatlay-row-desc">Live 30 fps match vision · 92 &amp; 110 mph footage</span>
               </span>
-              <span class="flatlay-arrow" aria-hidden="true">&#8594;</span>
+              <span class="flatlay-rate flatlay-rate-primary">TRY LIVE &#8594;</span>
             </button>
 
             <button type="button" class="flatlay-row" data-open-modal="voiceDialog">
-              <span class="flatlay-check" aria-hidden="true"></span>
+              <span class="flatlay-code">IOS-02</span>
               <span class="flatlay-copy">
                 <span class="flatlay-row-title">Voice-to-Note Coaching</span>
-                <span class="flatlay-row-desc">Worked spoken-to-written coach demo &amp; 4 iPhone app screens</span>
+                <span class="flatlay-row-desc">Spoken coach demo &amp; 4 iPhone app screens</span>
               </span>
-              <span class="flatlay-arrow" aria-hidden="true">&#8594;</span>
+              <span class="flatlay-rate">PREVIEW &#8594;</span>
             </button>
 
             <button type="button" class="flatlay-row" data-open-modal="pricingDialog">
-              <span class="flatlay-check" aria-hidden="true"></span>
+              <span class="flatlay-code">MEM-03</span>
               <span class="flatlay-copy">
-                <span class="flatlay-row-title">Plans, Pricing &amp; FAQ</span>
-                <span class="flatlay-row-desc">$29/mo coach (unlimited students), $79/mo academy · 14 days free</span>
+                <span class="flatlay-row-title">Coach &amp; Academy Plans</span>
+                <span class="flatlay-row-desc">Unlimited students · Full pricing &amp; FAQ</span>
               </span>
-              <span class="flatlay-arrow" aria-hidden="true">&#8594;</span>
+              <span class="flatlay-rate">$29 / $79 &#8594;</span>
             </button>
 
             <a class="flatlay-row" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
-              <span class="flatlay-check" aria-hidden="true"></span>
+              <span class="flatlay-code">WEB-04</span>
               <span class="flatlay-copy">
                 <span class="flatlay-row-title">Interactive Web Workspace</span>
-                <span class="flatlay-row-desc">Launch the live match &amp; practice app at app.kinemalabs.tech</span>
+                <span class="flatlay-row-desc">Full match &amp; practice app in any browser</span>
               </span>
-              <span class="flatlay-arrow" aria-hidden="true">&#8599;</span>
+              <span class="flatlay-rate">LAUNCH &#8599;</span>
             </a>
           </div>
 
           <footer class="flatlay-foot">
-            <div class="flatlay-links">
-              <a href="about.html">About</a>
-              <span aria-hidden="true">&middot;</span>
-              <a href="contact.html">Contact</a>
-              <span aria-hidden="true">&middot;</span>
-              <a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
+            <div class="flatlay-desk-grid">
+              <div class="flatlay-desk-col">
+                <span class="flatlay-desk-label">PRO SHOP SALES</span>
+                <span class="flatlay-desk-val">Alex Lee · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
+              </div>
+              <div class="flatlay-desk-col flatlay-desk-right">
+                <span class="flatlay-desk-label">CLUB DESK</span>
+                <div class="flatlay-links">
+                  <a href="about.html">About</a>
+                  <span aria-hidden="true">&middot;</span>
+                  <a href="contact.html">Contact</a>
+                  <span aria-hidden="true">&middot;</span>
+                  <a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
+                </div>
+              </div>
             </div>
             <div class="flatlay-colophon">
-              <span>Sales · Alex Lee, Head of Sales · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
               <span>&copy; 2026 Kinema Labs LLC · <a href="app.html">App terms &amp; privacy</a> · <a href="privacy.html">Privacy</a></span>
             </div>
           </footer>

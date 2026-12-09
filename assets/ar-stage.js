@@ -227,29 +227,30 @@
       return;
     }
 
-    // Subtle living 3-plane pointer depth at rest (p = 0) + smooth zoom right through the AR glasses on click!
-    const ptrFade = 1 - easeP;
+    // Rock-solid calm resting counter (zero annoying mouse-jiggle table shear!); zooms smoothly ONLY when putting on AR glasses!
+    if (p <= 0.0005) {
+      if (planeFar) planeFar.style.transform = "none";
+      if (planeMid) {
+        planeMid.style.transform = "none";
+        planeMid.style.filter = "none";
+      }
+      return;
+    }
+
     if (planeFar) {
       const farScale = lerp(1.0, 1.2, easeP);
-      const farX = lerp(0, -18, easeP) + curPtrX * 5.5 * ptrFade;
-      const farY = lerp(0, -10, easeP) + curPtrY * 3 * ptrFade;
+      const farX = lerp(0, -18, easeP);
+      const farY = lerp(0, -10, easeP);
       planeFar.style.transform = `translate3d(${farX.toFixed(1)}px, ${farY.toFixed(1)}px, 0) scale(${farScale.toFixed(4)})`;
     }
 
     if (planeMid) {
       const midScale = lerp(1.0, 4.7, rushP);
-      const midX = lerp(0, -28, easeP) - curPtrX * 13 * ptrFade;
-      const midY = lerp(0, 18, easeP) - curPtrY * 7 * ptrFade;
+      const midX = lerp(0, -28, easeP);
+      const midY = lerp(0, 18, easeP);
       const blurPx = rushP > 0.2 ? (rushP - 0.2) * 13 : 0;
       planeMid.style.transform = `translate3d(${midX.toFixed(1)}px, ${midY.toFixed(1)}px, 0) scale(${midScale.toFixed(4)})`;
       planeMid.style.filter = blurPx > 0.3 ? `blur(${blurPx.toFixed(1)}px)` : "none";
-    }
-
-    if (planeNear) {
-      const nearTxPct = lerp(13.5, 40.0, smoothstep(0.0, 0.7, p));
-      const nearPtrX = -curPtrX * 22 * ptrFade;
-      const nearPtrY = -curPtrY * 10 * ptrFade;
-      planeNear.style.transform = `translate3d(calc(${nearTxPct.toFixed(2)}% + ${nearPtrX.toFixed(1)}px), ${nearPtrY.toFixed(1)}px, 0) scale(${lerp(1.0, 1.22, easeP).toFixed(4)})`;
     }
   }
 
