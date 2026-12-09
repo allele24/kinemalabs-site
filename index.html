@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=33">
+  <link rel="stylesheet" href="assets/home.css?v=36">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -258,14 +258,14 @@
     </div>
   </section>
 
-  <!-- 3-STEP GUIDED STORY DEMO: Step 1 Player Mode -> Step 2 Swing Breakdown -> Step 3 Coach Mode -->
-  <section class="ar-overlay" id="arOverlay" aria-label="Kinema 3-step guided product demo" aria-hidden="true">
+  <!-- 2-MODE GUIDED DEMO: 1. Player Mode (SwingVision+ AR Match Vision) | 2. Coach Mode (Player <-> Coach Routine Bundle) -->
+  <section class="ar-overlay" id="arOverlay" aria-label="Kinema interactive product demo" aria-hidden="true">
     <div class="story-shell">
-      <!-- TOP GUIDED BAR: Exit + Watermelon Continuous-Tabs 3-Step Switcher -->
+      <!-- TOP GUIDED BAR: Exit + Watermelon Continuous-Tabs 2-Mode Switcher -->
       <header class="story-top">
         <button type="button" class="demo-exit-btn" id="takeOffBtn">&#8592; Take off glasses</button>
 
-        <nav class="story-stepper" id="storyStepper" role="tablist" aria-label="Guided demo chapters">
+        <nav class="story-stepper" id="storyStepper" role="tablist" aria-label="Kinema demo modes">
           <span class="stepper-slider" id="stepperSlider" aria-hidden="true"></span>
           <button type="button" class="step-pill" role="tab" data-story-step="1" aria-selected="true">
             <span class="step-num">1</span>
@@ -273,10 +273,6 @@
           </button>
           <button type="button" class="step-pill" role="tab" data-story-step="2" aria-selected="false">
             <span class="step-num">2</span>
-            <span>Swing Breakdown</span>
-          </button>
-          <button type="button" class="step-pill" role="tab" data-story-step="3" aria-selected="false">
-            <span class="step-num">3</span>
             <span>Coach Mode</span>
           </button>
         </nav>
@@ -285,12 +281,12 @@
       </header>
 
       <!-- ===============================================================
-           STEP 1: PLAYER MODE (SOLO MATCH VISION)
+           MODE 1: PLAYER MODE (SWINGVISION+ AR MATCH VISION)
            =============================================================== -->
       <div class="story-slide" id="storyStep1" data-step-panel="1" role="tabpanel">
         <div class="story-stage-card">
           <div class="demo-video-frame" id="demoVideoFrame">
-            <canvas id="arWorldCanvas" class="ar-world-canvas" aria-label="Real tennis match footage with live Kinema Match Vision overlays"></canvas>
+            <canvas id="arWorldCanvas" class="ar-world-canvas" aria-label="Real tennis match footage with live Kinema AR Match Vision overlays"></canvas>
 
             <!-- TV-style broadcast scoreboard (bottom-left runback, off the court) -->
             <aside class="score-bug" id="scoreBug" aria-label="Live match scoreboard">
@@ -313,13 +309,22 @@
             </aside>
           </div>
 
-          <div class="stage-foot-strip">
+          <div class="stage-foot-strip stage-foot-split">
             <div class="stage-controls-dock">
               <button type="button" class="stage-play-chip" id="arSpeedBtn" aria-pressed="true" aria-label="Toggle playback speed">0.65x Pace</button>
               <button type="button" class="stage-play-chip" id="arPlayBtn" aria-label="Pause or play match video">
                 <span id="arPlayIcon" aria-hidden="true">&#10074;&#10074;</span>
                 <span id="arPlayLabel">Pause</span>
               </button>
+            </div>
+
+            <!-- SwingVision-style shot filter pills directly inside Player Mode -->
+            <div class="stage-controls-dock pv-filter-dock" id="pvFilterDock" role="group" aria-label="Filter match shots">
+              <button type="button" class="stage-play-chip pv-filter-btn" data-shot-filter="all" aria-pressed="true">Full Rally</button>
+              <button type="button" class="stage-play-chip pv-filter-btn" data-shot-filter="serve" aria-pressed="false">Serve</button>
+              <button type="button" class="stage-play-chip pv-filter-btn" data-shot-filter="forehand" aria-pressed="false">Forehands</button>
+              <button type="button" class="stage-play-chip pv-filter-btn" data-shot-filter="backhand" aria-pressed="false">Backhand</button>
+              <button type="button" class="stage-play-chip pv-filter-btn" data-shot-filter="winner" aria-pressed="false">Winner</button>
             </div>
           </div>
         </div>
@@ -328,10 +333,10 @@
           <div class="story-card-body">
             <div class="mode-badge mode-badge-player">
               <i class="mode-badge-dot" aria-hidden="true"></i>
-              <span>Player Mode &middot; Solo</span>
+              <span>Player Mode</span>
             </div>
-            <h2 class="story-title">Track every match on your own</h2>
-            <p class="story-lead">Play solo with one phone behind the baseline. Kinema keeps score and calls every line automatically.</p>
+            <h2 class="story-title">Match vision built for higher accuracy</h2>
+            <p class="story-lead">Set one phone behind the baseline. Kinema tracks both halves of the court with neural ball vision and exact court calibration.</p>
 
             <div class="wm-well telemetry-well" aria-label="Live match telemetry">
               <div class="telemetry-cell">
@@ -348,14 +353,42 @@
               </div>
             </div>
 
+            <!-- Clickable SwingVision-style Shot Log synced to live AR replay -->
+            <div class="wm-well pv-shot-log" id="pvShotLog" role="list" aria-label="Detected match shots">
+              <button type="button" class="pv-shot-row" data-seek-t="0.45" data-shot-kind="serve" aria-current="false">
+                <span class="pv-shot-t">0:00.6</span>
+                <span class="pv-shot-name">Serve</span>
+                <span class="pv-shot-spd">67 mph</span>
+                <span class="pv-shot-tag">IN</span>
+              </button>
+              <button type="button" class="pv-shot-row" data-seek-t="1.35" data-shot-kind="forehand" aria-current="false">
+                <span class="pv-shot-t">0:01.6</span>
+                <span class="pv-shot-name">Forehand return</span>
+                <span class="pv-shot-spd">74 mph</span>
+                <span class="pv-shot-tag">Deep</span>
+              </button>
+              <button type="button" class="pv-shot-row" data-seek-t="4.05" data-shot-kind="backhand" aria-current="false">
+                <span class="pv-shot-t">0:04.3</span>
+                <span class="pv-shot-name">Backhand drive</span>
+                <span class="pv-shot-spd">84 mph</span>
+                <span class="pv-shot-tag">Deep</span>
+              </button>
+              <button type="button" class="pv-shot-row" data-seek-t="9.20" data-shot-kind="winner" aria-current="false">
+                <span class="pv-shot-t">0:09.6</span>
+                <span class="pv-shot-name">Forehand winner</span>
+                <span class="pv-shot-spd">67 mph</span>
+                <span class="pv-shot-tag pv-shot-win">Point</span>
+              </button>
+            </div>
+
             <div class="wm-feature-stack">
               <div class="wm-feature-tile wm-feature-tile-active">
                 <span class="wm-tile-icon" aria-hidden="true">
                   <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M7.2 10.2l2 2 3.8-4.2"/></svg>
                 </span>
                 <div class="wm-tile-copy">
-                  <strong>Automatic score and line calls</strong>
-                  <p>Calls bounces on both sides of the net and updates the score every point.</p>
+                  <strong>Far-side accuracy without drift</strong>
+                  <p>Multi-frame neural tracking holds the ball across all 78 feet and calls bounces on both sides of the net.</p>
                 </div>
               </div>
               <div class="wm-feature-tile">
@@ -363,31 +396,41 @@
                   <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10s3-5.2 7.5-5.2S17.5 10 17.5 10s-3 5.2-7.5 5.2S2.5 10 2.5 10Z"/><circle cx="10" cy="10" r="2.3"/></svg>
                 </span>
                 <div class="wm-tile-copy">
-                  <strong>Personal match highlights</strong>
-                  <p>Measures shot speeds and cuts out dead time so you can review your own game.</p>
+                  <strong>Calibrated AR court overlays</strong>
+                  <p>Locks onto the real court plane for shot speed placement and automatic scorekeeping.</p>
                 </div>
               </div>
             </div>
           </div>
 
           <footer class="story-card-foot story-card-foot-end">
-            <button type="button" class="story-btn story-btn-primary" data-go-step="2">Swing Breakdown &#8594;</button>
+            <button type="button" class="story-btn story-btn-primary" data-go-step="2">Coach Mode &#8594;</button>
           </footer>
         </aside>
       </div>
 
       <!-- ===============================================================
-           STEP 2: INTERACTIVE WIDESCREEN SWING BREAKDOWN STUDIO (PLAYER vs COACH MODE)
+           MODE 2: COACH MODE (PLAYER PERSPECTIVE <-> COACH PERSPECTIVE ROUTINE BUNDLE)
            =============================================================== -->
       <div class="story-slide" id="storyStep2" data-step-panel="2" role="tabpanel" hidden>
         <div class="swing-studio-card" id="swingStudioCard">
-          <!-- Real seekable 16:9 match video synced to each auto-sliced swing -->
+          <!-- Top Perspective Switcher: Player side vs Coach side on the EXACT same routine bundle -->
+          <div class="studio-top-bar">
+            <div class="studio-mode-tabs" id="studioModeTabs" role="tablist" aria-label="Switch between Player and Coach perspective">
+              <span class="studio-mode-slider" id="studioModeSlider" aria-hidden="true"></span>
+              <button type="button" class="studio-mode-btn" role="tab" data-studio-mode="player" aria-selected="true">Player Perspective</button>
+              <button type="button" class="studio-mode-btn" role="tab" data-studio-mode="coach" aria-selected="false">Coach Perspective</button>
+            </div>
+            <span class="studio-bundle-pill" id="studioBundleStatus">Routine Bundle &middot; Baseline Rally Drill</span>
+          </div>
+
+          <!-- Real seekable 16:9 two-player rally video sliced into individual swings -->
           <div class="studio-video-stage">
-            <video id="studioVideo" class="studio-video" src="assets/video/ar-cal.mp4" poster="assets/video/ar-cal.jpg" muted playsinline preload="metadata" aria-label="Interactive tennis swing playback"></video>
+            <video id="studioVideo" class="studio-video" src="assets/video/ar-cal.mp4" poster="assets/video/ar-cal.jpg" muted playsinline preload="metadata" aria-label="Recorded rally footage sliced into swings"></video>
 
             <div class="studio-hud-top">
-              <span class="studio-pill studio-pill-shot" id="studioShotTag">Swing 1 &middot; Forehand Return</span>
-              <span class="studio-pill studio-pill-metric" id="studioMetricTag">74 mph &middot; IN</span>
+              <span class="studio-pill studio-pill-shot" id="studioShotTag">Swing 1 of 4 &middot; Forehand Return</span>
+              <span class="studio-pill studio-pill-metric" id="studioMetricTag">74 mph &middot; 0:01.6</span>
             </div>
 
             <div class="studio-hud-controls">
@@ -399,17 +442,17 @@
             </div>
           </div>
 
-          <!-- Interactive Watermelon Waveform Timeline + Labeled Swing Fluid Tabs -->
+          <!-- Interactive Watermelon Waveform Swing Slicer + Labeled Swing Tabs -->
           <div class="studio-timeline-panel">
             <div class="studio-timeline-head">
               <span class="studio-scent-hint">
                 <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 9h7M3 9l2.5-2.5M3 9l2.5 2.5M15 9l-2.5-2.5M15 9l-2.5 2.5"/></svg>
-                <span>Click a swing or drag the timeline</span>
+                <span>Select a swing or drag the timeline</span>
               </span>
               <span class="studio-clock" id="scrubTimeReadout">0:01.6 / 0:11.6</span>
             </div>
 
-            <div class="wm-wave-well" id="swingScrubWell" role="slider" tabindex="0" aria-label="Drag to scrub detected swings" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+            <div class="wm-wave-well" id="swingScrubWell" role="slider" tabindex="0" aria-label="Scrub recorded rally swings" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
               <div class="wm-wave-windows" id="swingWaveWindows" aria-hidden="true"></div>
               <div class="wm-wave-played" id="swingScrubFill" style="width: 14%"></div>
               <div class="wm-wave-bars" id="swingWaveBars" aria-hidden="true"></div>
@@ -419,163 +462,78 @@
               </div>
             </div>
 
-            <div class="wm-fluid-track studio-swing-tabs" id="swingFluidTrack" role="group" aria-label="Select detected swing">
+            <div class="wm-fluid-track studio-swing-tabs" id="swingFluidTrack" role="group" aria-label="Select sliced swing">
               <span class="wm-fluid-pill" id="swingFluidPill" aria-hidden="true"></span>
               <button type="button" class="swing-chip" data-swing-idx="0" aria-pressed="true">
                 <span class="swing-chip-num">1</span>
                 <span class="swing-chip-name">Forehand</span>
-                <span class="swing-chip-spd">74 mph</span>
+                <i class="swing-note-dot" aria-hidden="true"></i>
               </button>
               <button type="button" class="swing-chip" data-swing-idx="1" aria-pressed="false">
                 <span class="swing-chip-num">2</span>
                 <span class="swing-chip-name">Backhand</span>
-                <span class="swing-chip-spd">84 mph</span>
+                <i class="swing-note-dot" aria-hidden="true"></i>
               </button>
               <button type="button" class="swing-chip" data-swing-idx="2" aria-pressed="false">
                 <span class="swing-chip-num">3</span>
                 <span class="swing-chip-name">Inside-Out</span>
-                <span class="swing-chip-spd">56 mph</span>
+                <i class="swing-note-dot" aria-hidden="true"></i>
               </button>
               <button type="button" class="swing-chip" data-swing-idx="3" aria-pressed="false">
                 <span class="swing-chip-num">4</span>
                 <span class="swing-chip-name">Winner</span>
-                <span class="swing-chip-spd">67 mph</span>
+                <i class="swing-note-dot" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
-          <!-- Interactive Mode Switcher: Compare Player Mode (Solo) vs Coach Mode on the EXACT SAME swing -->
+          <!-- Shared Bundle Workbench: Player labels & sends package <-> Coach receives bundle & replies -->
           <div class="studio-mode-drawer" id="studioModeDrawer" data-mode="player">
-            <div class="studio-mode-bar">
-              <div class="studio-mode-tabs" id="studioModeTabs" role="tablist" aria-label="Compare Player Mode and Coach Mode">
-                <span class="studio-mode-slider" id="studioModeSlider" aria-hidden="true"></span>
-                <button type="button" class="studio-mode-btn" role="tab" data-studio-mode="player" aria-selected="true">Player Mode</button>
-                <button type="button" class="studio-mode-btn" role="tab" data-studio-mode="coach" aria-selected="false">Coach Mode</button>
+            <!-- PLAYER PERSPECTIVE: Label each swing + send entire routine bundle to Coach Inbox -->
+            <div class="bundle-panel" id="studioPlayerPanel">
+              <div class="bundle-input-row">
+                <label class="bundle-field-label" for="playerSwingNoteInput" id="playerNoteLabel">Your note on Swing 1</label>
+                <div class="bundle-textbox-wrap">
+                  <input type="text" class="bundle-textbox" id="playerSwingNoteInput" value="Hey, this one I think I was a bit too fast. Can you help me fix that?" aria-label="Add label or question for this swing">
+                  <button type="button" class="bundle-mic-btn" id="playerMicBtn" title="Dictate note (optional)" aria-label="Dictate player note">
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="2.8" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg>
+                  </button>
+                </div>
               </div>
-              <span class="studio-mode-caption" id="studioModeCaption">Self-review on your own phone</span>
-            </div>
 
-            <!-- PLAYER MODE PANEL -->
-            <div class="studio-mode-panel" id="studioPlayerPanel">
-              <div class="studio-solo-stats">
-                <div class="studio-stat-box">
-                  <span class="studio-stat-k">Placement</span>
-                  <strong class="studio-stat-v" id="soloPlacement">Crosscourt &middot; Deep</strong>
+              <div class="bundle-send-bar">
+                <div class="bundle-meta-group">
+                  <span class="bundle-count-tag" id="bundleCountTag">4 swings &middot; 3 notes</span>
+                  <label class="bundle-full-check" for="includeFullRecCheck">
+                    <input type="checkbox" id="includeFullRecCheck" checked>
+                    <span>Include full recording</span>
+                  </label>
                 </div>
-                <div class="studio-stat-box">
-                  <span class="studio-stat-k">Shot speed</span>
-                  <strong class="studio-stat-v" id="soloSpeed">74 mph</strong>
+                <div class="bundle-btn-group">
+                  <button type="button" class="studio-action-btn studio-send-btn" id="sendBundleBtn" aria-pressed="false">Send Routine Bundle to Coach</button>
+                  <button type="button" class="studio-action-btn" id="openCoachViewBtn" hidden>View in Coach Inbox &#8594;</button>
                 </div>
-                <div class="studio-stat-box">
-                  <span class="studio-stat-k">Line call</span>
-                  <strong class="studio-stat-v studio-stat-in" id="soloCall">IN</strong>
-                </div>
-              </div>
-              <button type="button" class="studio-action-btn" id="soloSaveBtn" aria-pressed="false">
-                <span id="soloSaveIcon" aria-hidden="true">&#9734;</span>
-                <span id="soloSaveLabel">Save highlight</span>
-              </button>
-            </div>
-
-            <!-- COACH MODE PANEL -->
-            <div class="studio-mode-panel studio-coach-panel" id="studioCoachPanel" hidden>
-              <div class="studio-coach-note-box">
-                <div class="studio-coach-note-head">
-                  <strong id="coachNoteTag">Coach cue &middot; Swing 1</strong>
-                  <span class="studio-voice-status" id="studioVoiceStatus">Pinned to clip</span>
-                </div>
-                <p class="studio-coach-note-text" id="coachNoteText">Good weight transfer on the return. Split-step half a beat earlier.</p>
-              </div>
-              <div class="studio-coach-actions">
-                <button type="button" class="studio-action-btn studio-voice-btn" id="studioVoiceBtn">
-                  <span class="wm-eq-mini" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span id="studioVoiceLabel">Voice note</span>
-                </button>
-                <button type="button" class="studio-action-btn studio-send-btn" id="studioSendBtn" aria-pressed="false">Send to Alex</button>
               </div>
             </div>
-          </div>
-        </div>
 
-        <aside class="story-card">
-          <div class="story-card-body">
-            <h2 class="story-title">One recording built for two modes</h2>
-            <p class="story-lead">Kinema removes the downtime and slices every swing automatically. Keep clips for yourself or send them straight to your coach.</p>
-
-            <div class="wm-feature-stack">
-              <button type="button" class="wm-feature-tile wm-feature-tile-btn wm-feature-tile-active" data-set-studio-mode="player" aria-pressed="true">
-                <span class="wm-tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6.8" r="3"/><path d="M4.5 16.5c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/></svg>
+            <!-- COACH PERSPECTIVE: Receive the routine bundle + read player's swing notes + type/dictate feedback -->
+            <div class="bundle-panel" id="studioCoachPanel" hidden>
+              <div class="coach-received-quote">
+                <span class="coach-quote-head">
+                  <strong id="coachReceivedWho">Alex on Swing 1</strong>
+                  <span class="coach-bundle-tag" id="coachBundleMeta">Routine bundle &middot; Full recording attached</span>
                 </span>
-                <div class="wm-tile-copy">
-                  <strong>Player Mode for solo review</strong>
-                  <p>Jump straight from shot to shot with speed and placement data built for self-study.</p>
-                </div>
-              </button>
-              <button type="button" class="wm-feature-tile wm-feature-tile-btn" data-set-studio-mode="coach" aria-pressed="false">
-                <span class="wm-tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3L9 11"/><path d="M17 3l-5 14-3-6-6-3 14-5Z"/></svg>
-                </span>
-                <div class="wm-tile-copy">
-                  <strong>Coach Mode for connected lessons</strong>
-                  <p>Sessions land in your coach inbox automatically instead of getting buried in texts.</p>
-                </div>
-              </button>
-              <button type="button" class="wm-feature-tile wm-feature-tile-btn" id="triggerVoiceTileBtn" aria-pressed="false">
-                <span class="wm-tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="2.8" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg>
-                </span>
-                <div class="wm-tile-copy">
-                  <strong>Optional voice notes</strong>
-                  <p>Coaches type feedback or speak a cue aloud to pin notes to the exact swings.</p>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <footer class="story-card-foot">
-            <button type="button" class="story-btn" data-go-step="1">&#8592; Player Mode</button>
-            <button type="button" class="story-btn story-btn-primary" data-go-step="3">Coach Mode &#8594;</button>
-          </footer>
-        </aside>
-      </div>
-
-      <!-- ===============================================================
-           STEP 3: COACH MODE (SIDE-BY-SIDE COACH & STUDENT REAL IPHONE VIEWS)
-           =============================================================== -->
-      <div class="story-slide" id="storyStep3" data-step-panel="3" role="tabpanel" hidden>
-        <div class="story-visual-pane story-screens-pane">
-          <div class="dual-phones">
-            <!-- LEFT PHONE: COACH SIDE -->
-            <div class="dual-phone-col">
-              <div class="dual-phone-head">
-                <span class="dual-role-badge">Coach</span>
-                <div class="dual-sub-tabs" id="coachSubTabs" role="group" aria-label="Coach app views">
-                  <span class="dual-sub-slider" id="coachSubSlider" aria-hidden="true"></span>
-                  <button type="button" class="dual-sub-btn" data-coach-src="assets/screens/coach-inbox.webp" aria-pressed="true">Inbox</button>
-                  <button type="button" class="dual-sub-btn" data-coach-src="assets/screens/coach-swings.webp" aria-pressed="false">Swings</button>
-                  <button type="button" class="dual-sub-btn" data-coach-src="assets/screens/coach-drafts.webp" aria-pressed="false">Note</button>
-                </div>
+                <p class="coach-quote-body" id="coachReceivedNote">&ldquo;Hey, this one I think I was a bit too fast. Can you help me fix that?&rdquo;</p>
               </div>
-              <div class="iphone-mock iphone-mock-dual">
-                <div class="iphone-notch" aria-hidden="true"></div>
-                <img id="coachScreenImg" src="assets/screens/coach-inbox.webp" alt="Coach iPhone inbox with auto-clipped student practice sessions" width="590" height="1280">
-              </div>
-            </div>
 
-            <div class="dual-connector" aria-hidden="true">
-              <span>&#8596;</span>
-            </div>
-
-            <!-- RIGHT PHONE: STUDENT SIDE -->
-            <div class="dual-phone-col">
-              <div class="dual-phone-head">
-                <span class="dual-role-badge dual-role-student">Student</span>
-                <span class="dual-sub-label">Today</span>
-              </div>
-              <div class="iphone-mock iphone-mock-dual">
-                <div class="iphone-notch" aria-hidden="true"></div>
-                <img src="assets/screens/student-today.webp" alt="Student iPhone showing coach note and playable swing clips" width="590" height="1280">
+              <div class="coach-reply-row">
+                <div class="bundle-textbox-wrap">
+                  <input type="text" class="bundle-textbox" id="coachFeedbackInput" value="You rushed the unit turn on Swing 1. Split-step half a beat earlier and let it drop into your strike zone." aria-label="Type or dictate feedback for this swing">
+                  <button type="button" class="bundle-mic-btn" id="coachMicBtn" title="Dictate feedback (optional)" aria-label="Dictate coach feedback">
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="2.8" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg>
+                  </button>
+                </div>
+                <button type="button" class="studio-action-btn studio-send-btn" id="studioSendBtn" aria-pressed="false">Send Feedback</button>
               </div>
             </div>
           </div>
@@ -585,47 +543,45 @@
           <div class="story-card-body">
             <div class="mode-badge mode-badge-coach">
               <i class="mode-badge-dot" aria-hidden="true"></i>
-              <span>Coach Mode &middot; Roster</span>
+              <span>Coach Mode</span>
             </div>
-            <h2 class="story-title">Built for coaches and their roster</h2>
-            <p class="story-lead">Coach Mode connects every student to your inbox. Review a week of swings in minutes and send drills back in one tap.</p>
+            <h2 class="story-title">Send a whole routine as one package</h2>
+            <p class="story-lead">Players slice a practice recording into swings and label what felt off. Coaches receive the complete routine bundle and reply in one thread.</p>
 
             <div class="wm-feature-stack">
-              <div class="wm-feature-tile wm-feature-tile-active">
+              <button type="button" class="wm-feature-tile wm-feature-tile-btn wm-feature-tile-active" data-set-studio-mode="player" aria-pressed="true">
+                <span class="wm-tile-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="M8 4v12M12 4v12"/></svg>
+                </span>
+                <div class="wm-tile-copy">
+                  <strong>Player perspective</strong>
+                  <p>Cut a drill into swings add notes to specific shots and send the entire routine bundle to your coach.</p>
+                </div>
+              </button>
+              <button type="button" class="wm-feature-tile wm-feature-tile-btn" data-set-studio-mode="coach" aria-pressed="false">
                 <span class="wm-tile-icon" aria-hidden="true">
                   <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5l2.2-6h9.6l2.2 6v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5v-5Z"/><path d="M3 10.5h4.2l1.2 2h3.2l1.2-2H17"/></svg>
                 </span>
                 <div class="wm-tile-copy">
-                  <strong>Coach inbox and slow-mo swings</strong>
-                  <p>Every student session arrives pre-sliced with frame-by-frame playback and voice drafting.</p>
+                  <strong>Coach perspective</strong>
+                  <p>Receive the full routine in your inbox watch each labeled swing back and send feedback in one place.</p>
                 </div>
-              </div>
+              </button>
               <div class="wm-feature-tile">
                 <span class="wm-tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7,5 16,10 7,15"/></svg>
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="2.8" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg>
                 </span>
                 <div class="wm-tile-copy">
-                  <strong>Student Today screen</strong>
-                  <p>Players open straight to your latest feedback with linked swings and their next routine.</p>
-                </div>
-              </div>
-              <div class="wm-feature-tile">
-                <span class="wm-tile-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 8.5h14"/></svg>
-                </span>
-                <div class="wm-tile-copy">
-                  <strong>Simple coaching plans</strong>
-                  <p>$29/month per coach or $79/month per academy with 14 days free.</p>
+                  <strong>Type or dictate quickly</strong>
+                  <p>Write notes directly or tap the small mic icon for quick voice dictation on either side.</p>
                 </div>
               </div>
             </div>
           </div>
 
           <footer class="story-card-foot">
-            <button type="button" class="story-btn" data-go-step="2">&#8592; Back</button>
-            <div class="story-foot-end">
-              <a class="story-btn story-btn-primary" href="about.html#plans">Plans &amp; Pricing &#8594;</a>
-            </div>
+            <button type="button" class="story-btn" data-go-step="1">&#8592; Player Mode</button>
+            <a class="story-btn story-btn-primary" href="about.html#plans">Plans &amp; Pricing &#8594;</a>
           </footer>
         </aside>
       </div>
@@ -633,6 +589,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=33" defer></script>
+  <script src="assets/ar-stage.js?v=34" defer></script>
 </body>
 </html>

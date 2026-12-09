@@ -1011,13 +1011,102 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   color: rgba(248, 251, 255, 0.68);
 }
 
-/* Quiet centered playback control dock beneath Step 1 video (zero clutter copy) */
+/* Quiet playback & SwingVision+ shot filter docks beneath Player Mode video */
 .stage-foot-strip {
   flex: none;
   width: min(100%, calc((100svh - 148px) * 16 / 9));
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.stage-foot-split {
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pv-filter-dock {
+  gap: 3px;
+}
+.pv-filter-btn {
+  padding: 5px 12px;
+  font-size: 0.76rem;
+}
+
+/* Clickable SwingVision-style Shot Log inside Player Mode right card */
+.pv-shot-log {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pv-shot-row {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  padding: 6px 10px;
+  display: grid;
+  grid-template-columns: 44px 1fr auto 44px;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: #16231b;
+  transition: background-color 150ms var(--ease);
+}
+.pv-shot-row:hover {
+  background: #f3efe6;
+}
+.pv-shot-row[aria-current="true"] {
+  background: #173327;
+  color: #fbf6ee;
+}
+.pv-shot-t {
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  font-variant-numeric: tabular-nums;
+  color: #627067;
+}
+.pv-shot-row[aria-current="true"] .pv-shot-t {
+  color: rgba(251, 246, 238, 0.72);
+}
+.pv-shot-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.pv-shot-spd {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #2f4338;
+}
+.pv-shot-row[aria-current="true"] .pv-shot-spd {
+  color: #d8ff2a;
+}
+.pv-shot-tag {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #efeae0;
+  color: #173327;
+}
+.pv-shot-win {
+  background: rgba(216, 255, 42, 0.42);
+  color: #132119;
+}
+.pv-shot-row[aria-current="true"] .pv-shot-tag {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.pv-shot-row[aria-current="true"] .pv-shot-win {
+  background: #d8ff2a;
+  color: #132119;
 }
 .stage-controls-dock {
   display: inline-flex;
@@ -1079,7 +1168,7 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   user-select: text;
 }
 
-/* STEP 2 LEFT: WIDESCREEN INTERACTIVE SWING BREAKDOWN STUDIO (NO HALF-PHONE) */
+/* STEP 2 LEFT: COACH MODE ROUTINE BUNDLE STUDIO (PLAYER PERSPECTIVE <-> COACH PERSPECTIVE) */
 .swing-studio-card {
   min-width: 0;
   min-height: 0;
@@ -1090,17 +1179,35 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 28px 64px -22px rgba(0, 0, 0, 0.8);
-  padding: clamp(12px, 1.4vw, 16px);
+  padding: clamp(11px, 1.3vw, 15px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   overflow: hidden;
   user-select: text;
+}
+.studio-top-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.studio-bundle-pill {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: rgba(251, 246, 238, 0.78);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .studio-video-stage {
   position: relative;
   flex: 1 1 0;
-  min-height: 190px;
+  min-height: 170px;
   border-radius: 15px;
   overflow: hidden;
   background: #080a0b;
@@ -1388,11 +1495,18 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   flex: none;
   transition: background-color 180ms var(--ease), color 180ms var(--ease);
 }
-.swing-chip-spd {
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  font-weight: 500;
-  color: #6a7770;
+.swing-note-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #173327;
+  opacity: 0.25;
+  flex: none;
+  transition: opacity 160ms var(--ease), background-color 160ms var(--ease);
+}
+.swing-chip.has-note .swing-note-dot {
+  opacity: 1;
+  background: #1a5c3c;
 }
 .swing-chip[aria-pressed="true"] {
   color: #132119;
@@ -1401,51 +1515,27 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   background: #173327;
   color: #d8ff2a;
 }
-.swing-chip[aria-pressed="true"] .swing-chip-spd {
-  color: #173327;
-  font-weight: 600;
-}
 
-/* Interactive Player Mode vs Coach Mode Drawer inside Step 2 */
-.studio-mode-drawer {
-  flex: none;
-  padding: 10px 12px;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #faf7f1 0%, #f1ece2 100%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    0 8px 20px -12px rgba(0, 0, 0, 0.42);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  color: #15211a;
-}
-.studio-mode-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+/* Perspective Switcher (dark obsidian Watermelon Continuous Tabs at top of Coach Mode studio) */
 .studio-mode-tabs {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: 4px;
   border-radius: 999px;
-  background: #e3ddd0;
-  box-shadow: inset 0 1px 3px rgba(18, 28, 22, 0.1);
+  background: linear-gradient(180deg, #252320 0%, #161513 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 -1px 3px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .studio-mode-slider {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  height: calc(100% - 6px);
+  top: 4px;
+  left: 4px;
+  height: calc(100% - 8px);
   border-radius: 999px;
-  background: #173327;
-  box-shadow: 0 3px 10px rgba(16, 36, 26, 0.28);
+  background: linear-gradient(180deg, #ffffff 0%, #f1ede4 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
   pointer-events: none;
   z-index: 0;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1457,63 +1547,144 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #46544c;
-  padding: 5px 13px;
+  color: rgba(251, 246, 238, 0.72);
+  padding: 5px 14px;
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: color 180ms var(--ease);
 }
-.studio-mode-btn:hover { color: #132119; }
-.studio-mode-btn[aria-selected="true"] { color: #fbf6ee; }
-.studio-mode-caption {
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: #55635b;
+.studio-mode-btn:hover { color: #ffffff; }
+.studio-mode-btn[aria-selected="true"] { color: #132119; }
+
+/* Shared Bundle Workbench Tray (Player label + send bundle <-> Coach receive + reply) */
+.studio-mode-drawer {
+  flex: none;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #faf7f1 0%, #f1ece2 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 8px 20px -12px rgba(0, 0, 0, 0.42);
+  color: #15211a;
 }
-.studio-mode-panel {
+.bundle-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bundle-panel[hidden] { display: none; }
+.bundle-input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bundle-field-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #36453c;
+  padding-left: 2px;
+}
+.bundle-textbox-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px 4px 11px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid rgba(23, 51, 39, 0.14);
+  box-shadow: inset 0 1px 2px rgba(18, 28, 22, 0.04);
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+.bundle-textbox-wrap:focus-within {
+  border-color: #173327;
+  box-shadow: 0 0 0 3px rgba(23, 51, 39, 0.1);
+}
+.bundle-textbox {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #132119;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  padding: 4px 0;
+}
+.bundle-mic-btn {
+  appearance: none;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(23, 51, 39, 0.1);
+  background: #f4f0e8;
+  color: #3a4a41;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+}
+.bundle-mic-btn:hover {
+  background: #173327;
+  color: #d8ff2a;
+}
+.bundle-mic-btn.is-listening {
+  background: #173327;
+  color: #d8ff2a;
+  box-shadow: 0 0 0 3px rgba(216, 255, 42, 0.45);
+}
+.bundle-send-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bundle-meta-group {
+  display: inline-flex;
+  align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
-.studio-mode-panel[hidden] { display: none; }
-.studio-solo-stats {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 0.85fr;
-  gap: 8px;
-}
-.studio-stat-box {
-  padding: 8px 11px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid rgba(23, 51, 39, 0.08);
-  box-shadow: 0 2px 6px -4px rgba(18, 28, 22, 0.14);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.studio-stat-k {
+.bundle-count-tag {
   font-family: var(--mono);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #69766e;
+  color: #173327;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e5dfd2;
 }
-.studio-stat-v {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #132119;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.bundle-full-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #3d4d44;
+  cursor: pointer;
 }
-.studio-stat-in { color: #166534; }
+.bundle-full-check input {
+  accent-color: #173327;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.bundle-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.studio-action-btn[hidden] {
+  display: none;
+}
 .studio-action-btn {
   appearance: none;
   flex: none;
@@ -1521,13 +1692,13 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(23, 51, 39, 0.18);
   background: #ffffff;
   color: #173327;
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -1545,73 +1716,6 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   border-color: #173327;
   color: #d8ff2a;
 }
-.studio-coach-note-box {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: #ffffff;
-  border: 1px solid rgba(23, 51, 39, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.studio-coach-note-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.72rem;
-}
-.studio-coach-note-head strong {
-  color: #132119;
-  font-weight: 600;
-}
-.studio-voice-status {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  font-weight: 600;
-  color: #173327;
-  background: rgba(216, 255, 42, 0.34);
-  padding: 2px 7px;
-  border-radius: 999px;
-}
-.studio-coach-note-text {
-  margin: 0;
-  font-size: 0.77rem;
-  line-height: 1.38;
-  color: #36453c;
-}
-.studio-coach-actions {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.wm-eq-mini {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 11px;
-}
-.wm-eq-mini i {
-  display: block;
-  width: 2px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-}
-.wm-eq-mini i:nth-child(2) { height: 11px; }
-.wm-eq-mini i:nth-child(3) { height: 7px; }
-.studio-voice-btn.is-listening .wm-eq-mini i {
-  animation: wmEqPulse 0.65s ease-in-out infinite;
-}
-.studio-voice-btn.is-listening .wm-eq-mini i:nth-child(2) { animation-delay: 0.14s; }
-.studio-voice-btn.is-listening .wm-eq-mini i:nth-child(3) { animation-delay: 0.28s; }
-@keyframes wmEqPulse {
-  0%, 100% { transform: scaleY(0.4); }
-  50% { transform: scaleY(1); }
-}
 .studio-send-btn {
   background: #173327;
   border-color: #173327;
@@ -1620,6 +1724,44 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
 .studio-send-btn:hover {
   background: #214937;
   border-color: #214937;
+}
+.coach-received-quote {
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #e9e3d7;
+  border: 1px solid rgba(23, 51, 39, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.coach-quote-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.71rem;
+}
+.coach-quote-head strong {
+  color: #132119;
+  font-weight: 600;
+}
+.coach-bundle-tag {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #36473e;
+}
+.coach-quote-body {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.35;
+  color: #25342b;
+  font-style: italic;
+}
+.coach-reply-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Mode differentiation badge on Slide 1 (Player Mode) and Slide 3 (Coach Mode) */
@@ -1842,11 +1984,51 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: clamp(22px, 2.4vw, 30px) clamp(20px, 2.2vw, 26px) 16px;
+  padding: clamp(14px, 1.8vw, 22px) clamp(18px, 2vw, 24px) 12px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 15px;
+  justify-content: safe center;
+  gap: 10px;
+}
+@media (max-height: 820px) {
+  .story-shell {
+    padding: 12px clamp(14px, 2vw, 24px) 14px;
+    gap: 12px;
+  }
+  .story-card-body {
+    padding: 10px 18px 8px;
+    gap: 7px;
+  }
+  .story-card-foot {
+    padding: 10px clamp(18px, 2vw, 24px);
+  }
+  .story-title {
+    font-size: 1.32rem;
+  }
+  .story-lead {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .telemetry-well {
+    padding: 8px 4px;
+  }
+  .pv-shot-log {
+    padding: 4px;
+    gap: 2px;
+  }
+  .pv-shot-row {
+    padding: 4px 9px;
+  }
+  .wm-feature-stack {
+    gap: 6px;
+  }
+  .wm-feature-tile {
+    padding: 7px 11px;
+  }
+  .wm-tile-copy p {
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
 }
 .story-title {
   margin: 0;
