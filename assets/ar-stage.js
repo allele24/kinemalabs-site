@@ -73,11 +73,13 @@
   let frameCacheValid = false;
 
   // =========================================================================
-  // GENERAL CLIP-AGNOSTIC BALL TRACK & RALLY EVENT SANITIZER
-  // Automatically removes far-court occlusion jitter, isolated micro-bursts,
-  // single-frame shoe/foot teleports, and stationary dead-ball locks on ANY video.
+  // GENERAL CLIP-AGNOSTIC BALL TRACK SANITIZER & CONTINUOUS GAP-BRIDGING PIPELINE
+  // 1) Removes far-court occlusion jitter, micro-bursts, foot-spike teleports,
+  //    and stationary dead-ball buzz on ANY video.
+  // 2) Continuously bridges mid-flight dropouts and far-court player occlusions
+  //    with clamped parabolic/Hermite trajectories so tracking NEVER cuts in/out.
   // =========================================================================
-  function sanitizeBallTrack(rawPx) {
+  function sanitizeBallTrack(rawPx, events = []) {
     if (!rawPx || rawPx.length < 4) return [];
 
     // 1. Segment into contiguous tracklets (break on blind gap > 0.11s or teleport > 12% frame)
@@ -118,7 +120,6 @@
       const n = seg.length;
       const bad = new Array(n).fill(false);
 
-      // 4a. Single-frame spatial spike (e.g. snapping down to far player's foot and right back)
       for (let i = 1; i < n - 1; i++) {
         const p0 = seg[i - 1], p1 = seg[i], p2 = seg[i + 1];
         const d1 = Math.hypot(p1[1] - p0[1], p1[2] - p0[2]);
@@ -129,7 +130,6 @@
         }
       }
 
-      // 4b. Multi-reversal oscillation detector (>= 2 sharp reversals cos < -0.25 in +/-3 frames inside tiny box)
       const revs = new Array(n).fill(false);
       for (let i = 1; i < n - 1; i++) {
         if (bad[i - 1] || bad[i] || bad[i + 1]) continue;
@@ -155,7 +155,6 @@
         }
       }
 
-      // Re-collect clean contiguous sub-segments (>= 4 frames)
       let sub = [];
       for (let i = 0; i < n; i++) {
         if (bad[i]) {
@@ -169,9 +168,8 @@
     }
 
     // 5. Gentle 3-point sub-pixel smoothing strictly on smooth non-bounce interior frames
-    const out = [];
-    for (const seg of surviving) {
-      const sm = seg.map((p) => [p[0], p[1], p[2], p[3]]);
+    const smoothedSegs = surviving.map((seg) => {
+      const sm = seg.map((p) => [p[0], p[1], p[2], p[3], 0]); // 5th slot: 0=real, 1=bridged
       for (let i = 1; i < seg.length - 1; i++) {
         const p0 = seg[i - 1], p1 = seg[i], p2 = seg[i + 1];
         if (p1[0] - p0[0] <= 0.045 && p2[0] - p1[0] <= 0.045) {
@@ -184,7 +182,71 @@
           }
         }
       }
-      for (const p of sm) out.push(p);
+      return sm;
+    });
+
+    // 6. Continuously bridge dropouts & far-court player occlusions (up to 1.05s) so tracking NEVER cuts out
+    const out = [];
+    for (let sIdx = 0; sIdx < smoothedSegs.length; sIdx++) {
+      const seg = smoothedSegs[sIdx];
+      for (const p of seg) out.push(p);
+
+      if (sIdx + 1 < smoothedSegs.length) {
+        const nextSeg = smoothedSegs[sIdx + 1];
+        const a = seg[seg.length - 1];
+        const b = nextSeg[0];
+        const gap = b[0] - a[0];
+        if (gap > 0.045 && gap <= 1.05) {
+          const steps = Math.max(2, Math.round(gap / 0.0333));
+          const aPrev = seg[Math.max(0, seg.length - 2)];
+          const bNext = nextSeg[Math.min(nextSeg.length - 1, 1)];
+          const dtA = Math.max(0.025, a[0] - aPrev[0]);
+          const dtB = Math.max(0.025, bNext[0] - b[0]);
+
+          if (gap <= 0.25) {
+            // Short mid-flight dropout: clamped cubic Hermite (C1 position & velocity continuity)
+            const du = b[1] - a[1], dv = b[2] - a[2];
+            const maxSpd = Math.max(0.18, Math.hypot(du, dv) / gap * 1.4);
+            const v0u = clamp((a[1] - aPrev[1]) / dtA, -maxSpd, maxSpd);
+            const v0v = clamp((a[2] - aPrev[2]) / dtA, -maxSpd, maxSpd);
+            const v1u = clamp((bNext[1] - b[1]) / dtB, -maxSpd, maxSpd);
+            const v1v = clamp((bNext[2] - b[2]) / dtB, -maxSpd, maxSpd);
+            for (let k = 1; k < steps; k++) {
+              const u = k / steps;
+              const h00 = 2 * u * u * u - 3 * u * u + 1;
+              const h10 = u * u * u - 2 * u * u + u;
+              const h01 = -2 * u * u * u + 3 * u * u;
+              const h11 = u * u * u - u * u;
+              out.push([
+                a[0] + gap * u,
+                h00 * a[1] + h10 * gap * v0u + h01 * b[1] + h11 * gap * v1u,
+                h00 * a[2] + h10 * gap * v0v + h01 * b[2] + h11 * gap * v1v,
+                a[3],
+                1,
+              ]);
+            }
+          } else {
+            // Longer occlusion (e.g. ball rising behind far player to racquet contact):
+            // smooth gravity-parabolic arc between real entry/exit anchors (zero overshoot, zero jitter)
+            const hit = (events || []).find((ev) =>
+              (ev.kind === "far_hit" || ev.kind === "near_hit") && ev.t >= a[0] + 0.08 && ev.t <= b[0] + 0.14
+            );
+            const arcLift = clamp(gap * 0.024, 0.008, 0.022);
+            const apexFrac = hit ? clamp((hit.t - a[0]) / gap, 0.35, 0.82) : 0.52;
+            for (let k = 1; k < steps; k++) {
+              const u = k / steps;
+              // Smooth ease in u with subtle upward parabolic lift (-v in screen space)
+              const easeU = u * u * (3 - 2 * u);
+              const px = lerp(a[1], b[1], easeU);
+              const arcShape = u <= apexFrac
+                ? Math.sin((u / apexFrac) * Math.PI * 0.5)
+                : Math.cos(((u - apexFrac) / Math.max(0.05, 1 - apexFrac)) * Math.PI * 0.5);
+              const py = lerp(a[2], b[2], u) - arcLift * arcShape;
+              out.push([a[0] + gap * u, px, py, a[3], 1]);
+            }
+          }
+        }
+      }
     }
     return out;
   }
@@ -770,19 +832,19 @@
       const isIn = margin >= -0.05;
       const accent = isIn ? "#d8ff2a" : "#fb7185";
 
+      const isFar = ev.kind === "far_bounce" || ev.y > 11.885;
       ctx.save();
       ctx.globalAlpha = fade;
-      ctx.fillStyle = accent;
+      // Clean impact dot ONLY (no pulsing circle around far-out impacts!)
+      ctx.fillStyle = "rgba(10, 14, 12, 0.55)";
       ctx.beginPath();
-      ctx.ellipse(bx, by, 4.0, 1.9, 0, 0, Math.PI * 2);
+      ctx.ellipse(bx, by, isFar ? 4.4 : 5.4, isFar ? 2.2 : 2.6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const ringGrow = clamp(age / 0.55, 0, 1);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.5;
+      ctx.fillStyle = accent;
       ctx.beginPath();
-      ctx.ellipse(bx, by, 5.5 + ringGrow * 13, 2.4 + ringGrow * 4.8, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.ellipse(bx, by, isFar ? 3.2 : 4.0, isFar ? 1.6 : 1.9, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       if (visW >= 460) {
         const distCm = Math.abs(Math.round(margin * 100));
@@ -793,9 +855,9 @@
         const lx = clamp(bx + 18, 16, visW - 150);
         const ly = clamp(by - 20, 34, visH - 42);
         ctx.strokeStyle = accent;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.moveTo(bx + 4, by - 2);
+        ctx.moveTo(bx + 3, by - 1.5);
         ctx.lineTo(lx, ly);
         ctx.stroke();
         drawReadablePill(ctx, lx, ly, `Bounce: ${callTitle}`, callSub, accent, "left");
@@ -846,63 +908,50 @@
     const cur = sampleBallPxAt(ballPx, t);
 
     if (cur) {
-      // Build a short, clean, continuous pixel-locked optical arc (max 0.16s, ZERO bunching or smear!)
+      // Compact, refined short flight whisper (0.095s max, NO circle around the ball!)
+      const trailSpan = 0.095;
       const trail = [];
       const curX = vx + cur.u * vw;
       const curY = vy + cur.v * vh;
       trail.push({ x: curX, y: curY, dt: 0 });
 
-      let prev = [t, cur.u, cur.v, ballPx[cur.lo][3]];
+      let prev = [t, cur.u, cur.v];
       for (let i = cur.lo; i >= 0; i--) {
         const p = ballPx[i];
         const age = t - p[0];
-        if (age > 0.17) break;
+        if (age > trailSpan) break;
         const stepDt = prev[0] - p[0];
         const stepDist = Math.hypot(prev[1] - p[1], prev[2] - p[2]);
-        // Break cleanly on gaps, teleports, or track switches so it NEVER jumps across the screen!
-        if (stepDt > 0.11 || stepDist > 0.12) break;
+        if (stepDt > 0.12 || stepDist > 0.14) break;
         const px = vx + p[1] * vw;
         const py = vy + p[2] * vh;
-        // Skip nearly stagnant pixels so the arc NEVER bunches into a blob
-        if (Math.hypot(px - trail[trail.length - 1].x, py - trail[trail.length - 1].y) >= 2.2) {
+        if (Math.hypot(px - trail[trail.length - 1].x, py - trail[trail.length - 1].y) >= 1.8) {
           trail.push({ x: px, y: py, dt: age });
         }
         prev = p;
       }
       trail.reverse();
 
+      // Perspective-scaled line weight (delicate & crisp on the far side of the court)
+      const depthScale = clamp((cur.v - 0.36) / 0.28, 0.55, 1.0);
       const rgb = "216, 255, 42";
       ctx.save();
       ctx.globalAlpha = clamp((cur.alpha ?? 1) * reveal, 0, 1);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // Draw whisper-thin tapered flight arc ONLY when ball is actively moving (never during still toss apex)
       if (trail.length >= 2) {
         for (let i = 1; i < trail.length; i++) {
           const a = trail[i - 1], b = trail[i];
-          const frac = clamp(1 - b.dt / 0.17, 0, 1);
-          ctx.strokeStyle = `rgba(${rgb}, ${(0.08 + 0.72 * frac * frac).toFixed(3)})`;
-          ctx.lineWidth = 0.9 + 1.3 * frac;
+          const frac = clamp(1 - b.dt / trailSpan, 0, 1);
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.06 + 0.74 * frac * frac).toFixed(3)})`;
+          ctx.lineWidth = (0.7 + 1.15 * frac) * depthScale;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
         }
       }
-
-      // Crisp precision target ring centered DEAD-ON the real yellow tennis ball
-      ctx.strokeStyle = "rgba(10, 16, 12, 0.55)";
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.arc(curX, curY, 9.0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(${rgb}, 0.98)`;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(curX, curY, 9.0, 0, Math.PI * 2);
-      ctx.stroke();
       ctx.restore();
     }
 
@@ -1132,11 +1181,11 @@
     if (!next) return;
     clip = next;
     H_mat = solveHomography(clip.corners);
-    // Run general clip-agnostic sanitizer directly on raw WASB output (zero clip-specific hardcoding)
-    cleanBallPx = sanitizeBallTrack(clip.ballPx || []);
+    // Run general clip-agnostic sanitizer + continuous gap-bridging pipeline directly on raw WASB output
     const sanitized = sanitizeRallyEvents(clip.rallyEvents || [], clip.ballLegs || []);
     cleanRallyEvents = sanitized.events;
     cleanBallLegs = sanitized.legs;
+    cleanBallPx = sanitizeBallTrack(clip.ballPx || [], cleanRallyEvents);
     rallyLoopStart = cleanBallPx.length ? Math.max(0, cleanBallPx[0][0] + 0.15) : 0;
     rallyLoopEnd = cleanBallPx.length ? Math.min(clip.duration || 8.6, cleanBallPx[cleanBallPx.length - 1][0] + 0.35) : (clip.duration || 8.6);
     frameCacheValid = false;
