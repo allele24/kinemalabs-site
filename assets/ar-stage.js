@@ -58,13 +58,21 @@
   const scoreRallyMeta = document.getElementById("scoreRallyMeta");
   const scoreSpeedMeta = document.getElementById("scoreSpeedMeta");
 
-  // Mode 1: Player Mode (SwingVision+ Shot Filters & Live Shot Log)
-  const pvFilterBtns = [...document.querySelectorAll(".pv-filter-btn")];
-  const pvShotRows = [...document.querySelectorAll(".pv-shot-row")];
+  // Mode 1: Player Mode (Click-to-play AR Match Replay + AR Overlay toggle)
+  const arCenterPlayBtn = document.getElementById("arCenterPlayBtn");
+  const arOverlayToggle = document.getElementById("arOverlayToggle");
+  const scoreBug = document.getElementById("scoreBug");
+  const demoFooterBackBtn = document.getElementById("demoFooterBackBtn");
 
-  // Mode 2: Coach Mode Routine Bundle Studio (Player Perspective <-> Coach Perspective)
+  // Section 3: Inside the App click-through gallery
+  const appGalleryItems = [...document.querySelectorAll(".app-gallery-item")];
+  const appGalleryImg = document.getElementById("appGalleryImg");
+
+  // Section 2: Coach Mode Routine Bundle Workbench (Independent Player <-> Coach)
   const storyStepper = document.getElementById("storyStepper");
   const stepperSlider = document.getElementById("stepperSlider");
+  const pvFilterBtns = [];
+  const pvShotRows = [];
   const studioVideo = document.getElementById("studioVideo");
   const studioShotTag = document.getElementById("studioShotTag");
   const studioMetricTag = document.getElementById("studioMetricTag");
@@ -122,6 +130,7 @@
   let rallyLoopStart = 0.25;
   let rallyLoopEnd = 8.4;
   let comfortablePace = true; // 0.65x default so viewers can follow every shot comfortably
+  let arOverlayEnabled = true; // toggleable AR overlay over the real match footage
   let exactMediaTime = null;  // synced from requestVideoFrameCallback for pixel-exact ball lock
   const frameCache = document.createElement("canvas");
   let frameCacheValid = false;
@@ -561,9 +570,17 @@
   // =========================================================================
   // 3. 3-STEP GUIDED STORY NAVIGATION
   // =========================================================================
-  function setPlayButtonState(playing) {
-    if (arPlayIcon) arPlayIcon.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
-    if (arPlayLabel) arPlayLabel.textContent = playing ? "Pause" : "Play";
+  function setPlayButtonState(state) {
+    // state: true/"playing" | false/"paused" | "ended"
+    const isPlaying = state === true || state === "playing";
+    const isEnded = state === "ended";
+    if (arPlayIcon) arPlayIcon.innerHTML = isPlaying ? "&#10074;&#10074;" : (isEnded ? "&#8635;" : "&#9654;");
+    if (arPlayLabel) arPlayLabel.textContent = isPlaying ? "Pause" : (isEnded ? "Replay" : "Play");
+    if (arCenterPlayBtn) {
+      arCenterPlayBtn.hidden = isPlaying;
+      const lbl = arCenterPlayBtn.querySelector("span:last-child");
+      if (lbl) lbl.textContent = isEnded ? "Replay Match" : "Play Match Replay";
+    }
   }
 
   function positionSlider(track, slider, activeEl, instant = false) {
@@ -821,7 +838,8 @@
     if (seekVideo && studioVideo) {
       try { studioVideo.currentTime = sw.start; } catch (_) {}
       renderStudioTimelineAt(sw.start);
-      if (autoPlay && currentStep === 2 && !reduced) {
+      if (autoPlay && !reduced) {
+        if (!arVideo.paused) { arVideo.pause(); setPlayButtonState("paused"); }
         studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
         studioVideo.play().then(() => setStudioPlayUI("playing")).catch(() => setStudioPlayUI("paused"));
       } else {
@@ -1050,7 +1068,7 @@
   }
 
   function tickStudioPlayback() {
-    if (!studioVideo || currentStep !== 2 || !arOverlay || !arOverlay.classList.contains("open")) return;
+    if (!studioVideo || !arOverlay || !arOverlay.classList.contains("open")) return;
     if (studioScrubbing) return;
     const sw = STUDIO_SWINGS[activeSwingIdx];
     const t = studioVideo.currentTime || 0;
@@ -1063,6 +1081,21 @@
       return;
     }
     renderStudioTimelineAt(t);
+  }
+
+  // Section 3: Independent Inside-the-App click-through gallery
+  appGalleryItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      appGalleryItems.forEach((b) => b.setAttribute("aria-selected", String(b === item)));
+      if (appGalleryImg && item.dataset.appSrc) {
+        appGalleryImg.src = item.dataset.appSrc;
+        if (item.dataset.appAlt) appGalleryImg.alt = item.dataset.appAlt;
+      }
+    });
+  });
+
+  if (demoFooterBackBtn) {
+    demoFooterBackBtn.addEventListener("click", exitArGlasses);
   }
 
   selectStudioSwing(0, false, false);
@@ -1104,18 +1137,27 @@
 
   function openOverlayDOM() {
     if (!arOverlay) return;
+    arOverlay.scrollTop = 0;
     arOverlay.classList.add("open");
     arOverlay.setAttribute("aria-hidden", "false");
     document.body.classList.add("ar-active");
     scanAnimStart = performance.now();
+    scanSweep = 1;
     requestAnimationFrame(() => syncAllSliders(true));
-    if (clip && currentStep === 1 && !reduced) {
+    // Start Player Mode cleanly paused on opening frame (click-to-play, no frantic auto-looping)
+    if (clip && arVideo) {
+      arVideo.pause();
       arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
-      if (arVideo.currentTime < rallyLoopStart - 0.05 || arVideo.currentTime > rallyLoopEnd) {
-        arVideo.currentTime = rallyLoopStart;
-        exactMediaTime = rallyLoopStart;
-      }
-      arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
+      try { arVideo.currentTime = rallyLoopStart; exactMediaTime = rallyLoopStart; } catch (_) {}
+      setPlayButtonState("paused");
+    }
+    // Position Coach Mode video on Swing 1 start frame (paused until user clicks Play or a swing)
+    if (studioVideo) {
+      studioVideo.pause();
+      const sw = STUDIO_SWINGS[activeSwingIdx] || STUDIO_SWINGS[0];
+      try { studioVideo.currentTime = sw.start; } catch (_) {}
+      renderStudioTimelineAt(sw.start);
+      setStudioPlayUI("paused");
     }
   }
 
@@ -1794,15 +1836,13 @@
   }
 
   function drawArStage() {
-    if (!clip || !arCanvas || !arOverlay || !arOverlay.classList.contains("open") || currentStep !== 1) return;
+    if (!clip || !arCanvas || !arOverlay || !arOverlay.classList.contains("open")) return;
 
-    // Respect active SwingVision+ shot filter window or loop full rally
-    const filterWin = PV_FILTER_WINDOWS[activeShotFilter];
-    const loopLo = filterWin ? filterWin[0] : rallyLoopStart;
-    const loopHi = filterWin ? filterWin[1] : rallyLoopEnd;
-    if (!arVideo.paused && (arVideo.currentTime >= loopHi || arVideo.currentTime < loopLo - 0.25)) {
-      arVideo.currentTime = loopLo;
-      exactMediaTime = loopLo;
+    // Play the full match rally cleanly ONCE and pause at Replay (no obnoxious background looping)
+    if (!arVideo.paused && arVideo.currentTime >= rallyLoopEnd) {
+      arVideo.pause();
+      try { arVideo.currentTime = rallyLoopEnd; exactMediaTime = rallyLoopEnd; } catch (_) {}
+      setPlayButtonState("ended");
     }
 
     const t = exactMediaTime != null && Math.abs(exactMediaTime - (arVideo.currentTime || 0)) < 0.2
@@ -1832,8 +1872,10 @@
     const vx = (W - vw) * 0.5, vy = (H - vh) * 0.5;
 
     drawVideoSource(ctx, vx, vy, vw, vh);
-    drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
-    drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, Math.max(0.55, scanSweep), W, H);
+    if (arOverlayEnabled) {
+      drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
+      drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, Math.max(0.55, scanSweep), W, H);
+    }
   }
 
   // =========================================================================
@@ -1896,15 +1938,33 @@
     });
   }
 
+  if (arOverlayToggle) {
+    arOverlayToggle.addEventListener("click", () => {
+      arOverlayEnabled = !arOverlayEnabled;
+      arOverlayToggle.setAttribute("aria-pressed", String(arOverlayEnabled));
+      arOverlayToggle.textContent = arOverlayEnabled ? "AR Overlay: On" : "AR Overlay: Off";
+      if (scoreBug) scoreBug.hidden = !arOverlayEnabled;
+    });
+  }
+
   const togglePlay = () => {
     if (arVideo.paused) {
-      arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
+      if (studioVideo && !studioVideo.paused) {
+        studioVideo.pause();
+        setStudioPlayUI("paused");
+      }
+      if (arVideo.currentTime >= rallyLoopEnd - 0.1 || arVideo.currentTime < rallyLoopStart - 0.1) {
+        try { arVideo.currentTime = rallyLoopStart; exactMediaTime = rallyLoopStart; } catch (_) {}
+      }
+      arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
+      arVideo.play().then(() => setPlayButtonState("playing")).catch(() => setPlayButtonState("paused"));
     } else {
       arVideo.pause();
-      setPlayButtonState(false);
+      setPlayButtonState("paused");
     }
   };
   if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
+  if (arCenterPlayBtn) arCenterPlayBtn.addEventListener("click", togglePlay);
   if (arCanvas) arCanvas.addEventListener("click", togglePlay);
 
   fetch("assets/video/ar-telemetry.json?v=6")
