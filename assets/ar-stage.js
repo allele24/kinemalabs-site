@@ -42,7 +42,18 @@
   const storySpeedBadge = document.getElementById("storySpeedBadge");
   const storyCallBadge = document.getElementById("storyCallBadge");
   const storyScoreBadge = document.getElementById("storyScoreBadge");
+  const stageMetaPill = document.getElementById("stageMetaPill");
+  const scoreNearRow = document.getElementById("scoreNearRow");
+  const scoreFarRow = document.getElementById("scoreFarRow");
+  const scoreNearDot = document.getElementById("scoreNearDot");
+  const scoreFarDot = document.getElementById("scoreFarDot");
+  const scoreNearName = document.getElementById("scoreNearName");
+  const scoreFarName = document.getElementById("scoreFarName");
+  const scoreNearSet = document.getElementById("scoreNearSet");
+  const scoreNearGame = document.getElementById("scoreNearGame");
   const scoreNearPts = document.getElementById("scoreNearPts");
+  const scoreFarSet = document.getElementById("scoreFarSet");
+  const scoreFarGame = document.getElementById("scoreFarGame");
   const scoreFarPts = document.getElementById("scoreFarPts");
   const scoreRallyMeta = document.getElementById("scoreRallyMeta");
   const scoreSpeedMeta = document.getElementById("scoreSpeedMeta");
@@ -359,6 +370,19 @@
         }
         filteredEvents.sort((a, b) => a.t - b.t);
       }
+    }
+
+    // Mark bounce events with a general continuation-hit awareness: if a player on that side
+    // immediately strikes a valid return (< 1.4s), allow a 0.25m homography/airborne tolerance
+    // so mid-rally balls clearly played in-bounds never flash false OUT calls.
+    for (let idx = 0; idx < filteredEvents.length; idx++) {
+      const ev = filteredEvents[idx];
+      if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
+      const expectHit = ev.kind === "far_bounce" ? "far_hit" : "near_hit";
+      const nextSameHit = filteredEvents.find((o, j) => j > idx && o.kind === expectHit && o.t - ev.t > 0 && o.t - ev.t <= 1.4);
+      const margin = singlesMarginMeters(ev.x, ev.y);
+      ev._margin = margin;
+      ev._isIn = nextSameHit ? (margin >= -0.25) : (margin >= -0.05);
     }
 
     return { events: filteredEvents, legs: filteredLegs };
@@ -928,8 +952,7 @@
       if (!uv) continue;
       const bx = vx + uv[0] * vw, by = vy + uv[1] * vh;
       const fade = clamp(1 - Math.max(0, age - 0.75) / 0.5, 0, 1);
-      const margin = singlesMarginMeters(ev.x, ev.y);
-      const isIn = margin >= -0.05;
+      const isIn = typeof ev._isIn === "boolean" ? ev._isIn : (singlesMarginMeters(ev.x, ev.y) >= -0.05);
       const accent = isIn ? "#d8ff2a" : "#fb7185";
       const isFar = ev.kind === "far_bounce" || ev.y > 11.885;
 
@@ -1040,6 +1063,7 @@
     // Quiet broadcast ticker tucked in the top-left corner — never covers players, net, or court
     let shotText = null;
     let shotAccent = "#d8ff2a";
+    let latestShotT = -1;
     for (const r of (clip.reps || [])) {
       if (t >= r.hit && t <= r.hit + 1.55) {
         const strokeName = (r.stroke || "Shot").replace(/^\w/, (c) => c.toUpperCase());
@@ -1047,31 +1071,35 @@
           ? `${strokeName} · ${Math.round(r.speed_mph)} mph`
           : (r.direction && r.depth ? `${strokeName} · ${r.depth} ${r.direction}` : strokeName);
         shotAccent = "#d8ff2a";
-        break;
+        latestShotT = r.hit;
       }
     }
-    if (!shotText) {
-      for (const ev of cleanRallyEvents) {
-        if (typeof ev.speed_mph === "number" && ev.speed_mph >= 38 && t >= ev.t && t <= ev.t + 1.45) {
-          const label = ev.kind === "far_serve" ? "Serve" : (ev.kind === "near_hit" ? "Forehand" : "Return");
+    for (const ev of cleanRallyEvents) {
+      if (ev.kind !== "far_serve" && ev.kind !== "near_hit" && ev.kind !== "far_hit") continue;
+      if (t >= ev.t && t <= ev.t + 1.45 && ev.t >= latestShotT) {
+        const label = ev.kind === "far_serve" || ev.stroke === "serve"
+          ? "Serve"
+          : (ev.kind === "near_hit" ? (clip.players?.[0] || "Near") : (clip.players?.[1] || "Far"));
+        if (typeof ev.speed_mph === "number" && ev.speed_mph >= 30) {
           shotText = `${label} · ${Math.round(ev.speed_mph)} mph`;
           shotAccent = ev.kind === "near_hit" ? "#d8ff2a" : "#7dd3fc";
-          break;
+          latestShotT = ev.t;
         }
       }
     }
 
     let bounceText = null;
     let bounceAccent = "#d8ff2a";
-    for (const ev of cleanRallyEvents) {
+    for (let i = cleanRallyEvents.length - 1; i >= 0; i--) {
+      const ev = cleanRallyEvents[i];
       if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
       const age = t - ev.t;
-      if (age >= 0 && age <= 1.25) {
-        const margin = singlesMarginMeters(ev.x, ev.y);
-        const isIn = margin >= -0.05;
+      if (age >= 0 && age <= 1.05 && ev.t >= latestShotT - 0.05) {
+        const margin = typeof ev._margin === "number" ? ev._margin : singlesMarginMeters(ev.x, ev.y);
+        const isIn = typeof ev._isIn === "boolean" ? ev._isIn : (margin >= -0.05);
         const distCm = Math.abs(Math.round(margin * 100));
         bounceText = isIn
-          ? (distCm < 150 ? `IN · ${distCm} cm` : "IN")
+          ? (distCm > 0 && distCm < 120 ? `IN · ${distCm} cm` : "IN")
           : `OUT · ${distCm} cm`;
         bounceAccent = isIn ? "#d8ff2a" : "#fb7185";
         break;
@@ -1198,49 +1226,69 @@
     return false;
   }
 
+  const PTS_LADDER = ["0", "15", "30", "40", "G"];
+
   function updateStep1Badges(t) {
     if (!clip) return;
-    let latestMph = clip.id === "stanford" ? 110 : 92;
-    let latestCall = "In";
+    let latestMph = null;
+    let latestCall = null;
     let shots = 0;
     let pointWinner = null;
 
-    // Derive point end generally from the last out-bounce of the active rally
+    // Derive point end & winner generally from clip.autoPoints (Modal auto-scorer) or final out-bounce
+    const ap = (clip.autoPoints && clip.autoPoints[0]) || null;
     const lastEv = cleanRallyEvents[cleanRallyEvents.length - 1];
-    const pointEndT = (lastEv && (lastEv.kind === "far_bounce" || lastEv.kind === "near_bounce") && singlesMarginMeters(lastEv.x, lastEv.y) < -0.05)
-      ? lastEv.t
-      : Infinity;
+    let pointEndT = Infinity;
+    let resolvedWinner = null;
+    if (ap && typeof ap.t1 === "number" && ap.auto_winner) {
+      pointEndT = ap.t1;
+      resolvedWinner = ap.auto_winner === "opponent" ? "far" : "near";
+    } else if (lastEv && (lastEv.kind === "far_bounce" || lastEv.kind === "near_bounce") && lastEv._isIn === false) {
+      pointEndT = lastEv.t;
+      resolvedWinner = lastEv.kind === "far_bounce" ? "far" : "near";
+    }
 
     for (const ev of cleanRallyEvents) {
       if (ev.t > t) break;
-      if (typeof ev.speed_mph === "number" && ev.speed_mph >= 38) latestMph = Math.round(ev.speed_mph);
+      if (typeof ev.speed_mph === "number" && ev.speed_mph >= 30) latestMph = Math.round(ev.speed_mph);
       if (ev.kind === "far_bounce" || ev.kind === "near_bounce") {
-        latestCall = singlesMarginMeters(ev.x, ev.y) >= -0.05 ? "In" : "Out";
+        latestCall = ev._isIn === false ? "Out" : "In";
       }
       if (ev.kind === "far_serve" || ev.kind === "near_hit" || ev.kind === "far_hit") shots++;
     }
 
-    if (t >= pointEndT && lastEv) {
-      // Ball landed out on far side -> far wins point; out on near side -> near wins point
-      pointWinner = lastEv.kind === "far_bounce" ? "far" : "near";
+    if (t >= pointEndT && resolvedWinner) {
+      pointWinner = resolvedWinner;
     }
 
-    const nearPts = pointWinner === "near" ? "40" : "30";
-    const farPts = pointWinner === "far" ? "30" : "15";
+    const bs = clip.baseScore || { sN: 0, gN: 0, pN: 0, sF: 0, gF: 0, pF: 0 };
+    const pNIdx = Math.min(PTS_LADDER.length - 1, (bs.pN || 0) + (pointWinner === "near" ? 1 : 0));
+    const pFIdx = Math.min(PTS_LADDER.length - 1, (bs.pF || 0) + (pointWinner === "far" ? 1 : 0));
+    const nearPts = PTS_LADDER[pNIdx];
+    const farPts = PTS_LADDER[pFIdx];
 
-    if (storySpeedBadge) storySpeedBadge.textContent = `${latestMph} mph`;
-    if (storyCallBadge) storyCallBadge.textContent = latestCall;
+    if (storySpeedBadge) storySpeedBadge.textContent = latestMph != null ? `${latestMph} mph` : "—";
+    if (storyCallBadge) storyCallBadge.textContent = latestCall || "—";
     if (storyScoreBadge) storyScoreBadge.textContent = `${nearPts}–${farPts}`;
-    if (scoreNearPts) scoreNearPts.textContent = nearPts;
+    if (scoreNearPts) {
+      scoreNearPts.textContent = nearPts;
+      scoreNearPts.classList.toggle("score-updated", pointWinner === "near");
+    }
     if (scoreFarPts) {
       scoreFarPts.textContent = farPts;
       scoreFarPts.classList.toggle("score-updated", pointWinner === "far");
     }
     if (scoreRallyMeta) {
-      const s = Math.max(1, shots);
-      scoreRallyMeta.textContent = `Rally · ${s} ${s === 1 ? "shot" : "shots"}`;
+      if (shots === 0) {
+        scoreRallyMeta.textContent = "Serve ready";
+      } else if (pointWinner) {
+        const winName = pointWinner === "near" ? (clip.players?.[0] || "Near") : (clip.players?.[1] || "Far");
+        scoreRallyMeta.textContent = `Point · ${winName}`;
+      } else {
+        scoreRallyMeta.textContent = `Rally · ${shots} ${shots === 1 ? "shot" : "shots"}`;
+      }
     }
-    if (scoreSpeedMeta) scoreSpeedMeta.textContent = `${latestMph} mph`;
+    if (scoreSpeedMeta) scoreSpeedMeta.textContent = latestMph != null ? `${latestMph} mph` : "—";
   }
 
   function drawArStage() {
@@ -1297,8 +1345,27 @@
     const sanitized = sanitizeRallyEvents(clip.rallyEvents || [], clip.ballLegs || [], cleanBallPx, H_inv);
     cleanRallyEvents = sanitized.events;
     cleanBallLegs = sanitized.legs;
-    rallyLoopStart = cleanBallPx.length ? Math.max(0, cleanBallPx[0][0] + 0.15) : 0;
-    rallyLoopEnd = cleanBallPx.length ? Math.min(clip.duration || 8.6, cleanBallPx[cleanBallPx.length - 1][0] + 0.35) : (clip.duration || 8.6);
+
+    // Populate broadcast scoreboard headers & sets/games from clip telemetry
+    const [pNear, pFar] = clip.players || ["NEAR", "FAR"];
+    const bs = clip.baseScore || { sN: 0, gN: 0, pN: 0, sF: 0, gF: 0, pF: 0 };
+    const farServing = clip.server === "far";
+    if (scoreNearName) scoreNearName.textContent = pNear;
+    if (scoreFarName) scoreFarName.textContent = pFar;
+    if (scoreNearSet) scoreNearSet.textContent = String(bs.sN || 0);
+    if (scoreNearGame) scoreNearGame.textContent = String(bs.gN || 0);
+    if (scoreFarSet) scoreFarSet.textContent = String(bs.sF || 0);
+    if (scoreFarGame) scoreFarGame.textContent = String(bs.gF || 0);
+    if (scoreNearRow) scoreNearRow.classList.toggle("score-row-serving", !farServing);
+    if (scoreFarRow) scoreFarRow.classList.toggle("score-row-serving", farServing);
+    if (scoreNearDot) scoreNearDot.classList.toggle("score-serve-off", farServing);
+    if (scoreFarDot) scoreFarDot.classList.toggle("score-serve-off", !farServing);
+    if (stageMetaPill && clip.subtitle) stageMetaPill.textContent = clip.subtitle;
+
+    const lastEvT = cleanRallyEvents.length ? cleanRallyEvents[cleanRallyEvents.length - 1].t : 0;
+    const lastPxT = cleanBallPx.length ? cleanBallPx[cleanBallPx.length - 1][0] : 0;
+    rallyLoopStart = cleanBallPx.length ? Math.max(0, cleanBallPx[0][0] - 0.15) : 0;
+    rallyLoopEnd = Math.min(clip.duration || 8.0, Math.max(lastEvT + 0.72, lastPxT + 0.45));
     frameCacheValid = false;
     exactMediaTime = null;
     posterImg = new Image();
@@ -1335,7 +1402,7 @@
   if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
   if (arCanvas) arCanvas.addEventListener("click", togglePlay);
 
-  fetch("assets/video/ar-telemetry.json?v=4")
+  fetch("assets/video/ar-telemetry.json?v=5")
     .then((r) => r.json())
     .then((data) => {
       clips = data;
