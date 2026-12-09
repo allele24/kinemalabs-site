@@ -186,7 +186,9 @@
       return sm;
     });
 
-    // 6. Continuously bridge dropouts & far-court player occlusions (up to 1.05s) so tracking NEVER cuts out
+    // 6. Bridge ONLY short, direction-consistent mid-flight dropouts (<= 0.20s).
+    // NEVER fabricate long synthetic arcs across player swings/occlusions so the trail
+    // never separates from the real tennis ball near the far player.
     const out = [];
     for (let sIdx = 0; sIdx < smoothedSegs.length; sIdx++) {
       const seg = smoothedSegs[sIdx];
@@ -197,21 +199,25 @@
         const a = seg[seg.length - 1];
         const b = nextSeg[0];
         const gap = b[0] - a[0];
-        if (gap > 0.045 && gap <= 1.05) {
-          const steps = Math.max(2, Math.round(gap / 0.0333));
+        const chord = Math.hypot(b[1] - a[1], b[2] - a[2]);
+        if (gap > 0.045 && gap <= 0.20 && chord <= 0.14) {
           const aPrev = seg[Math.max(0, seg.length - 2)];
           const bNext = nextSeg[Math.min(nextSeg.length - 1, 1)];
           const dtA = Math.max(0.025, a[0] - aPrev[0]);
           const dtB = Math.max(0.025, bNext[0] - b[0]);
+          const vAx = (a[1] - aPrev[1]) / dtA, vAy = (a[2] - aPrev[2]) / dtA;
+          const vBx = (bNext[1] - b[1]) / dtB, vBy = (bNext[2] - b[2]) / dtB;
+          const spdA = Math.hypot(vAx, vAy), spdB = Math.hypot(vBx, vBy);
+          const dirDot = (spdA > 1e-4 && spdB > 1e-4) ? (vAx * vBx + vAy * vBy) / (spdA * spdB) : 0;
 
-          if (gap <= 0.25) {
-            // Short mid-flight dropout: clamped cubic Hermite (C1 position & velocity continuity)
-            const du = b[1] - a[1], dv = b[2] - a[2];
-            const maxSpd = Math.max(0.18, Math.hypot(du, dv) / gap * 1.4);
-            const v0u = clamp((a[1] - aPrev[1]) / dtA, -maxSpd, maxSpd);
-            const v0v = clamp((a[2] - aPrev[2]) / dtA, -maxSpd, maxSpd);
-            const v1u = clamp((bNext[1] - b[1]) / dtB, -maxSpd, maxSpd);
-            const v1v = clamp((bNext[2] - b[2]) / dtB, -maxSpd, maxSpd);
+          // Only bridge if entry & exit velocities point along the same flight path (no hit/reversal)
+          if (dirDot > 0.35) {
+            const steps = Math.max(2, Math.round(gap / 0.0333));
+            const maxSpd = Math.max(0.18, chord / gap * 1.35);
+            const v0u = clamp(vAx, -maxSpd, maxSpd);
+            const v0v = clamp(vAy, -maxSpd, maxSpd);
+            const v1u = clamp(vBx, -maxSpd, maxSpd);
+            const v1v = clamp(vBy, -maxSpd, maxSpd);
             for (let k = 1; k < steps; k++) {
               const u = k / steps;
               const h00 = 2 * u * u * u - 3 * u * u + 1;
@@ -226,25 +232,6 @@
                 1,
               ]);
             }
-          } else {
-            // Longer occlusion (e.g. ball rising behind far player to racquet contact):
-            // smooth gravity-parabolic arc between real entry/exit anchors (zero overshoot, zero jitter)
-            const hit = (events || []).find((ev) =>
-              (ev.kind === "far_hit" || ev.kind === "near_hit") && ev.t >= a[0] + 0.08 && ev.t <= b[0] + 0.14
-            );
-            const arcLift = clamp(gap * 0.024, 0.008, 0.022);
-            const apexFrac = hit ? clamp((hit.t - a[0]) / gap, 0.35, 0.82) : 0.52;
-            for (let k = 1; k < steps; k++) {
-              const u = k / steps;
-              // Smooth ease in u with subtle upward parabolic lift (-v in screen space)
-              const easeU = u * u * (3 - 2 * u);
-              const px = lerp(a[1], b[1], easeU);
-              const arcShape = u <= apexFrac
-                ? Math.sin((u / apexFrac) * Math.PI * 0.5)
-                : Math.cos(((u - apexFrac) / Math.max(0.05, 1 - apexFrac)) * Math.PI * 0.5);
-              const py = lerp(a[2], b[2], u) - arcLift * arcShape;
-              out.push([a[0] + gap * u, px, py, a[3], 1]);
-            }
           }
         }
       }
@@ -252,7 +239,32 @@
     return out;
   }
 
-  function sanitizeRallyEvents(rawEvents, rawLegs) {
+  function invertMat3(M) {
+    if (!M) return null;
+    const [[a, b, c], [d, e, f], [g, h, i]] = M;
+    const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
+    const D = -(b * i - c * h), E = a * i - c * g, F = -(a * h - b * g);
+    const G = b * f - c * e, H = -(a * f - c * d), I = a * e - b * d;
+    const det = a * A + b * B + c * C;
+    if (Math.abs(det) < 1e-10) return null;
+    return [
+      [A / det, D / det, G / det],
+      [B / det, E / det, H / det],
+      [C / det, F / det, I / det],
+    ];
+  }
+
+  function unprojCourt(u, v, Hinv) {
+    if (!Hinv) return null;
+    const w = Hinv[2][0] * u + Hinv[2][1] * v + Hinv[2][2];
+    if (Math.abs(w) < 1e-7) return null;
+    return [
+      (Hinv[0][0] * u + Hinv[0][1] * v + Hinv[0][2]) / w,
+      (Hinv[1][0] * u + Hinv[1][1] * v + Hinv[1][2]) / w,
+    ];
+  }
+
+  function sanitizeRallyEvents(rawEvents, rawLegs, ballPx = [], Hinv = null) {
     const events = (rawEvents || []).map((ev) => ({ ...ev }));
     const filteredEvents = events.filter((ev, idx) => {
       // Reject phantom far-baseline foot-spike bounces immediately (< 0.18s) preceding a far hit behind baseline
@@ -271,11 +283,80 @@
       return ev;
     });
 
-    const filteredLegs = (rawLegs || []).filter((l) => {
+    let filteredLegs = (rawLegs || []).filter((l) => {
       // Drop micro-rebound artifact legs (< 0.18s behind far baseline)
       if (l.phase === "rebound" && (l.t1 - l.t0) <= 0.18 && l.y0 > 23.77) return false;
       return true;
-    });
+    }).map((l) => ({ ...l }));
+
+    // General physics-based near-side bounce detection from sanitized ballPx + inverse homography:
+    // Whenever a shot travels from far_hit/far_serve -> near_hit without an intervening near_bounce,
+    // detect the vertical-velocity impulse (downward flight rebounding off the near court) and
+    // inverse-project onto z=0 so both sides of the net register bounces accurately.
+    if (ballPx.length >= 6 && Hinv) {
+      const detectedNear = [];
+      for (let idx = 0; idx < filteredEvents.length - 1; idx++) {
+        const eA = filteredEvents[idx];
+        const eB = filteredEvents[idx + 1];
+        if ((eA.kind === "far_hit" || eA.kind === "far_serve") && eB.kind === "near_hit") {
+          let best = null;
+          for (let i = 2; i < ballPx.length - 2; i++) {
+            const p = ballPx[i];
+            if (p[0] < eA.t + 0.14 || p[0] > eB.t - 0.08) continue;
+            const dt1 = p[0] - ballPx[i - 2][0];
+            const dt2 = ballPx[i + 2][0] - p[0];
+            if (dt1 <= 0.02 || dt2 <= 0.02 || dt1 > 0.16 || dt2 > 0.16) continue;
+            const vy1 = (p[2] - ballPx[i - 2][2]) / dt1;
+            const vy2 = (ballPx[i + 2][2] - p[2]) / dt2;
+            const impulse = vy1 - vy2;
+            if (vy1 > 0.15 && impulse > 0.25) {
+              const xy = unprojCourt(p[1], p[2], Hinv);
+              if (xy && Math.abs(xy[0]) <= 5.6 && xy[1] >= -2.5 && xy[1] <= 11.8) {
+                if (!best || impulse > best.impulse) {
+                  best = { impulse, t: p[0], x: xy[0], y: xy[1], tA: eA.t, tB: eB.t };
+                }
+              }
+            }
+          }
+          if (best) {
+            detectedNear.push(best);
+          }
+        }
+      }
+
+      if (detectedNear.length) {
+        for (const nb of detectedNear) {
+          filteredEvents.push({ t: nb.t, kind: "near_bounce", x: nb.x, y: nb.y, inferred: 0 });
+          // Split the matching far_hit -> near_hit flight leg into flight (to bounce) + rebound (to hit)
+          const nextLegs = [];
+          for (const leg of filteredLegs) {
+            if (Math.abs(leg.t0 - nb.tA) < 0.08 && Math.abs(leg.t1 - nb.tB) < 0.08 && leg.phase === "flight") {
+              nextLegs.push({
+                ...leg,
+                t1: nb.t,
+                x1: nb.x,
+                y1: nb.y,
+                kind1: "near_bounce",
+                phase: "flight",
+              });
+              nextLegs.push({
+                ...leg,
+                t0: nb.t,
+                x0: nb.x,
+                y0: nb.y,
+                kind0: "near_bounce",
+                phase: "rebound",
+                v0: Math.max(8, (leg.v0 || 24) * 0.45),
+              });
+            } else {
+              nextLegs.push(leg);
+            }
+          }
+          filteredLegs = nextLegs;
+        }
+        filteredEvents.sort((a, b) => a.t - b.t);
+      }
+    }
 
     return { events: filteredEvents, legs: filteredLegs };
   }
@@ -1182,11 +1263,12 @@
     if (!next) return;
     clip = next;
     H_mat = solveHomography(clip.corners);
-    // Run general clip-agnostic sanitizer + continuous gap-bridging pipeline directly on raw WASB output
-    const sanitized = sanitizeRallyEvents(clip.rallyEvents || [], clip.ballLegs || []);
+    const H_inv = invertMat3(H_mat);
+    // Run general clip-agnostic sanitizer directly on raw WASB output (strict mid-flight bridging only)
+    cleanBallPx = sanitizeBallTrack(clip.ballPx || []);
+    const sanitized = sanitizeRallyEvents(clip.rallyEvents || [], clip.ballLegs || [], cleanBallPx, H_inv);
     cleanRallyEvents = sanitized.events;
     cleanBallLegs = sanitized.legs;
-    cleanBallPx = sanitizeBallTrack(clip.ballPx || [], cleanRallyEvents);
     rallyLoopStart = cleanBallPx.length ? Math.max(0, cleanBallPx[0][0] + 0.15) : 0;
     rallyLoopEnd = cleanBallPx.length ? Math.min(clip.duration || 8.6, cleanBallPx[cleanBallPx.length - 1][0] + 0.35) : (clip.duration || 8.6);
     frameCacheValid = false;
