@@ -58,10 +58,24 @@
   const scoreRallyMeta = document.getElementById("scoreRallyMeta");
   const scoreSpeedMeta = document.getElementById("scoreSpeedMeta");
 
-  // Step 2 Swing Breakdown chips + Step 3 Coach side sub-tabs DOM
+  // Step 2 Watermelon Fluid Tabs + Waveform Scrub + Voice Disclosure DOM
+  const storyStepper = document.getElementById("storyStepper");
+  const stepperSlider = document.getElementById("stepperSlider");
   const splitClipTag = document.getElementById("splitClipTag");
+  const scrubTimeReadout = document.getElementById("scrubTimeReadout");
+  const swingScrubWell = document.getElementById("swingScrubWell");
+  const swingScrubFill = document.getElementById("swingScrubFill");
+  const swingWaveBars = document.getElementById("swingWaveBars");
+  const swingPlayhead = document.getElementById("swingPlayhead");
+  const swingFluidTrack = document.getElementById("swingFluidTrack");
+  const swingFluidPill = document.getElementById("swingFluidPill");
   const swingChips = [...document.querySelectorAll(".swing-chip")];
+  const voiceDisclosure = document.getElementById("voiceDisclosure");
+  const voiceDisclosureBtn = document.getElementById("voiceDisclosureBtn");
+  const voiceDisclosureBody = document.getElementById("voiceDisclosureBody");
   const coachScreenImg = document.getElementById("coachScreenImg");
+  const coachSubTabs = document.getElementById("coachSubTabs");
+  const coachSubSlider = document.getElementById("coachSubSlider");
   const coachSubBtns = [...document.querySelectorAll(".dual-sub-btn")];
 
   // State
@@ -527,6 +541,35 @@
     if (arPlayLabel) arPlayLabel.textContent = playing ? "Pause" : "Play";
   }
 
+  function positionSlider(track, slider, activeEl, instant = false) {
+    if (!track || !slider || !activeEl) return;
+    const tRect = track.getBoundingClientRect();
+    const aRect = activeEl.getBoundingClientRect();
+    if (aRect.width < 2 || tRect.width < 2) return;
+    const padLeft = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+    const x = aRect.left - tRect.left - padLeft;
+    if (instant) {
+      const prev = slider.style.transition;
+      slider.style.transition = "none";
+      slider.style.width = `${aRect.width}px`;
+      slider.style.transform = `translate3d(${x}px, 0, 0)`;
+      void slider.offsetWidth;
+      slider.style.transition = prev;
+    } else {
+      slider.style.width = `${aRect.width}px`;
+      slider.style.transform = `translate3d(${x}px, 0, 0)`;
+    }
+  }
+
+  function syncAllSliders(instant = false) {
+    const activeStep = stepPills.find((p) => p.getAttribute("aria-selected") === "true") || stepPills[0];
+    positionSlider(storyStepper, stepperSlider, activeStep, instant);
+    const activeSwing = swingChips.find((c) => c.getAttribute("aria-pressed") === "true") || swingChips[2];
+    positionSlider(swingFluidTrack, swingFluidPill, activeSwing, instant);
+    const activeCoach = coachSubBtns.find((b) => b.getAttribute("aria-pressed") === "true") || coachSubBtns[0];
+    positionSlider(coachSubTabs, coachSubSlider, activeCoach, instant);
+  }
+
   function goToStep(stepNum) {
     const next = clamp(Number(stepNum) || 1, 1, 3);
     currentStep = next;
@@ -537,9 +580,6 @@
     stepPanels.forEach((panel) => {
       panel.hidden = Number(panel.dataset.stepPanel) !== currentStep;
     });
-    if (storyProgress) {
-      storyProgress.textContent = `Step ${currentStep} of 3`;
-    }
 
     if (currentStep === 1) {
       if (clip && arOverlay && arOverlay.classList.contains("open") && !reduced) {
@@ -551,12 +591,7 @@
       setPlayButtonState(false);
     }
 
-    if (currentStep === 2 && !step2Played) {
-      step2Played = true;
-      const step2 = document.getElementById("storyStep2");
-      const replay = step2 && step2.querySelector("[data-replay]");
-      if (replay) setTimeout(() => replay.click(), 180);
-    }
+    requestAnimationFrame(() => syncAllSliders(false));
   }
 
   stepPills.forEach((pill) => {
@@ -566,23 +601,107 @@
     btn.addEventListener("click", () => goToStep(btn.dataset.goStep));
   });
 
-  // Step 2 clickable auto-sliced swing chips
+  // Step 2: Build 35-bar Watermelon Waveform Scrub showing 5 distinct swing peaks & quiet trimmed gaps
+  const WAVE_BAR_COUNT = 35;
+  const waveBars = [];
+  if (swingWaveBars) {
+    const swingCenters = [3, 10, 17, 24, 31];
+    for (let i = 0; i < WAVE_BAR_COUNT; i++) {
+      let minDist = 99;
+      for (const c of swingCenters) minDist = Math.min(minDist, Math.abs(i - c));
+      const isPeak = minDist <= 1;
+      const heightPct = minDist === 0 ? 78 : (minDist === 1 ? 52 : (minDist === 2 ? 26 : 16));
+      const bar = document.createElement("i");
+      bar.style.height = `${heightPct}%`;
+      if (isPeak) bar.classList.add("is-peak");
+      swingWaveBars.appendChild(bar);
+      waveBars.push(bar);
+    }
+  }
+
+  function setSwingScrubPercent(pct, snapToChip = false) {
+    const p = clamp(pct, 4, 96);
+    if (swingScrubFill) swingScrubFill.style.width = `${p}%`;
+    if (swingPlayhead) swingPlayhead.style.left = `${p}%`;
+    waveBars.forEach((bar, i) => {
+      const barPct = ((i + 0.5) / WAVE_BAR_COUNT) * 100;
+      bar.classList.toggle("is-played", barPct <= p);
+    });
+    if (snapToChip && swingChips.length) {
+      const idx = clamp(Math.floor((p / 100) * swingChips.length), 0, swingChips.length - 1);
+      selectSwingChip(swingChips[idx], false);
+    }
+  }
+
+  function selectSwingChip(chip, updateScrub = true) {
+    if (!chip) return;
+    swingChips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    positionSlider(swingFluidTrack, swingFluidPill, chip, false);
+    if (splitClipTag && chip.dataset.swingTag) {
+      splitClipTag.textContent = chip.dataset.swingTag;
+    }
+    if (scrubTimeReadout && chip.dataset.swingTime) {
+      scrubTimeReadout.textContent = chip.dataset.swingTime;
+    }
+    if (swingScrubWell && chip.dataset.swingIdx) {
+      swingScrubWell.setAttribute("aria-valuenow", chip.dataset.swingIdx);
+    }
+    if (updateScrub && chip.dataset.swingPct) {
+      setSwingScrubPercent(Number(chip.dataset.swingPct), false);
+    }
+  }
+
   swingChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      swingChips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
-      if (splitClipTag && chip.dataset.swingTag) {
-        splitClipTag.textContent = chip.dataset.swingTag;
+    chip.addEventListener("click", () => selectSwingChip(chip, true));
+  });
+  setSwingScrubPercent(50, false);
+
+  // Interactive pointer drag & click scrubbing on the Watermelon waveform well
+  if (swingScrubWell) {
+    let scrubbing = false;
+    const scrubAtClientX = (clientX) => {
+      const rect = swingScrubWell.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setSwingScrubPercent(pct, true);
+    };
+    swingScrubWell.addEventListener("pointerdown", (e) => {
+      scrubbing = true;
+      swingScrubWell.setPointerCapture?.(e.pointerId);
+      scrubAtClientX(e.clientX);
+    });
+    swingScrubWell.addEventListener("pointermove", (e) => {
+      if (scrubbing) scrubAtClientX(e.clientX);
+    });
+    swingScrubWell.addEventListener("pointerup", () => { scrubbing = false; });
+    swingScrubWell.addEventListener("pointercancel", () => { scrubbing = false; });
+  }
+
+  // Step 2: Watermelon Voice Disclosure (starts compact & ancillary, expands on click)
+  if (voiceDisclosure && voiceDisclosureBtn && voiceDisclosureBody) {
+    voiceDisclosureBtn.addEventListener("click", () => {
+      const open = voiceDisclosure.dataset.open !== "true";
+      voiceDisclosure.dataset.open = String(open);
+      voiceDisclosureBtn.setAttribute("aria-expanded", String(open));
+      voiceDisclosureBody.hidden = !open;
+      if (open && !step2Played) {
+        step2Played = true;
+        const replay = voiceDisclosureBody.querySelector("[data-replay]");
+        if (replay) setTimeout(() => replay.click(), 180);
       }
     });
-  });
+  }
 
-  // Step 3 Coach side iPhone sub-tabs (Inbox / Swings / Note)
+  // Step 3 Coach side iPhone sub-tabs (Inbox / Swings / Note) with Watermelon gliding slider
   coachSubBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       if (coachScreenImg && btn.dataset.coachSrc) coachScreenImg.src = btn.dataset.coachSrc;
       coachSubBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      positionSlider(coachSubTabs, coachSubSlider, btn, false);
     });
   });
+
+  window.addEventListener("resize", () => syncAllSliders(true));
 
   // =========================================================================
   // 4. CLICK-TRIGGERED "ENTER DEMO" ZOOM & REVERSE EXIT
@@ -621,6 +740,7 @@
     arOverlay.setAttribute("aria-hidden", "false");
     document.body.classList.add("ar-active");
     scanAnimStart = performance.now();
+    requestAnimationFrame(() => syncAllSliders(true));
     if (clip && currentStep === 1 && !reduced) {
       arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
       if (arVideo.currentTime < rallyLoopStart - 0.05 || arVideo.currentTime > rallyLoopEnd) {
