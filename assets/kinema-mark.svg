@@ -1,8 +1,97 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img">
   <title>Kinema Labs mark</title>
-  <rect width="48" height="48" rx="14" fill="#c8ff62"/>
-  <circle cx="16" cy="15" r="4" fill="#08110d"/>
-  <circle cx="32" cy="11" r="3" fill="#08110d"/>
-  <circle cx="31" cy="36" r="4" fill="#08110d"/>
-  <path d="M16 15 24 24l8-13M24 24l7 12M24 24l-9 11" fill="none" stroke="#08110d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <clipPath id="ball-clip">
+      <circle cx="24" cy="24" r="21.7"/>
+    </clipPath>
+    <clipPath id="head-clip">
+      <ellipse cx="24" cy="18.8" rx="7.2" ry="9.2"/>
+    </clipPath>
+    <radialGradient id="ball-wash" cx="32%" cy="28%" r="74%">
+      <stop offset="0%" stop-color="#f4ff8c"/>
+      <stop offset="46%" stop-color="#d8ff2a"/>
+      <stop offset="80%" stop-color="#bde812"/>
+      <stop offset="100%" stop-color="#92ba08"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Round tennis ball shaded in by hand (sweeping marker strokes + fine parallel ink hatching) -->
+  <g clip-path="url(#ball-clip)">
+    <circle cx="24" cy="24" r="22.4" fill="#f7f5e8"/>
+    <circle cx="24" cy="24" r="22.4" fill="url(#ball-wash)" opacity="0.94"/>
+
+    <!-- Layered hand-shaded neon-yellow marker / colored-pencil directional strokes -->
+    <g stroke-linecap="round" fill="none">
+      <path d="M5.5 19.5 L20.5 4.8" stroke="#f7ffb0" stroke-width="3.2" opacity="0.72"/>
+      <path d="M4.8 24.8 L25.2 4.6" stroke="#e9ff68" stroke-width="2.8" opacity="0.65"/>
+      <path d="M9.6 12.2 L18.8 5.2" stroke="#ffffff" stroke-width="1.6" opacity="0.58"/>
+      <path d="M6.0 31.2 L31.6 5.6" stroke="#d8ff2a" stroke-width="3.4" opacity="0.7"/>
+      <path d="M8.8 35.8 L36.0 8.6" stroke="#cff71e" stroke-width="3.2" opacity="0.68"/>
+      <path d="M13.5 41.2 L41.5 13.2" stroke="#a6d10c" stroke-width="3.0" opacity="0.52"/>
+      <path d="M18.2 44.2 L44.2 18.2" stroke="#92ba08" stroke-width="3.4" opacity="0.58"/>
+      <path d="M23.5 45.6 L45.8 23.4" stroke="#7da306" stroke-width="3.8" opacity="0.62"/>
+      <path d="M29.4 45.8 L46.2 29.0" stroke="#6c8f05" stroke-width="4.0" opacity="0.66"/>
+    </g>
+
+    <!-- Symmetric white tennis ball seams rotated 45 deg to frame the racket's diagonal channel -->
+    <g transform="rotate(45 24 24)" fill="none" stroke="#fcffeb" stroke-width="1.95" stroke-linecap="round">
+      <path d="M4.6 12.8 C11.4 17.6 11.4 30.4 4.6 35.2" opacity="0.78"/>
+      <path d="M43.4 12.8 C36.6 17.6 36.6 30.4 43.4 35.2" opacity="0.68"/>
+    </g>
+
+    <!-- Fine, evenly-spaced parallel hand-inked pen hatching along the lower-right shadow curve -->
+    <g stroke="#1b2a09" stroke-width="0.7" stroke-linecap="round" fill="none" opacity="0.54">
+      <path d="M40.6 19.8 L45.2 15.2"/>
+      <path d="M39.4 23.6 L45.4 17.6"/>
+      <path d="M37.4 28.2 L45.6 20.0"/>
+      <path d="M34.6 33.6 L45.4 22.8"/>
+      <path d="M30.8 40.0 L45.0 25.8"/>
+      <path d="M27.2 46.2 L44.4 29.0"/>
+      <path d="M31.4 44.6 L44.2 31.8"/>
+      <path d="M22.4 45.6 L32.2 35.8"/>
+      <path d="M18.0 45.6 L27.0 36.6"/>
+      <path d="M14.2 44.8 L21.4 37.6"/>
+      <path d="M37.6 31.0 L42.4 35.8" opacity="0.48"/>
+      <path d="M34.8 34.0 L39.8 39.0" opacity="0.48"/>
+      <path d="M31.8 36.8 L36.8 41.8" opacity="0.48"/>
+      <path d="M28.6 39.4 L33.4 44.2" opacity="0.48"/>
+    </g>
+  </g>
+
+  <!-- Crisp hand-inked circular ball outline -->
+  <path d="M24 2.2 C36.1 2.1 45.8 11.8 45.8 24.0 C45.8 36.2 36.1 45.8 24.0 45.8 C11.8 45.8 2.2 36.2 2.2 24.0 C2.2 11.9 11.9 2.3 24 2.2 Z" fill="none" stroke="#10180e" stroke-width="1.75" stroke-linecap="round"/>
+
+  <!-- Optically centered, properly proportioned 45-deg hand-drawn black tennis racket -->
+  <g transform="rotate(45 24 24)">
+    <!-- Soft cast shadow behind the racket -->
+    <ellipse cx="24.8" cy="19.6" rx="7.4" ry="9.4" fill="none" stroke="#5d7a05" stroke-width="2.0" opacity="0.26"/>
+
+    <!-- Solid hand-inked string bed clipped inside the oval head -->
+    <g clip-path="url(#head-clip)" stroke="#0b0f0c" stroke-linecap="round">
+      <path d="M20.8 9.0 C20.7 15.5 20.9 22.1 20.8 28.6" stroke-width="1.05"/>
+      <path d="M24.0 8.8 C24.1 15.5 23.9 22.1 24.0 28.8" stroke-width="1.1"/>
+      <path d="M27.2 9.0 C27.1 15.5 27.3 22.1 27.2 28.6" stroke-width="1.05"/>
+      <path d="M16.2 13.8 C21.4 13.7 26.6 13.9 31.8 13.8" stroke-width="1.05"/>
+      <path d="M16.0 17.1 C21.4 17.2 26.6 17.0 32.0 17.1" stroke-width="1.05"/>
+      <path d="M16.0 20.4 C21.4 20.3 26.6 20.5 32.0 20.4" stroke-width="1.05"/>
+      <path d="M16.2 23.7 C21.4 23.8 26.6 23.6 31.8 23.7" stroke-width="1.05"/>
+    </g>
+
+    <!-- Hand-inked oval racket head (y=9.4..28.2, exact center between both rotated seams!) -->
+    <path d="M24.0 9.4 C28.7 9.4 31.4 13.6 31.3 18.8 C31.2 24.0 28.5 28.2 24.0 28.2 C19.5 28.2 16.7 24.0 16.7 18.8 C16.7 13.6 19.3 9.4 24.0 9.4 Z" fill="none" stroke="#0b0f0c" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18.1 15.8 C18.7 13.1 20.3 11.1 22.4 10.5" fill="none" stroke="#e9ff78" stroke-width="0.58" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- Sleek open V-throat tapering neatly into a true-proportion grip -->
+    <path d="M19.5 26.0 C20.7 28.5 21.6 30.5 22.4 32.7" fill="none" stroke="#0b0f0c" stroke-width="2.35" stroke-linecap="round"/>
+    <path d="M28.5 26.0 C27.3 28.5 26.4 30.5 25.6 32.7" fill="none" stroke="#0b0f0c" stroke-width="2.35" stroke-linecap="round"/>
+
+    <!-- Proportional modern tour grip shaft + clean tapered butt cap -->
+    <path d="M22.4 31.8 L25.6 31.8 L25.5 39.4 L22.5 39.4 Z" fill="#0b0f0c" stroke="#0b0f0c" stroke-width="0.5" stroke-linejoin="round"/>
+    <path d="M21.7 39.1 C21.7 38.7 22.0 38.5 22.5 38.5 L25.5 38.5 C26.0 38.5 26.3 38.7 26.3 39.1 L26.1 40.4 C26.1 40.8 25.8 41.1 25.3 41.1 L22.7 41.1 C22.2 41.1 21.9 40.8 21.9 40.4 Z" fill="#0b0f0c"/>
+    <g stroke="#d8ff2a" stroke-width="0.62" stroke-linecap="round" opacity="0.72">
+      <path d="M22.8 33.6 L25.2 33.0"/>
+      <path d="M22.8 35.6 L25.2 35.0"/>
+      <path d="M22.8 37.6 L25.2 37.0"/>
+    </g>
+  </g>
 </svg>

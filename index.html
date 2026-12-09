@@ -3,191 +3,645 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kinema: practice video review for tennis coaches</title>
-  <meta name="description" content="For tennis coaches: students record practice on their phone and you send notes by voice. Works in a phone's browser. $29 a month per coach, 14 days free.">
-  <meta name="theme-color" content="#0a0c0b">
+  <title>Kinema — Tennis Match Vision &amp; Coaching</title>
+  <meta name="description" content="Pro-level match vision and swing coaching from a single iPhone. Live ball speed, line calls, automatic swing clips, and coach-to-student feedback.">
+  <meta name="theme-color" content="#261910">
   <link rel="canonical" href="https://kinemalabs.tech/">
-  <link rel="icon" href="assets/kinema-mark.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css">
-  <script>document.documentElement.classList.add("js")</script>
-  <meta property="og:title" content="Kinema: practice video review for tennis coaches">
-  <meta property="og:description" content="For tennis coaches: students record practice on their phone and you send notes by voice. Works in a phone's browser. $29 a month per coach, 14 days free.">
+  <link rel="stylesheet" href="assets/home.css?v=42">
+  <script>
+    document.documentElement.classList.add("js");
+    try {
+      if (localStorage.getItem("kinema_skip_intro") === "1") {
+        document.documentElement.classList.add("skip-intro");
+      }
+    } catch (_) {}
+  </script>
+  <meta property="og:title" content="Kinema — Tennis Match Vision &amp; Coaching">
+  <meta property="og:description" content="Pro-level match vision, automatic swing clips, and coach-to-student feedback from a single iPhone.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kinemalabs.tech/">
   <meta property="og:image" content="https://kinemalabs.tech/assets/og.png">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <!-- Links marked data-app go to the app. Its address is set once, at the top of assets/site.js. -->
-  <header class="site-header">
-    <div class="nav-shell">
-      <a class="brand" href="./" aria-label="Kinema home">
-        <img src="assets/kinema-mark.svg" alt="" width="32" height="32">
-        <span>Kinema</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary navigation"><a href="./" aria-current="page">Home</a><a href="about.html">About</a><a href="contact.html">Help</a><a class="button button-small" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a></nav>
-    </div>
-  </header>
+  <a class="skip-link" href="#openClipboardBtn">Skip to main menu</a>
+
+  <!-- Hidden clean real match video decoder for the live AR glasses view -->
+  <video id="arSrcVideo" class="ar-src-video" muted playsinline loop preload="auto" crossorigin="anonymous"></video>
 
   <main id="main">
+    <!-- ENTIRE HOMEPAGE INSIDE THE UNIFIED SUNLIT HAMPTONS PRO-SHOP (ZERO EDGE CHROME) -->
+    <section class="closet-stage" id="closetStage" aria-label="Welcome to Kinema tennis pro-shop">
+      <h1 class="sr-only">Welcome to Kinema: Spatial tennis match vision and voice coaching</h1>
 
-    <section class="hero">
-      <div class="shell hero-grid">
-        <div>
-          <h1>Review your students' <span class="swap" data-swap="forehands|backhands|serves|footwork">forehands</span> by voice.</h1>
-          <p class="lede">Students record practice on their phone. You watch the clip and say what you see. Kinema writes it up as one message. Say what to change, or type to fix a word, then send.</p>
-          <div class="button-row">
-            <a class="button button-primary" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Try the demo</a>
-            <a class="button" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
-          </div>
-          <p class="hero-note">The demo runs in your browser on sample data, with no account. Kinema works in a phone's browser today. The iPhone app is in App Store review.</p>
+      <!-- Shared 16:9 Stage (rock-solid at rest; zooms ONLY when putting on the AR glasses) -->
+      <div class="plane-rig" id="planeRig">
+        <!-- Z-FAR: Sunlit Hamptons shelves + WELCOME TO KINEMA sign -->
+        <div class="depth-plane plane-far" id="planeFar">
+          <img class="plane-img" src="assets/art/clubhouse-z-far.webp?v=14" alt="Sunlit wooden Hamptons tennis clubhouse pro-shop shelving wall with a WELCOME TO KINEMA sign, uniform matte forest-green modern graphite tour rackets on twin throat pegs, folded white towels, and sunlit cedar shutters" width="2688" height="1512">
+          <a class="shop-sign-hit" href="./" aria-label="Welcome to Kinema home"></a>
         </div>
 
-        <figure class="court">
-          <canvas data-court role="img" aria-label="Illustration: students hit balls on a court, each set flies into the coach's inbox, the coach talks, and written notes fly back to each student."></canvas>
-          <figcaption><span>Practice</span><span>Inbox</span><span>Voice</span><span>Notes</span></figcaption>
-        </figure>
+        <!-- Z-MID: Unified foreground flat honey-walnut counter holding the Court Sign-In Sheet + pen (left) and camera-equipped AR glasses (right) -->
+        <div class="depth-plane plane-mid" id="planeMid">
+          <div class="glasses-lens-glow" aria-hidden="true"></div>
+          <img class="plane-img" src="assets/art/clubhouse-z-mid.webp?v=14" alt="Flat honey-walnut pro-shop counter holding a walnut Court Sign-In Sheet clipboard with a black-and-brass pen on the left and matte charcoal-graphite camera-equipped AR smart glasses on the right" width="2688" height="1512">
+
+          <!-- LEFT HERO OBJECT: Pro-shop clipboard & pen -> Click opens top-down Main Menu -->
+          <button type="button" class="clipboard-hit-zone" data-open-clipboard aria-label="Open Kinema Main Menu"></button>
+          <button type="button" class="counter-pin clipboard-pin" id="openClipboardBtn" data-open-clipboard data-tut-key="menu" aria-label="Open Kinema Main Menu">
+            <span class="counter-tag-wrap">
+              <span class="counter-tag">
+                <span class="counter-flash" aria-hidden="true"></span>
+                <span class="counter-tag-dot counter-tag-dot-ivory" aria-hidden="true"></span>
+                <span>Main Menu</span>
+              </span>
+              <span class="fingertip-waves" aria-hidden="true">
+                <span class="tip-wave tip-wave-1"></span>
+                <span class="tip-wave tip-wave-2"></span>
+              </span>
+              <span class="tut-hand" aria-hidden="true">
+                <svg viewBox="0 0 32 34" width="28" height="30" fill="none">
+                  <path d="M12.2 3.2c0-1.35 1.08-2.42 2.42-2.42 1.35 0 2.43 1.07 2.43 2.42v9.4l1.52-.68c1.12-.5 2.42-.08 3.02.98l.36.64 1.44-.5c1.14-.4 2.4.18 2.84 1.3l.32.84 1.06-.18c1.2-.2 2.34.62 2.54 1.82l.64 4.1c.48 3.04-.44 6.14-2.52 8.38-1.66 1.8-4 2.82-6.46 2.82h-3.55c-2.98 0-5.8-1.4-7.6-3.8L5.9 22.3c-.88-1.15-.66-2.8.5-3.68 1.08-.84 2.6-.68 3.5.36l2.3 2.68V3.2Z" fill="#ffffff" stroke="#181512" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M17.1 14.5v5.2M21.0 15.5v4.6M24.8 17.0v3.7" stroke="#181512" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </span>
+            <span class="counter-stem counter-stem-ivory" aria-hidden="true"></span>
+            <span class="counter-beacon counter-beacon-ivory" aria-hidden="true"><span class="counter-core"></span></span>
+          </button>
+
+          <!-- RIGHT HERO OBJECT: Camera-Equipped Modern AR Smart Glasses -> Click runs zoom into live Waveguide AR match! -->
+          <button type="button" class="glasses-hit-zone" data-put-on aria-label="Enter Demo and watch live 30 fps AR match footage"></button>
+          <button type="button" class="counter-pin glasses-pin" id="enterDemoBtn" data-put-on data-tut-key="demo" aria-label="Enter Demo to launch the live AR match vision experience">
+            <span class="counter-tag-wrap">
+              <span class="counter-tag counter-tag-lime">
+                <span class="counter-flash" aria-hidden="true"></span>
+                <span class="counter-tag-dot counter-tag-dot-lime" aria-hidden="true"></span>
+                <span>Enter Demo</span>
+              </span>
+              <span class="fingertip-waves" aria-hidden="true">
+                <span class="tip-wave tip-wave-1"></span>
+                <span class="tip-wave tip-wave-2"></span>
+              </span>
+              <span class="tut-hand" aria-hidden="true">
+                <svg viewBox="0 0 32 34" width="28" height="30" fill="none">
+                  <path d="M12.2 3.2c0-1.35 1.08-2.42 2.42-2.42 1.35 0 2.43 1.07 2.43 2.42v9.4l1.52-.68c1.12-.5 2.42-.08 3.02.98l.36.64 1.44-.5c1.14-.4 2.4.18 2.84 1.3l.32.84 1.06-.18c1.2-.2 2.34.62 2.54 1.82l.64 4.1c.48 3.04-.44 6.14-2.52 8.38-1.66 1.8-4 2.82-6.46 2.82h-3.55c-2.98 0-5.8-1.4-7.6-3.8L5.9 22.3c-.88-1.15-.66-2.8.5-3.68 1.08-.84 2.6-.68 3.5.36l2.3 2.68V3.2Z" fill="#ffffff" stroke="#181512" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M17.1 14.5v5.2M21.0 15.5v4.6M24.8 17.0v3.7" stroke="#181512" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </span>
+            <span class="counter-stem counter-stem-lime" aria-hidden="true"></span>
+            <span class="counter-beacon counter-beacon-lime" aria-hidden="true"><span class="counter-core"></span></span>
+          </button>
+        </div>
+
+        <div class="depth-plane plane-near" id="planeNear" aria-hidden="true">
+          <img class="plane-img" src="assets/art/clubhouse-z-near.webp" alt="" width="1920" height="1080">
+        </div>
       </div>
-    </section>
 
-    <section class="section">
-      <div class="shell live-section">
-        <div>
-          <h2>What you say becomes one written message.</h2>
-          <p class="lede">Talk the way you would on court. Kinema writes it up as one message in your words, and the swings you name become play buttons for your student. To change it, say what to change. To fix a word, type. Nothing goes out until you tap Send.</p>
-        </div>
-        <div class="live" data-live data-stage="done" aria-label="Example: a coach's spoken comment written up as one message, then shortened by voice">
-          <div class="live-bar"><span>Alex &middot; Forehands &middot; today</span><span class="live-rec">Rec <span data-clock>0:04</span></span></div>
-          <div class="live-body">
-            <img class="live-thumb" src="assets/clip.webp" alt="" width="800" height="450">
-            <div class="live-voice">
-              <span class="live-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
-              <div class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <!-- Mobile-only portrait Main Menu clipboard (shown <= 720px below the WELCOME TO KINEMA wall sign) -->
+      <div class="mobile-clipboard-wrap">
+        <div class="mobile-clipboard-board">
+          <div class="mobile-brass-clip" aria-hidden="true"></div>
+          <nav class="mobile-sheet" aria-label="Kinema Main Menu">
+            <div class="m-menu-head">
+              <div class="m-menu-brand">
+                <img src="assets/kinema-mark.svg?v=7" alt="" width="24" height="24">
+                <span>Kinema</span>
+              </div>
+              <span class="m-menu-kicker">Main Menu</span>
             </div>
-            <div class="live-said" data-said data-text="finish higher, and more hip turn on 3 and 5" data-change="make it shorter">make it shorter</div>
-            <div class="live-status" data-status>Kinema changed the message</div>
-            <div class="note show" data-message data-first="Finish higher, with your hand ending over your opposite shoulder. On swings 3 and 5, turn your hips more before you swing, so your hips and shoulders turn together." data-short="Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.">
-              <div class="note-head">Message to Alex <span class="swings">Hip turn</span></div>
-              <p data-words>Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.</p>
-              <div class="note-swings"><span>&#9654; Swing 3</span><span>&#9654; Swing 5</span></div>
+
+            <svg class="callig-divider callig-divider-mobile" viewBox="0 0 360 16" fill="none" aria-hidden="true">
+              <path d="M4 8 C66 7.4 118 7.1 156 8 C118 8.9 66 8.6 4 8 Z" fill="currentColor"/>
+              <path d="M356 8 C294 7.4 242 7.1 204 8 C242 8.9 294 8.6 356 8 Z" fill="currentColor"/>
+              <path d="M161 8 C167 4.4 173 4.4 176 8 C173 11.6 167 11.6 161 8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M199 8 C193 4.4 187 4.4 184 8 C187 11.6 193 11.6 199 8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M180 3.2 L184.4 8 L180 12.8 L175.6 8 Z" fill="currentColor"/>
+            </svg>
+
+            <ul class="m-menu-list">
+              <li>
+                <a class="m-menu-link" href="about.html">
+                  <span>About</span>
+                  <svg class="callig-arrow" viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
+                    <path d="M2 8.2 C10 7.6 17.5 7.7 24.4 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                    <path d="M17.2 3.1 C19.6 5.5 22.1 7.1 25.2 8 C22.1 8.9 19.6 10.5 17.2 12.9" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a class="m-menu-link" href="contact.html">
+                  <span>Contact</span>
+                  <svg class="callig-arrow" viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
+                    <path d="M2 8.2 C10 7.6 17.5 7.7 24.4 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                    <path d="M17.2 3.1 C19.6 5.5 22.1 7.1 25.2 8 C22.1 8.9 19.6 10.5 17.2 12.9" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a class="m-menu-link" href="app.html">
+                  <span>Terms</span>
+                  <svg class="callig-arrow" viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
+                    <path d="M2 8.2 C10 7.6 17.5 7.7 24.4 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                    <path d="M17.2 3.1 C19.6 5.5 22.1 7.1 25.2 8 C22.1 8.9 19.6 10.5 17.2 12.9" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+              </li>
+            </ul>
+
+            <svg class="callig-divider callig-divider-foot callig-divider-mobile" viewBox="0 0 360 12" fill="none" aria-hidden="true">
+              <path d="M18 6 C86 5.4 134 5.2 169 6 C134 6.8 86 6.6 18 6 Z" fill="currentColor"/>
+              <path d="M342 6 C274 5.4 226 5.2 191 6 C226 6.8 274 6.6 342 6 Z" fill="currentColor"/>
+              <path d="M180 2.5 L183.5 6 L180 9.5 L176.5 6 Z" fill="currentColor"/>
+            </svg>
+
+            <div class="sheet-foot">
+              <div class="sheet-colophon">
+                <span>&copy; 2026 Kinema Labs LLC</span>
+              </div>
             </div>
-            <div class="live-send show sent">Sent to Alex</div>
-          </div>
-          <div class="live-foot"><span>Example with sample data</span><button class="button button-small" type="button" data-replay>Replay</button></div>
+          </nav>
         </div>
       </div>
     </section>
-
-    <section class="section demo" id="demo">
-      <div class="shell">
-        <div class="section-intro">
-          <h2>The coach and student side in a minute and a half.</h2>
-          <p>Recorded from the iPhone app, which is in App Store review. The practice footage is free stock video.</p>
-        </div>
-        <div class="demo-frame">
-          <video controls muted playsinline loop preload="metadata" poster="assets/video/kinema-demo.jpg" data-autoplay>
-            <source src="assets/video/kinema-demo.mp4" type="video/mp4">
-          </video>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="how">
-      <div class="shell">
-        <div class="section-intro">
-          <h2>How it works</h2>
-          <p>Practice clips, your notes and students' questions stay together in one place, not spread across email threads and text chats.</p>
-        </div>
-        <ol class="steps">
-          <li class="step">
-            <span class="step-num">Step 1</span>
-            <div><h3>The student records a set</h3><p>Phone on a tripod behind them, turned sideways, with their whole body in the picture. The clip lands in your Inbox.</p></div>
-            <figure class="phone"><img src="assets/screens/coach-inbox.webp" alt="The coach's Inbox with a new practice clip" width="590" height="1280" loading="lazy"></figure>
-          </li>
-          <li class="step">
-            <span class="step-num">Step 2</span>
-            <div><h3>You watch the clip</h3><p>Full or quarter speed, frame by frame, and loop any part.</p></div>
-            <figure class="phone"><img src="assets/screens/coach-swings.webp" alt="A practice clip with playback controls" width="590" height="1280" loading="lazy"></figure>
-          </li>
-          <li class="step">
-            <span class="step-num">Step 3</span>
-            <div><h3>You talk, Kinema writes</h3><p>Say the short version and Kinema writes one message. Say what to change, or type to fix a word.</p></div>
-            <figure class="phone"><img src="assets/screens/coach-drafts.webp" alt="The message Kinema wrote from what the coach said" width="590" height="1280" loading="lazy"></figure>
-          </li>
-          <li class="step">
-            <span class="step-num">Step 4</span>
-            <div><h3>You send</h3><p>Nothing reaches the student until you tap Send. Your message opens on the clip it's about. They can tap the swings you named and play your recording.</p></div>
-            <figure class="phone"><img src="assets/screens/student-today.webp" alt="The student's phone showing the coach's newest note" width="590" height="1280" loading="lazy"></figure>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="section" id="plans">
-      <div class="shell">
-        <div class="section-intro">
-          <h2>What it costs</h2>
-          <p>Two plans. Both start with 14 days free.</p>
-        </div>
-        <div class="plans">
-          <article class="plan">
-            <h3>Coach</h3>
-            <p class="plan-price">$29 a month</p>
-            <p>One coach, unlimited students.</p>
-          </article>
-          <article class="plan">
-            <h3>Academy</h3>
-            <p class="plan-price">$79 a month</p>
-            <p>Up to 3 coaches, unlimited students.</p>
-          </article>
-        </div>
-        <div class="plans-start">
-          <p>14 days free, then billed monthly. You add a card on Stripe's page when you start. Cancel anytime.</p>
-          <div class="button-row">
-            <a class="button button-primary" href="https://app.kinemalabs.tech/login" data-app="/login">Start 14 days free</a>
-            <a class="button" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Try the demo</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="shell faq">
-        <h2>Questions</h2>
-        <div class="faq-list">
-          <details><summary>How do I start?</summary><p><a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>, open Practice and start a group as coach. Then pick a plan: Coach is $29 a month for one coach, Academy is $79 a month for up to 3 coaches, both with unlimited students. Both start with 14 days free. You add a card when you start and can cancel anytime.</p></details>
-          <details><summary>Do I need an iPhone?</summary><p>No. Kinema works in a phone's browser today. The iPhone app was submitted to the App Store on October 14, 2026 and is in review.</p></details>
-          <details><summary>What do my students need?</summary><p>A phone with a web browser and an invite code from you. Each code works once and expires in 7 days. They agree to the terms once when they join.</p></details>
-          <details><summary>How should students record?</summary><p>Phone on a tripod behind them, turned sideways, with their whole body in the picture.</p></details>
-          <details><summary>Can I type instead of talking?</summary><p>Yes. The message is plain text you can type or edit. Talking is faster: say the short version and Kinema writes it up for you to check.</p></details>
-          <details><summary>Does Kinema coach my students?</summary><p>No. It writes up what you say and passes students' questions to you. Nothing reaches a student until you tap Send.</p></details>
-          <details><summary>Which sports?</summary><p>Tennis.</p></details>
-          <details><summary>Where are clips stored?</summary><p>In Kinema's cloud, for your group only. Details are in the <a href="app.html">app terms &amp; privacy</a>.</p></details>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-top">
-        <div>
-          <a class="brand" href="./"><img src="assets/kinema-mark.svg" alt="" width="32" height="32"><span>Kinema</span></a>
-          <p class="footer-tagline">Practice video review for tennis coaches and their students. Made by Kinema Labs LLC.</p>
+  <!-- FULL-SCREEN 90-DEGREE TOP-DOWN MAIN MENU OVERLAY (click outside the clipboard or press Esc to return to counter) -->
+  <section class="clipboard-overlay" id="clipboardOverlay" aria-label="Kinema Main Menu" aria-hidden="true">
+    <div class="flatlay-backdrop-click" data-close-clipboard title="Return to counter" aria-hidden="true"></div>
+
+    <!-- Centered 16:9 top-down flat-lay stage -->
+    <div class="flatlay-rig" id="flatlayRig">
+      <img class="flatlay-img" src="assets/art/clipboard-topdown.webp" alt="Top-down view of the wooden brass-clip Kinema clipboard and black-and-brass pen resting on the honey-walnut table" width="1920" height="1080">
+
+      <!-- Minimal calligraphic stationery Main Menu on the clipboard paper -->
+      <nav class="flatlay-sheet" id="flatlayMenu" aria-label="Kinema Main Menu">
+        <div class="flatlay-sheet-inner">
+          <header class="menu-head">
+            <div class="menu-head-row">
+              <div class="menu-brand">
+                <img class="menu-brand-mark" src="assets/kinema-mark.svg?v=7" alt="" width="28" height="28">
+                <span class="menu-brand-name">Kinema</span>
+              </div>
+              <span class="menu-kicker">Main Menu</span>
+            </div>
+            <svg class="callig-divider" viewBox="0 0 360 16" fill="none" aria-hidden="true">
+              <path d="M4 8 C66 7.3 118 7.0 156 8 C118 9.0 66 8.7 4 8 Z" fill="currentColor"/>
+              <path d="M356 8 C294 7.3 242 7.0 204 8 C242 9.0 294 8.7 356 8 Z" fill="currentColor"/>
+              <path d="M160.5 8 C166.5 4.2 172.8 4.2 175.8 8 C172.8 11.8 166.5 11.8 160.5 8 Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M199.5 8 C193.5 4.2 187.2 4.2 184.2 8 C187.2 11.8 193.5 11.8 199.5 8 Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M180 3.0 L184.6 8 L180 13.0 L175.4 8 Z" fill="currentColor"/>
+            </svg>
+          </header>
+
+          <ul class="menu-list">
+            <li>
+              <a class="menu-link" href="about.html">
+                <span class="menu-link-text">About</span>
+                <svg class="callig-arrow" viewBox="0 0 28 16" width="26" height="15" fill="none" aria-hidden="true">
+                  <path d="M2 8.2 C10.2 7.5 17.6 7.7 24.4 8" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"/>
+                  <path d="M17 3 C19.5 5.4 22.1 7.1 25.3 8 C22.1 8.9 19.5 10.6 17 13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a class="menu-link" href="contact.html">
+                <span class="menu-link-text">Contact</span>
+                <svg class="callig-arrow" viewBox="0 0 28 16" width="26" height="15" fill="none" aria-hidden="true">
+                  <path d="M2 8.2 C10.2 7.5 17.6 7.7 24.4 8" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"/>
+                  <path d="M17 3 C19.5 5.4 22.1 7.1 25.3 8 C22.1 8.9 19.5 10.6 17 13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a class="menu-link" href="app.html">
+                <span class="menu-link-text">Terms</span>
+                <svg class="callig-arrow" viewBox="0 0 28 16" width="26" height="15" fill="none" aria-hidden="true">
+                  <path d="M2 8.2 C10.2 7.5 17.6 7.7 24.4 8" stroke="currentColor" stroke-width="1.95" stroke-linecap="round"/>
+                  <path d="M17 3 C19.5 5.4 22.1 7.1 25.3 8 C22.1 8.9 19.5 10.6 17 13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </li>
+          </ul>
+
+          <footer class="menu-foot">
+            <svg class="callig-divider callig-divider-foot" viewBox="0 0 360 12" fill="none" aria-hidden="true">
+              <path d="M12 6 C84 5.3 134 5.1 169 6 C134 6.9 84 6.7 12 6 Z" fill="currentColor"/>
+              <path d="M348 6 C276 5.3 226 5.1 191 6 C226 6.9 276 6.7 348 6 Z" fill="currentColor"/>
+              <path d="M180 2.3 L183.7 6 L180 9.7 L176.3 6 Z" fill="currentColor"/>
+            </svg>
+            <div class="menu-foot-bar">
+              <button type="button" class="menu-back-link" id="closeClipboardBtn" data-close-clipboard>
+                <svg class="callig-arrow-back" viewBox="0 0 22 14" width="18" height="11" fill="none" aria-hidden="true">
+                  <path d="M20 7.1 C13.5 6.6 8 6.8 2.8 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="M8.8 2.5 C6.7 4.6 4.5 6.1 2 7 C4.5 7.9 6.7 9.4 8.8 11.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Back to Homepage</span>
+              </button>
+              <label class="skip-intro-toggle" for="skipIntroCheck">
+                <input type="checkbox" id="skipIntroCheck" class="skip-intro-input">
+                <span class="skip-intro-box" aria-hidden="true">
+                  <svg viewBox="0 0 14 12" width="12" height="10" fill="none">
+                    <path d="M1.6 6.4 C3.2 8 4.4 9.5 5.3 10.4 C7.1 7.2 9.4 4.1 12.6 1.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="skip-intro-label">Skip Homepage on future visits</span>
+              </label>
+            </div>
+          </footer>
         </div>
-        <nav class="footer-nav" aria-label="Footer navigation">
-          <a href="./">Home</a><a href="about.html">About</a><a href="contact.html">Help</a><a href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Demo</a><a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a><a href="app.html">App terms &amp; privacy</a><a href="privacy.html">Website privacy</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- SCROLLABLE PRODUCT DEMO PAGE (Bright editorial page with independent interactive sections) -->
+  <section class="ar-overlay" id="arOverlay" aria-label="Kinema product demo" aria-hidden="true">
+    <!-- Sticky clean top bar -->
+    <header class="demo-nav">
+      <div class="demo-nav-inner">
+        <button type="button" class="demo-back-btn" id="takeOffBtn">&#8592; Back to Pro Shop</button>
+
+        <div class="demo-nav-brand">
+          <img src="assets/kinema-mark.svg?v=7" alt="" width="24" height="24">
+          <span>Kinema</span>
+        </div>
+
+        <nav class="demo-nav-links" aria-label="Demo sections">
+          <a href="#demoPlayerSection" class="demo-nav-link">Player Mode</a>
+          <a href="#demoCoachSection" class="demo-nav-link">Coaching Mode</a>
         </nav>
       </div>
-      <div class="footer-bottom">
-        <span>&copy; 2026 Kinema Labs LLC. All rights reserved.</span>
-        <span>Sales &middot; Alex Lee, Head of Sales &middot; <a class="address" href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
-      </div>
+    </header>
+
+    <div class="demo-page">
+      <!-- ===============================================================
+           SECTION 1: PLAYER MODE (SwingVision+ with stronger accuracy & cleaner overlays)
+           =============================================================== -->
+      <section class="demo-section demo-hero-section" id="demoPlayerSection">
+        <div class="demo-section-head">
+          <span class="demo-eyebrow">Player Mode</span>
+          <h1 class="demo-h1">Tour-level tracking on your home court</h1>
+          <p class="demo-sub">Track every point automatically from a single phone behind the baseline. Replay matches with live line calls and shot speeds or export highlights ready to share.</p>
+        </div>
+
+        <div class="player-showcase">
+          <div class="demo-video-frame" id="demoVideoFrame">
+            <canvas id="arWorldCanvas" class="ar-world-canvas" aria-label="Real tennis match footage with toggleable Kinema AR overlay"></canvas>
+
+            <!-- TV-style broadcast scoreboard (bottom-left runback, off the court) -->
+            <aside class="score-bug" id="scoreBug" aria-label="Live match scoreboard">
+              <div class="score-row" id="scoreNearRow">
+                <span class="score-player"><i class="score-serve-dot score-serve-off" id="scoreNearDot" aria-hidden="true"></i><span id="scoreNearName">CAL</span></span>
+                <span class="score-col score-set" id="scoreNearSet">0</span>
+                <span class="score-col score-game" id="scoreNearGame">4</span>
+                <span class="score-col score-pts" id="scoreNearPts">30</span>
+              </div>
+              <div class="score-row score-row-serving" id="scoreFarRow">
+                <span class="score-player"><i class="score-serve-dot" id="scoreFarDot" aria-hidden="true"></i><span id="scoreFarName">STANFORD</span></span>
+                <span class="score-col score-set" id="scoreFarSet">0</span>
+                <span class="score-col score-game" id="scoreFarGame">3</span>
+                <span class="score-col score-pts" id="scoreFarPts">15</span>
+              </div>
+              <div class="score-meta">
+                <span id="scoreRallyMeta">Serve ready</span>
+                <span id="scoreSpeedMeta">&mdash;</span>
+              </div>
+            </aside>
+
+            <!-- Click-to-play cover button (hides once playing) -->
+            <button type="button" class="video-center-play" id="arCenterPlayBtn" aria-label="Play match replay">
+              <span class="video-center-play-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M4.2 2.6L13.2 8l-9 5.4V2.6z"/></svg>
+              </span>
+              <span>Play Match Replay</span>
+            </button>
+          </div>
+
+          <!-- Sleek minimal controls + live stats bar directly underneath the video -->
+          <div class="player-info-bar">
+            <div class="player-bar-controls">
+              <button type="button" class="player-circle-btn" id="arPlayBtn" aria-label="Play or pause match replay" title="Play / Pause">
+                <span id="arPlayIcon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M4.2 2.6L13.2 8l-9 5.4V2.6z"/></svg>
+                </span>
+              </button>
+
+              <div class="player-speed-wrap">
+                <span class="player-ctrl-label">Speed</span>
+                <div class="player-speed-group" role="group" aria-label="Playback speed">
+                  <button type="button" class="player-seg-btn" id="arSpeedSlowBtn" aria-pressed="true">0.65x</button>
+                  <button type="button" class="player-seg-btn" id="arSpeedNormBtn" aria-pressed="false">1.0x</button>
+                </div>
+              </div>
+
+              <button type="button" class="player-ar-switch" id="arOverlayToggle" role="switch" aria-checked="true">
+                <span class="player-switch-track" aria-hidden="true"><span class="player-switch-thumb"></span></span>
+                <span class="player-switch-label">AR Overlay</span>
+              </button>
+            </div>
+
+            <div class="player-bar-stats" aria-label="Live match stats">
+              <div class="pstat">
+                <span class="pstat-k">Shot speed</span>
+                <strong class="pstat-v" id="storySpeedBadge">&mdash;</strong>
+              </div>
+              <div class="pstat">
+                <span class="pstat-k">Line call</span>
+                <strong class="pstat-v" id="storyCallBadge">&mdash;</strong>
+              </div>
+              <div class="pstat">
+                <span class="pstat-k">Score</span>
+                <strong class="pstat-v" id="storyScoreBadge">30&ndash;15</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-two-col">
+          <div class="demo-blurb">
+            <h3>Calls you can trust</h3>
+            <p>Check close line calls on either side of the net with confidence.</p>
+          </div>
+          <div class="demo-blurb">
+            <h3>Replay or export</h3>
+            <p>Keep the overlay on inside the app or export clean match clips to share.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr class="demo-divider">
+
+      <!-- ===============================================================
+           SECTION 2: COACHING MODE (Unified Athlete & Coach App Showcase)
+           =============================================================== -->
+      <section class="demo-section" id="demoCoachSection">
+        <div class="demo-section-head">
+          <span class="demo-eyebrow">Coaching Mode</span>
+          <h2 class="demo-h2">Built for both athlete and coach</h2>
+          <p class="demo-sub">Stay connected between lessons with one shared place for practice routines and clear feedback.</p>
+        </div>
+
+        <div class="app-gallery">
+          <div class="app-gallery-list" role="tablist" aria-label="Coaching Mode screens">
+            <button type="button" class="app-gallery-item" role="tab" data-ios-scene="0" aria-selected="true">
+              <span class="app-gallery-role app-gallery-role-student">Athlete</span>
+              <strong>Send a full practice routine</strong>
+              <p>Record your drill and send the whole set straight to your coach when you finish.</p>
+            </button>
+            <button type="button" class="app-gallery-item" role="tab" data-ios-scene="1" aria-selected="false">
+              <span class="app-gallery-role">Coach</span>
+              <strong>Everything in your inbox</strong>
+              <p>Every student&rsquo;s practice routine arrives in your inbox for your convenience.</p>
+            </button>
+            <button type="button" class="app-gallery-item" role="tab" data-ios-scene="2" aria-selected="false">
+              <span class="app-gallery-role">Coach</span>
+              <strong>Watch each swing clearly</strong>
+              <p>Step through every shot in slow motion alongside your athlete&rsquo;s own notes.</p>
+            </button>
+            <button type="button" class="app-gallery-item" role="tab" data-ios-scene="3" aria-selected="false">
+              <span class="app-gallery-role">Coach</span>
+              <strong>Reply in seconds</strong>
+              <p>Type your note or use the mic for quick feedback your athlete sees right away.</p>
+            </button>
+          </div>
+
+          <div class="app-gallery-stage">
+            <div class="iphone-mock app-gallery-phone" id="coachingPhone">
+              <div class="iphone-notch" aria-hidden="true"></div>
+              <div class="ios-viewport">
+                <!-- True iOS safe-area status bar (below notch, zero clipping) -->
+                <div class="ios-status-bar" aria-hidden="true">
+                  <span class="ios-time">9:41</span>
+                  <span class="ios-signals">
+                    <i class="ios-sig-bars"></i>
+                    <i class="ios-battery"></i>
+                  </span>
+                </div>
+
+                <!-- SCENE 0: ATHLETE — SEND FULL PRACTICE ROUTINE -->
+                <div class="ios-scene" data-ios-panel="0" data-phase="0">
+                  <div class="ios-head">
+                    <div>
+                      <div class="ios-title">Today</div>
+                      <div class="ios-sub">Alex &middot; Baseline Rally</div>
+                    </div>
+                  </div>
+
+                  <div class="ios-card ios-routine-card">
+                    <div class="ios-row-between">
+                      <span class="ios-card-k">Baseline Rally Drill</span>
+                      <span class="ios-lime-pill" id="iosRoutineCountPill">4 swings</span>
+                    </div>
+                    <div class="ios-pack-strip" id="iosPackStrip">
+                      <span class="ios-pack-chip" data-pack-sw="0">S1<i class="ios-pack-dot"></i></span>
+                      <span class="ios-pack-chip" data-pack-sw="1">S2</span>
+                      <span class="ios-pack-chip" data-pack-sw="2">S3</span>
+                      <span class="ios-pack-chip" data-pack-sw="3">S4</span>
+                    </div>
+                    <div class="ios-progress-track">
+                      <div class="ios-progress-fill" id="iosRoutineProgress"></div>
+                    </div>
+                    <div class="ios-progress-meta" id="iosRoutineStatus">Isolating swings from practice...</div>
+                  </div>
+
+                  <div class="ios-card ios-note-card">
+                    <div class="ios-row-between">
+                      <span class="ios-card-k">Note on Swing 1</span>
+                      <span class="ios-flag-pill" id="iosFlagBadge">Flagged</span>
+                    </div>
+                    <div class="ios-typed-box">
+                      <span id="iosAthleteTyped"></span><span class="ios-caret" aria-hidden="true"></span>
+                    </div>
+                  </div>
+
+                  <div class="ios-toggle-row" id="iosFullRecRow">
+                    <span>Include full recording</span>
+                    <span class="ios-mini-switch" id="iosFullRecSwitch" aria-hidden="true"><i></i></span>
+                  </div>
+
+                  <div class="ios-spacer"></div>
+
+                  <div class="ios-cta-btn" id="iosAthleteSendBtn">Send routine to Coach Sam</div>
+
+                  <div class="ios-tabbar" aria-hidden="true">
+                    <span class="ios-tab is-on">Today</span>
+                    <span class="ios-tab">Coach</span>
+                    <span class="ios-tab">History</span>
+                    <span class="ios-tab">Settings</span>
+                  </div>
+                </div>
+
+                <!-- SCENE 1: COACH — INBOX RECEIVING ROUTINE BUNDLE -->
+                <div class="ios-scene" data-ios-panel="1" data-phase="0" hidden>
+                  <div class="ios-head">
+                    <div>
+                      <div class="ios-title">Inbox</div>
+                      <div class="ios-sub" id="iosInboxCount">1 waiting &middot; newest first</div>
+                    </div>
+                  </div>
+
+                  <div class="ios-section-label">Waiting for you</div>
+
+                  <div class="ios-inbox-stack">
+                    <div class="ios-inbox-item ios-inbox-new" id="iosInboxNewRow">
+                      <span class="ios-inbox-icon ios-icon-lime" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="3.5" width="13" height="11" rx="2"/><path d="M6.5 3.5v11M11.5 3.5v11"/></svg>
+                      </span>
+                      <div class="ios-inbox-copy">
+                        <div class="ios-inbox-row-top">
+                          <strong>Alex &middot; Baseline Rally</strong>
+                          <span class="ios-new-dot">New</span>
+                        </div>
+                        <p>4 swings &middot; &ldquo;Felt too fast on Swing 1&rdquo;</p>
+                      </div>
+                      <span class="ios-chev" aria-hidden="true">&#8250;</span>
+                    </div>
+
+                    <div class="ios-inbox-item">
+                      <span class="ios-inbox-icon" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="3.5" width="13" height="11" rx="2"/><path d="M6.5 3.5v11M11.5 3.5v11"/></svg>
+                      </span>
+                      <div class="ios-inbox-copy">
+                        <strong>Maya &middot; Forehand finish</strong>
+                        <p>3 swings &middot; 2 hours ago</p>
+                      </div>
+                      <span class="ios-chev" aria-hidden="true">&#8250;</span>
+                    </div>
+
+                    <div class="ios-inbox-item">
+                      <span class="ios-inbox-icon" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6.5"/><path d="M9 6.5v3M9 12h.01"/></svg>
+                      </span>
+                      <div class="ios-inbox-copy">
+                        <strong>Jordan asked</strong>
+                        <p>Serve toss height &middot; Yesterday</p>
+                      </div>
+                      <span class="ios-chev" aria-hidden="true">&#8250;</span>
+                    </div>
+                  </div>
+
+                  <div class="ios-spacer"></div>
+
+                  <div class="ios-tabbar" aria-hidden="true">
+                    <span class="ios-tab is-on">Inbox <em class="ios-badge" id="iosInboxBadge">1</em></span>
+                    <span class="ios-tab">Students</span>
+                    <span class="ios-tab">Drills</span>
+                    <span class="ios-tab">Court</span>
+                  </div>
+                </div>
+
+                <!-- SCENE 2: COACH — SLOW-MOTION SWING REVIEW WITH REAL VIDEO -->
+                <div class="ios-scene" data-ios-panel="2" data-phase="0" hidden>
+                  <div class="ios-nav-mini">
+                    <span class="ios-back-pill">&#8249; Inbox</span>
+                    <span class="ios-nav-title">Alex &middot; Rally</span>
+                    <span class="ios-nav-spacer"></span>
+                  </div>
+
+                  <div class="ios-video-box">
+                    <video id="iosSwingVideo" class="ios-swing-video" src="assets/video/ar-cal.mp4" poster="assets/video/ar-cal.jpg" muted playsinline preload="metadata"></video>
+                    <span class="ios-video-tag" id="iosSwingTag">Swing 1 &middot; 0:01.6</span>
+                  </div>
+
+                  <div class="ios-player-controls" aria-hidden="true">
+                    <span class="ios-speed-chip">0.35x</span>
+                    <span class="ios-step-btn">&#9664;&#10074;</span>
+                    <span class="ios-play-pill">&#9654;</span>
+                    <span class="ios-step-btn" id="iosStepNext">&#10074;&#9654;</span>
+                  </div>
+
+                  <div class="ios-card ios-student-said">
+                    <div class="ios-card-k">Alex said</div>
+                    <p id="iosSwingStudentNote">&ldquo;Felt a bit too fast on Swing 1.&rdquo;</p>
+                  </div>
+
+                  <div class="ios-swing-grid" id="iosSwingChips">
+                    <div class="ios-swing-chip is-active" data-ios-sw="0"><strong>Swing 1</strong><span>0:01.6</span></div>
+                    <div class="ios-swing-chip" data-ios-sw="1"><strong>Swing 2</strong><span>0:04.3</span></div>
+                    <div class="ios-swing-chip" data-ios-sw="2"><strong>Swing 3</strong><span>0:06.9</span></div>
+                    <div class="ios-swing-chip" data-ios-sw="3"><strong>Swing 4</strong><span>0:09.6</span></div>
+                  </div>
+
+                  <div class="ios-spacer"></div>
+
+                  <div class="ios-tabbar" aria-hidden="true">
+                    <span class="ios-tab is-on">Inbox</span>
+                    <span class="ios-tab">Students</span>
+                    <span class="ios-tab">Drills</span>
+                    <span class="ios-tab">Court</span>
+                  </div>
+                </div>
+
+                <!-- SCENE 3: COACH — REPLY IN SECONDS (TYPED OR QUICK MIC) -->
+                <div class="ios-scene" data-ios-panel="3" data-phase="0" hidden>
+                  <div class="ios-nav-mini">
+                    <span class="ios-back-pill">&#8249; Back</span>
+                    <span class="ios-nav-title">Reply to Alex</span>
+                    <span class="ios-nav-spacer"></span>
+                  </div>
+
+                  <div class="ios-card ios-reply-composer">
+                    <div class="ios-row-between">
+                      <span class="ios-card-k">Message</span>
+                      <span class="ios-mic-pill" id="iosReplyMic">
+                        <svg viewBox="0 0 18 18" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6.5" y="2.5" width="5" height="8" rx="2.5"/><path d="M4 8.5a5 5 0 0 0 10 0M9 13.5v2"/></svg>
+                        <span id="iosReplyMicText">Mic</span>
+                      </span>
+                    </div>
+                    <div class="ios-reply-box">
+                      <span id="iosCoachTyped"></span><span class="ios-caret" aria-hidden="true"></span>
+                    </div>
+                    <div class="ios-linked-row" id="iosLinkedSwings">
+                      <span class="ios-link-chip">&#9654; Swing 1</span>
+                      <span class="ios-link-chip">&#9654; Swing 3</span>
+                    </div>
+                  </div>
+
+                  <div class="ios-card ios-cat-card">
+                    <div class="ios-card-k">Focus tag</div>
+                    <div class="ios-cat-row">
+                      <span class="ios-cat-pill">Keep doing</span>
+                      <span class="ios-cat-pill is-picked">Adjust</span>
+                    </div>
+                  </div>
+
+                  <div class="ios-spacer"></div>
+
+                  <div class="ios-cta-btn" id="iosCoachSendBtn">Send reply to Alex</div>
+
+                  <div class="ios-tabbar" aria-hidden="true">
+                    <span class="ios-tab is-on">Inbox</span>
+                    <span class="ios-tab">Students</span>
+                    <span class="ios-tab">Drills</span>
+                    <span class="ios-tab">Court</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clean minimal footer -->
+      <footer class="demo-footer">
+        <div class="demo-footer-brand">
+          <img src="assets/kinema-mark.svg?v=7" alt="" width="24" height="24">
+          <span>Kinema</span>
+          <span class="demo-footer-copy">&copy; 2026 Kinema Labs LLC</span>
+        </div>
+        <div class="demo-footer-links">
+          <button type="button" class="demo-footer-back" id="demoFooterMenuBtn">Main Menu</button>
+          <button type="button" class="demo-footer-back" id="demoFooterBackBtn">&#8592; Back to Pro Shop</button>
+        </div>
+      </footer>
     </div>
-  </footer>
-  <script src="assets/site.js" defer></script>
-  <script src="assets/court.js" defer></script>
+  </section>
+
+  <script src="assets/site.js?v=2" defer></script>
+  <script src="assets/ar-stage.js?v=42" defer></script>
 </body>
 </html>
