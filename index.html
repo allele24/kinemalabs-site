@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=13">
+  <link rel="stylesheet" href="assets/home.css?v=15">
   <script>document.documentElement.classList.add("js")</script>
   <meta property="og:title" content="Kinema: Spatial tennis match vision and voice coaching">
   <meta property="og:description" content="Real-time court homography, 30 fps neural ball tracking, radar shot speeds, and voice-to-note coaching from one phone.">
@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://kinemalabs.tech/assets/og.png">
 </head>
 <body>
-  <a class="skip-link" href="#openClipboardBtn">Skip to court sign-in sheet</a>
+  <a class="skip-link" href="#openClipboardBtn">Skip to main menu</a>
 
   <!-- Hidden clean real match video decoder for the live AR glasses view -->
   <video id="arSrcVideo" class="ar-src-video" muted playsinline loop preload="auto" crossorigin="anonymous"></video>
@@ -41,9 +41,9 @@
           <div class="glasses-lens-glow" aria-hidden="true"></div>
           <img class="plane-img" src="assets/art/clubhouse-z-mid.webp?v=13" alt="Flat honey-walnut pro-shop counter holding a walnut Court Sign-In Sheet clipboard with a black-and-brass pen on the left and matte charcoal-graphite camera-equipped AR smart glasses on the right" width="1920" height="1080">
 
-          <!-- LEFT HERO OBJECT: Court Sign-In Sheet & Pen -> Click opens crisp 90-deg top-down interactive Sign-In Sheet! -->
-          <button type="button" class="clipboard-hit-zone" data-open-clipboard aria-label="Open Main Menu and Court Sign-In Sheet"></button>
-          <button type="button" class="counter-pin clipboard-pin" id="openClipboardBtn" data-open-clipboard data-tut-key="menu" aria-label="Open Main Menu and Court Sign-In Sheet">
+          <!-- LEFT HERO OBJECT: Pro-shop clipboard & pen -> Click opens top-down Main Menu -->
+          <button type="button" class="clipboard-hit-zone" data-open-clipboard aria-label="Open Kinema Main Menu"></button>
+          <button type="button" class="counter-pin clipboard-pin" id="openClipboardBtn" data-open-clipboard data-tut-key="menu" aria-label="Open Kinema Main Menu">
             <span class="counter-tag-wrap">
               <span class="counter-tag">
                 <span class="counter-flash" aria-hidden="true"></span>
@@ -95,70 +95,81 @@
         </div>
       </div>
 
-      <!-- Mobile-only portrait Court Sign-In Sheet (shown <= 720px below the WELCOME TO KINEMA + pop. wall sign) -->
+      <!-- Mobile-only portrait Main Menu clipboard (shown <= 720px below the WELCOME TO KINEMA wall sign) -->
       <div class="mobile-clipboard-wrap">
         <div class="mobile-clipboard-board">
           <div class="mobile-brass-clip" aria-hidden="true"></div>
-          <div class="mobile-sheet" aria-label="Kinema court sign-in sheet">
-            <div class="sheet-head">
-              <span class="sheet-kicker">COURT SIGN-IN SHEET</span>
-              <span class="sheet-date">TODAY</span>
+          <nav class="mobile-sheet" aria-label="Kinema Main Menu">
+            <div class="m-menu-head">
+              <div class="m-menu-brand">
+                <img src="assets/kinema-mark.svg?v=2" alt="" width="24" height="24">
+                <span>Kinema</span>
+              </div>
+              <span class="m-menu-kicker">MAIN MENU</span>
             </div>
+            <p class="m-menu-tagline">Spatial match vision &amp; voice coaching from one phone behind the baseline.</p>
 
-            <div class="sheet-col-bar" aria-hidden="true">
-              <span>PLAYER</span>
-              <span>COURT</span>
-              <span>IN / OUT</span>
-            </div>
-
-            <div class="sheet-entries" data-signin-list>
-              <button type="button" class="sheet-row" data-put-on>
-                <span class="sheet-name">M. Vance</span>
-                <span class="sheet-court">Court 1 · AR Vision</span>
-                <span class="sheet-times">09:15–10:30</span>
+            <div class="m-menu-list">
+              <button type="button" class="m-menu-item m-menu-item-primary" data-put-on>
+                <span class="m-menu-copy">
+                  <strong>Enter AR Match Demo</strong>
+                  <small>30 fps ball tracking, radar speed &amp; 2D replay</small>
+                </span>
+                <span class="m-menu-arrow" aria-hidden="true">&#8594;</span>
               </button>
 
-              <button type="button" class="sheet-row" data-open-modal="voiceDialog">
-                <span class="sheet-name">A. Chen</span>
-                <span class="sheet-court">Court 2 · Voice Notes</span>
-                <span class="sheet-times">10:40–11:25</span>
+              <button type="button" class="m-menu-item" data-open-modal="voiceDialog">
+                <span class="m-menu-copy">
+                  <strong>Voice Coaching</strong>
+                  <small>Spoken cues drafted with playable swing clips</small>
+                </span>
+                <span class="m-menu-arrow" aria-hidden="true">&#8594;</span>
               </button>
 
-              <button type="button" class="sheet-row" data-open-modal="pricingDialog">
-                <span class="sheet-name">R. Sterling</span>
-                <span class="sheet-court">Court 3 · Plans ($29)</span>
-                <span class="sheet-times">11:20–12:15</span>
+              <button type="button" class="m-menu-item" data-open-modal="pricingDialog">
+                <span class="m-menu-copy">
+                  <strong>Plans &amp; FAQ</strong>
+                  <small>$29/mo Coach · $79/mo Academy · 14 days free</small>
+                </span>
+                <span class="m-menu-arrow" aria-hidden="true">&#8594;</span>
               </button>
+
+              <a class="m-menu-item" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
+                <span class="m-menu-copy">
+                  <strong>Open Web App</strong>
+                  <small>Full coach inbox &amp; Match Vision workspace</small>
+                </span>
+                <span class="m-menu-arrow" aria-hidden="true">&#8599;</span>
+              </a>
             </div>
 
-            <form class="sheet-signin-form" data-signin-form>
-              <input type="text" class="sheet-input" name="signer" placeholder="Sign your name or email..." autocomplete="name" maxlength="48" required aria-label="Sign your name or email on the court sign-in sheet">
-              <button type="submit" class="sheet-sign-btn">Sign in &#10003;</button>
-            </form>
-            <div class="sheet-confirm" data-signin-confirm aria-live="polite"></div>
+            <div class="m-menu-actions">
+              <a class="m-btn m-btn-primary" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
+              <a class="m-btn" href="contact.html">Contact sales</a>
+            </div>
 
             <div class="sheet-foot">
               <div class="sheet-links">
-                <a href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Web App &#8599;</a>
-                <span aria-hidden="true">&middot;</span>
                 <a href="about.html">About</a>
                 <span aria-hidden="true">&middot;</span>
                 <a href="contact.html">Contact</a>
                 <span aria-hidden="true">&middot;</span>
-                <a href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
+                <a href="app.html">Terms</a>
+                <span aria-hidden="true">&middot;</span>
+                <a href="privacy.html">Privacy</a>
               </div>
               <div class="sheet-colophon">
-                <span>Sales: Alex Lee · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a> · <a href="app.html">Terms</a> · <a href="privacy.html">Privacy</a></span>
+                <span>Alex Lee · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
               </div>
             </div>
-          </div>
+          </nav>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- FULL-SCREEN 90-DEGREE TOP-DOWN COURT SIGN-IN SHEET OVERLAY -->
-  <section class="clipboard-overlay" id="clipboardOverlay" aria-label="Top-down Kinema Court Sign-In Sheet" aria-hidden="true">
+  <!-- FULL-SCREEN 90-DEGREE TOP-DOWN MAIN MENU OVERLAY -->
+  <section class="clipboard-overlay" id="clipboardOverlay" aria-label="Kinema Main Menu" aria-hidden="true">
     <div class="flatlay-backdrop-click" data-close-clipboard aria-hidden="true"></div>
 
     <div class="flatlay-top-bar">
@@ -169,94 +180,79 @@
     <div class="flatlay-rig" id="flatlayRig">
       <img class="flatlay-img" src="assets/art/clipboard-topdown.webp" alt="Top-down view of the wooden brass-clip Kinema clipboard and black-and-brass pen resting on the honey-walnut table" width="1920" height="1080">
 
-      <!-- Exact measured writable blank cotton paper area below the brushed-brass wire clip -->
-      <div class="flatlay-sheet" id="flatlayMenu" role="region" aria-label="Kinema Court Sign-In Sheet">
+      <!-- Clean Main Menu screen laid directly on the clipboard paper (zero sign-in sheet window dressing) -->
+      <nav class="flatlay-sheet" id="flatlayMenu" aria-label="Kinema Main Menu">
         <div class="flatlay-sheet-inner">
-          <header class="flatlay-head">
-            <div class="flatlay-head-top">
-              <span class="flatlay-brand">KINEMA TENNIS CLUB · PRO SHOP</span>
-              <span class="flatlay-no">REGISTER</span>
+          <header class="menu-head">
+            <div class="menu-head-top">
+              <div class="menu-brand">
+                <img class="menu-brand-mark" src="assets/kinema-mark.svg?v=2" alt="" width="28" height="28">
+                <span class="menu-brand-name">Kinema</span>
+              </div>
+              <span class="menu-kicker">MAIN MENU</span>
             </div>
-            <h2 class="flatlay-title">Court Sign-In Sheet</h2>
-            <div class="flatlay-meta">
-              <span>DATE: TODAY</span>
-              <span>BASELINE CAM · NO SENSORS · 14 DAYS FREE</span>
-            </div>
+            <p class="menu-tagline">Spatial tennis match vision &amp; voice coaching from a single phone behind the baseline.</p>
           </header>
 
-          <div class="flatlay-col-bar" aria-hidden="true">
-            <span>PLAYER / COACH</span>
-            <span>COURT</span>
-            <span>SIGN IN</span>
-            <span>SIGN OUT</span>
+          <div class="menu-list" role="list">
+            <button type="button" class="menu-item menu-item-primary" data-put-on>
+              <span class="menu-num" aria-hidden="true">01</span>
+              <span class="menu-item-body">
+                <span class="menu-item-title">Match Vision Demo</span>
+                <span class="menu-item-desc">30 fps neural ball tracking, radar speed &amp; 2D court replay</span>
+              </span>
+              <span class="menu-item-tag">Enter &#8594;</span>
+            </button>
+
+            <button type="button" class="menu-item" data-open-modal="voiceDialog">
+              <span class="menu-num" aria-hidden="true">02</span>
+              <span class="menu-item-body">
+                <span class="menu-item-title">Voice Coaching</span>
+                <span class="menu-item-desc">Spoken notes drafted with playable swing clips</span>
+              </span>
+              <span class="menu-item-tag">Preview &#8594;</span>
+            </button>
+
+            <button type="button" class="menu-item" data-open-modal="pricingDialog">
+              <span class="menu-num" aria-hidden="true">03</span>
+              <span class="menu-item-body">
+                <span class="menu-item-title">Plans &amp; FAQ</span>
+                <span class="menu-item-desc">Coach ($29/mo) &amp; Academy ($79/mo) &middot; 14 days free</span>
+              </span>
+              <span class="menu-item-tag">View &#8594;</span>
+            </button>
+
+            <a class="menu-item" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
+              <span class="menu-num" aria-hidden="true">04</span>
+              <span class="menu-item-body">
+                <span class="menu-item-title">Interactive Web App</span>
+                <span class="menu-item-desc">Open the full coach inbox and Match Vision workspace</span>
+              </span>
+              <span class="menu-item-tag">Open &#8599;</span>
+            </a>
           </div>
 
-          <div class="flatlay-register">
-            <div class="flatlay-entries" data-signin-list>
-              <button type="button" class="flatlay-entry flatlay-entry-primary" data-put-on>
-                <span class="entry-name">M. Vance</span>
-                <span class="entry-court">Court 1 · AR Vision (Demo)</span>
-                <span class="entry-time">09:15</span>
-                <span class="entry-time entry-time-out">10:30</span>
-              </button>
-
-              <button type="button" class="flatlay-entry" data-open-modal="voiceDialog">
-                <span class="entry-name">A. Chen</span>
-                <span class="entry-court">Court 2 · Voice Notes</span>
-                <span class="entry-time">10:40</span>
-                <span class="entry-time entry-time-out">11:25</span>
-              </button>
-
-              <button type="button" class="flatlay-entry" data-open-modal="pricingDialog">
-                <span class="entry-name">R. Sterling</span>
-                <span class="entry-court">Court 3 · Plans ($29/$79)</span>
-                <span class="entry-time">11:20</span>
-                <span class="entry-time entry-time-out">12:15</span>
-              </button>
-            </div>
-
-            <!-- LIVE SIGN-IN LINE ON THE PAPER -->
-            <form class="flatlay-signin-form" id="desktopSigninForm" data-signin-form>
-              <input type="text" class="flatlay-input" id="signerInput" name="signer" placeholder="Sign your name or email..." autocomplete="name" maxlength="48" required aria-label="Sign your name or email on the court sign-in sheet">
-              <span class="entry-court-slot">Court 4</span>
-              <span class="entry-time entry-time-now">NOW</span>
-              <button type="submit" class="flatlay-sign-btn">Sign in</button>
-            </form>
-
-            <div class="flatlay-confirm" data-signin-confirm aria-live="polite"></div>
-
-            <!-- Authentic blank ruled sign-in lines below for the next players -->
-            <div class="flatlay-blank-lines" aria-hidden="true">
-              <div class="blank-rule"><span></span><span></span><span>&mdash;:&mdash;</span><span>&mdash;:&mdash;</span></div>
-              <div class="blank-rule"><span></span><span></span><span>&mdash;:&mdash;</span><span>&mdash;:&mdash;</span></div>
-            </div>
+          <div class="menu-actions">
+            <a class="menu-cta menu-cta-primary" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in to Kinema</a>
+            <a class="menu-cta" href="contact.html">Contact sales</a>
           </div>
 
-          <footer class="flatlay-foot">
-            <div class="flatlay-desk-grid">
-              <div class="flatlay-desk-col">
-                <span class="flatlay-desk-label">PRO SHOP DESK</span>
-                <span class="flatlay-desk-val">Alex Lee · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
-              </div>
-              <div class="flatlay-desk-col flatlay-desk-right">
-                <span class="flatlay-desk-label">CLUB LINKS</span>
-                <div class="flatlay-links">
-                  <a href="https://app.kinemalabs.tech/demo/" data-app="/demo/">Web App &#8599;</a>
-                  <span aria-hidden="true">&middot;</span>
-                  <a href="about.html">About</a>
-                  <span aria-hidden="true">&middot;</span>
-                  <a href="contact.html">Contact</a>
-                  <span aria-hidden="true">&middot;</span>
-                  <a href="https://app.kinemalabs.tech/login" data-app="/login">Login</a>
-                </div>
-              </div>
+          <footer class="menu-foot">
+            <div class="menu-foot-links">
+              <a href="about.html">About</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="contact.html">Contact</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="app.html">App Terms</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="privacy.html">Privacy</a>
             </div>
-            <div class="flatlay-colophon">
-              <span>&copy; 2026 Kinema Labs LLC · <a href="app.html">App terms &amp; privacy</a> · <a href="privacy.html">Privacy</a></span>
+            <div class="menu-colophon">
+              <span>Alex Lee · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a> · &copy; 2026 Kinema Labs LLC</span>
             </div>
           </footer>
         </div>
-      </div>
+      </nav>
     </div>
   </section>
 
@@ -444,6 +440,6 @@
   </dialog>
 
   <script src="assets/site.js" defer></script>
-  <script src="assets/ar-stage.js?v=13" defer></script>
+  <script src="assets/ar-stage.js?v=14" defer></script>
 </body>
 </html>
