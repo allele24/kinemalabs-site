@@ -5,7 +5,7 @@
       <circle cx="24" cy="24" r="21.7"/>
     </clipPath>
     <clipPath id="head-clip">
-      <ellipse cx="24" cy="17.6" rx="7.9" ry="10.0"/>
+      <ellipse cx="24" cy="18.6" rx="7.6" ry="9.7"/>
     </clipPath>
     <radialGradient id="ball-wash" cx="32%" cy="28%" r="74%">
       <stop offset="0%" stop-color="#f4ff8c"/>
@@ -17,20 +17,16 @@
 
   <!-- Round tennis ball shaded in by hand (sweeping marker/colored-pencil strokes + fine ink hatching) -->
   <g clip-path="url(#ball-clip)">
-    <!-- Soft paper-cream base so subtle hand-colored marker strokes breathe through -->
     <circle cx="24" cy="24" r="22.4" fill="#f7f5e8"/>
     <circle cx="24" cy="24" r="22.4" fill="url(#ball-wash)" opacity="0.94"/>
 
     <!-- Layered hand-shaded neon-yellow marker / colored-pencil directional strokes -->
     <g stroke-linecap="round" fill="none">
-      <!-- Bright hand-colored highlight strokes (upper-left) -->
       <path d="M5.5 19.5 L20.5 4.8" stroke="#f7ffb0" stroke-width="3.2" opacity="0.72"/>
       <path d="M4.8 24.8 L25.2 4.6" stroke="#e9ff68" stroke-width="2.8" opacity="0.65"/>
       <path d="M9.6 12.2 L18.8 5.2" stroke="#ffffff" stroke-width="1.6" opacity="0.58"/>
-      <!-- Mid-tone sweeping hand-colored strokes across the ball -->
       <path d="M6.0 31.2 L31.6 5.6" stroke="#d8ff2a" stroke-width="3.4" opacity="0.7"/>
       <path d="M8.8 35.8 L36.0 8.6" stroke="#cff71e" stroke-width="3.2" opacity="0.68"/>
-      <!-- Deeper chartreuse-olive hand-shaded crescent strokes (lower-right) -->
       <path d="M13.5 41.2 L41.5 13.2" stroke="#a6d10c" stroke-width="3.0" opacity="0.52"/>
       <path d="M18.2 44.2 L44.2 18.2" stroke="#92ba08" stroke-width="3.4" opacity="0.58"/>
       <path d="M23.5 45.6 L45.8 23.4" stroke="#7da306" stroke-width="3.8" opacity="0.62"/>
@@ -53,7 +49,6 @@
       <path d="M22.4 45.6 L32.2 35.8"/>
       <path d="M18.0 45.6 L27.0 36.6"/>
       <path d="M14.2 44.8 L21.4 37.6"/>
-      <!-- Delicate perpendicular cross-hatching ONLY in the deepest shadow rim -->
       <path d="M37.6 31.0 L42.4 35.8" opacity="0.52"/>
       <path d="M34.8 34.0 L39.8 39.0" opacity="0.52"/>
       <path d="M31.8 36.8 L36.8 41.8" opacity="0.52"/>
@@ -64,38 +59,37 @@
   <!-- Crisp hand-inked circular ball outline -->
   <path d="M24 2.2 C36.1 2.1 45.8 11.8 45.8 24.0 C45.8 36.2 36.1 45.8 24.0 45.8 C11.8 45.8 2.2 36.2 2.2 24.0 C2.2 11.9 11.9 2.3 24 2.2 Z" fill="none" stroke="#10180e" stroke-width="1.75" stroke-linecap="round"/>
 
-  <!-- Hand-drawn black tennis racket angled cleanly inside the ball -->
-  <g transform="rotate(40 24 24.5)">
+  <!-- Centered 45-degree hand-drawn black tennis racket (equal 5.4px margin at head & butt cap) -->
+  <g transform="rotate(45 24 24)">
     <!-- Soft hand-sketched cast shadow on the ball behind the racket -->
-    <ellipse cx="25.0" cy="18.6" rx="8.0" ry="10.1" fill="none" stroke="#5d7a05" stroke-width="2.2" opacity="0.28"/>
+    <ellipse cx="24.9" cy="19.5" rx="7.7" ry="9.8" fill="none" stroke="#5d7a05" stroke-width="2.1" opacity="0.28"/>
 
     <!-- Solid hand-inked string bed clipped inside the oval head -->
     <g clip-path="url(#head-clip)" stroke="#0b0f0c" stroke-linecap="round">
-      <path d="M20.4 7.0 C20.3 14.0 20.5 21.0 20.4 28.2" stroke-width="1.12"/>
-      <path d="M24.0 6.8 C24.1 14.2 23.9 21.2 24.0 28.4" stroke-width="1.18"/>
-      <path d="M27.6 7.0 C27.5 14.0 27.7 21.0 27.6 28.2" stroke-width="1.12"/>
-      <path d="M15.4 12.2 C21.0 12.1 27.0 12.3 32.6 12.2" stroke-width="1.12"/>
-      <path d="M15.2 15.8 C21.0 15.9 27.0 15.7 32.8 15.8" stroke-width="1.12"/>
-      <path d="M15.2 19.4 C21.0 19.3 27.0 19.5 32.8 19.4" stroke-width="1.12"/>
-      <path d="M15.4 23.0 C21.0 23.1 27.0 22.9 32.6 23.0" stroke-width="1.12"/>
+      <path d="M20.6 8.4 C20.5 15.2 20.7 22.0 20.6 28.8" stroke-width="1.1"/>
+      <path d="M24.0 8.2 C24.1 15.2 23.9 22.0 24.0 29.0" stroke-width="1.15"/>
+      <path d="M27.4 8.4 C27.3 15.2 27.5 22.0 27.4 28.8" stroke-width="1.1"/>
+      <path d="M15.8 13.4 C21.2 13.3 26.8 13.5 32.2 13.4" stroke-width="1.1"/>
+      <path d="M15.6 16.9 C21.2 17.0 26.8 16.8 32.4 16.9" stroke-width="1.1"/>
+      <path d="M15.6 20.3 C21.2 20.2 26.8 20.4 32.4 20.3" stroke-width="1.1"/>
+      <path d="M15.8 23.8 C21.2 23.9 26.8 23.7 32.2 23.8" stroke-width="1.1"/>
     </g>
 
-    <!-- Hand-inked oval racket head -->
-    <path d="M24.0 7.1 C29.1 7.1 32.4 11.7 32.3 17.7 C32.2 23.6 28.9 28.1 24.0 28.1 C19.0 28.1 15.7 23.6 15.7 17.6 C15.7 11.7 19.1 7.1 24.0 7.1 Z" fill="none" stroke="#0b0f0c" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Delicate ink highlight flick on upper-left rim -->
-    <path d="M17.3 14.4 C17.9 11.4 19.7 9.1 22.1 8.4" fill="none" stroke="#e9ff78" stroke-width="0.6" stroke-linecap="round" opacity="0.55"/>
+    <!-- Hand-inked oval racket head (y=8.8..28.4) -->
+    <path d="M24.0 8.8 C28.9 8.8 31.8 13.2 31.7 18.6 C31.6 24.0 28.7 28.4 24.0 28.4 C19.3 28.4 16.3 24.0 16.3 18.6 C16.3 13.2 19.2 8.8 24.0 8.8 Z" fill="none" stroke="#0b0f0c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Delicate rim highlight flick on upper-left -->
+    <path d="M17.8 15.5 C18.4 12.7 20.1 10.6 22.3 10.0" fill="none" stroke="#e9ff78" stroke-width="0.6" stroke-linecap="round" opacity="0.55"/>
 
-    <!-- Open V-throat tapering neatly into handle -->
-    <path d="M19.0 25.8 C20.4 28.5 21.4 30.8 22.3 33.4" fill="none" stroke="#0b0f0c" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M29.0 25.8 C27.6 28.5 26.6 30.8 25.7 33.4" fill="none" stroke="#0b0f0c" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Open V-throat tapering cleanly into handle -->
+    <path d="M19.3 26.2 C20.6 28.7 21.5 30.8 22.3 33.1" fill="none" stroke="#0b0f0c" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M28.7 26.2 C27.4 28.7 26.5 30.8 25.7 33.1" fill="none" stroke="#0b0f0c" stroke-width="2.5" stroke-linecap="round"/>
 
-    <!-- Hand-inked grip shaft + butt cap with subtle hand-drawn wrap lines -->
-    <path d="M22.1 32.4 L25.9 32.4 L25.8 40.6 L22.2 40.6 Z" fill="#0b0f0c" stroke="#0b0f0c" stroke-width="0.6" stroke-linejoin="round"/>
-    <path d="M21.2 40.3 C21.2 39.8 21.6 39.6 22.2 39.6 L25.8 39.6 C26.4 39.6 26.8 39.8 26.8 40.3 L26.6 42.1 C26.6 42.6 26.2 42.9 25.6 42.9 L22.4 42.9 C21.8 42.9 21.4 42.6 21.4 42.1 Z" fill="#0b0f0c"/>
-    <g stroke="#d8ff2a" stroke-width="0.7" stroke-linecap="round" opacity="0.72">
-      <path d="M22.5 34.4 L25.5 33.6"/>
-      <path d="M22.5 36.8 L25.5 36.0"/>
-      <path d="M22.5 39.1 L25.5 38.3"/>
+    <!-- Hand-inked grip shaft + butt cap (bottom at y=40.6 -> symmetric with top outer y=7.4) -->
+    <path d="M22.2 32.2 L25.8 32.2 L25.7 38.6 L22.3 38.6 Z" fill="#0b0f0c" stroke="#0b0f0c" stroke-width="0.55" stroke-linejoin="round"/>
+    <path d="M21.4 38.4 C21.4 38.0 21.8 37.8 22.3 37.8 L25.7 37.8 C26.2 37.8 26.6 38.0 26.6 38.4 L26.4 39.9 C26.4 40.3 26.0 40.6 25.5 40.6 L22.5 40.6 C22.0 40.6 21.6 40.3 21.6 39.9 Z" fill="#0b0f0c"/>
+    <g stroke="#d8ff2a" stroke-width="0.68" stroke-linecap="round" opacity="0.72">
+      <path d="M22.6 34.0 L25.4 33.3"/>
+      <path d="M22.6 36.2 L25.4 35.5"/>
     </g>
   </g>
 </svg>
