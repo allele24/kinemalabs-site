@@ -35,14 +35,17 @@
   // Step 1 Match Vision DOM
   const arVideo = document.getElementById("arSrcVideo");
   const arCanvas = document.getElementById("arWorldCanvas");
-  const miniCanvas = document.getElementById("arMiniCanvas");
   const arPlayBtn = document.getElementById("arPlayBtn");
   const arPlayIcon = document.getElementById("arPlayIcon");
   const arPlayLabel = document.getElementById("arPlayLabel");
   const arSpeedBtn = document.getElementById("arSpeedBtn");
   const storySpeedBadge = document.getElementById("storySpeedBadge");
   const storyCallBadge = document.getElementById("storyCallBadge");
-  const storyRallyBadge = document.getElementById("storyRallyBadge");
+  const storyScoreBadge = document.getElementById("storyScoreBadge");
+  const scoreNearPts = document.getElementById("scoreNearPts");
+  const scoreFarPts = document.getElementById("scoreFarPts");
+  const scoreRallyMeta = document.getElementById("scoreRallyMeta");
+  const scoreSpeedMeta = document.getElementById("scoreSpeedMeta");
 
   // Step 2 Swing Breakdown chips + Step 3 Coach side sub-tabs DOM
   const splitClipTag = document.getElementById("splitClipTag");
@@ -1200,6 +1203,13 @@
     let latestMph = clip.id === "stanford" ? 110 : 92;
     let latestCall = "In";
     let shots = 0;
+    let pointWinner = null;
+
+    // Derive point end generally from the last out-bounce of the active rally
+    const lastEv = cleanRallyEvents[cleanRallyEvents.length - 1];
+    const pointEndT = (lastEv && (lastEv.kind === "far_bounce" || lastEv.kind === "near_bounce") && singlesMarginMeters(lastEv.x, lastEv.y) < -0.05)
+      ? lastEv.t
+      : Infinity;
 
     for (const ev of cleanRallyEvents) {
       if (ev.t > t) break;
@@ -1209,9 +1219,28 @@
       }
       if (ev.kind === "far_serve" || ev.kind === "near_hit" || ev.kind === "far_hit") shots++;
     }
+
+    if (t >= pointEndT && lastEv) {
+      // Ball landed out on far side -> far wins point; out on near side -> near wins point
+      pointWinner = lastEv.kind === "far_bounce" ? "far" : "near";
+    }
+
+    const nearPts = pointWinner === "near" ? "40" : "30";
+    const farPts = pointWinner === "far" ? "30" : "15";
+
     if (storySpeedBadge) storySpeedBadge.textContent = `${latestMph} mph`;
     if (storyCallBadge) storyCallBadge.textContent = latestCall;
-    if (storyRallyBadge) storyRallyBadge.textContent = shots > 0 ? `Shot ${shots}` : "Live 2D";
+    if (storyScoreBadge) storyScoreBadge.textContent = `${nearPts}–${farPts}`;
+    if (scoreNearPts) scoreNearPts.textContent = nearPts;
+    if (scoreFarPts) {
+      scoreFarPts.textContent = farPts;
+      scoreFarPts.classList.toggle("score-updated", pointWinner === "far");
+    }
+    if (scoreRallyMeta) {
+      const s = Math.max(1, shots);
+      scoreRallyMeta.textContent = `Rally · ${s} ${s === 1 ? "shot" : "shots"}`;
+    }
+    if (scoreSpeedMeta) scoreSpeedMeta.textContent = `${latestMph} mph`;
   }
 
   function drawArStage() {
@@ -1252,7 +1281,6 @@
     drawVideoSource(ctx, vx, vy, vw, vh);
     drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
     drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, Math.max(0.55, scanSweep), W, H);
-    drawGlassMiniCourt(t);
   }
 
   // =========================================================================

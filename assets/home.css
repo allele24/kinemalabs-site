@@ -906,52 +906,89 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   z-index: 1;
 }
 
-.court-map-card {
+/* TV-style broadcast scoreboard tucked into bottom-left runback */
+.score-bug {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  left: 14px;
+  bottom: 14px;
   z-index: 4;
-  width: clamp(118px, 9.8vw, 138px);
-  border-radius: 11px;
-  padding: 7px 8px 6px;
-  background: rgba(14, 18, 16, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  min-width: 196px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(14, 18, 16, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f6f8fb;
   pointer-events: none;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.7);
 }
-.court-map-head {
-  display: flex;
+.score-row {
+  display: grid;
+  grid-template-columns: 1fr 22px 22px 32px;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: rgba(248, 251, 255, 0.92);
-  margin-bottom: 6px;
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
-.court-map-key {
+.score-row + .score-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.score-player {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 0.62rem;
-  font-weight: 500;
-  color: rgba(248, 251, 255, 0.7);
+  gap: 6px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: rgba(248, 251, 255, 0.86);
 }
-.court-map-key i {
-  display: inline-block;
+.score-row-serving .score-player {
+  color: #ffffff;
+}
+.score-serve-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  background: #d8ff2a;
+  flex: none;
 }
-.key-near { background: #d8ff2a; }
-.key-far { background: #7dd3fc; margin-left: 3px; }
-.ar-mini-canvas {
-  width: 100%;
-  aspect-ratio: 1 / 1.48;
-  display: block;
+.score-serve-off {
+  background: transparent;
+}
+.score-col {
+  text-align: center;
+}
+.score-set {
+  color: rgba(248, 251, 255, 0.56);
+}
+.score-game {
+  color: rgba(248, 251, 255, 0.88);
+  font-weight: 600;
+}
+.score-pts {
+  text-align: right;
+  font-weight: 700;
+  color: #d8ff2a;
+}
+.score-pts.score-updated {
+  color: #ffffff;
+}
+.score-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 10px 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  color: rgba(248, 251, 255, 0.68);
 }
 
 /* Simple, quiet footer strip beneath Step 1 match video */
@@ -1562,8 +1599,7 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
     flex: none;
   }
   .demo-video-frame { min-height: 260px; aspect-ratio: 16 / 10; }
-  .court-map-card { width: 104px; right: 10px; bottom: 10px; padding: 6px; }
-  .court-map-key { display: none; }
+  .score-bug { min-width: 168px; left: 10px; bottom: 10px; }
   .dual-phones { grid-template-columns: 1fr; gap: 16px; }
   .dual-connector { display: none; }
   .iphone-mock-dual { height: 320px; }

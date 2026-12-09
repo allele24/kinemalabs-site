@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=28">
+  <link rel="stylesheet" href="assets/home.css?v=29">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -293,15 +293,24 @@
           <div class="demo-video-frame" id="demoVideoFrame">
             <canvas id="arWorldCanvas" class="ar-world-canvas" aria-label="Real tennis match footage with live Kinema Match Vision overlays"></canvas>
 
-            <aside class="court-map-card" id="courtMapCard" aria-label="Top-down 2D court map">
-              <div class="court-map-head">
-                <span>2D Court</span>
-                <span class="court-map-key">
-                  <i class="key-near" aria-hidden="true"></i>Near
-                  <i class="key-far" aria-hidden="true"></i>Far
-                </span>
+            <!-- TV-style broadcast scoreboard (bottom-left runback, off the court) -->
+            <aside class="score-bug" id="scoreBug" aria-label="Live match scoreboard">
+              <div class="score-row score-row-serving">
+                <span class="score-player"><i class="score-serve-dot" aria-hidden="true"></i>NEAR</span>
+                <span class="score-col score-set">1</span>
+                <span class="score-col score-game">4</span>
+                <span class="score-col score-pts" id="scoreNearPts">30</span>
               </div>
-              <canvas id="arMiniCanvas" class="ar-mini-canvas"></canvas>
+              <div class="score-row">
+                <span class="score-player"><i class="score-serve-dot score-serve-off" aria-hidden="true"></i>FAR</span>
+                <span class="score-col score-set">0</span>
+                <span class="score-col score-game">3</span>
+                <span class="score-col score-pts" id="scoreFarPts">15</span>
+              </div>
+              <div class="score-meta">
+                <span id="scoreRallyMeta">Rally &middot; 1 shot</span>
+                <span id="scoreSpeedMeta">92 mph</span>
+              </div>
             </aside>
           </div>
 
@@ -321,7 +330,7 @@
           <div class="story-card-body">
             <span class="story-kicker">01 &middot; Match Vision</span>
             <h2 class="story-title">Pro match tracking from a single phone</h2>
-            <p class="story-lead">Mount an iPhone behind the baseline. Kinema tracks every shot and maps every bounce in real time.</p>
+            <p class="story-lead">Mount an iPhone behind the baseline. Kinema keeps score and calls every line automatically.</p>
 
             <div class="telemetry-strip" aria-label="Live match telemetry">
               <div class="telemetry-cell">
@@ -333,19 +342,19 @@
                 <span class="telemetry-key">Line call</span>
               </div>
               <div class="telemetry-cell">
-                <span class="telemetry-val" id="storyRallyBadge">Shot 1</span>
-                <span class="telemetry-key">Rally</span>
+                <span class="telemetry-val" id="storyScoreBadge">30&ndash;15</span>
+                <span class="telemetry-key">Live score</span>
               </div>
             </div>
 
             <dl class="editorial-list">
               <div class="editorial-row">
-                <dt>Automatic court lock</dt>
-                <dd>Calibrates to any court surface with no external hardware.</dd>
+                <dt>Scorekeeping and line calls</dt>
+                <dd>Tracks every point and calls bounces on both sides of the net.</dd>
               </div>
               <div class="editorial-row">
-                <dt>Live speeds and line calls</dt>
-                <dd>Measures every shot and tracks bounces on both sides of the net.</dd>
+                <dt>Built on our vision model</dt>
+                <dd>Measures shot speed and feeds straight into coach swing review.</dd>
               </div>
             </dl>
           </div>
@@ -530,6 +539,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=27" defer></script>
+  <script src="assets/ar-stage.js?v=28" defer></script>
 </body>
 </html>
