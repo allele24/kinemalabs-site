@@ -448,17 +448,8 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   position: absolute;
   inset: 0;
   z-index: 1;
-  cursor: pointer;
+  cursor: zoom-out;
 }
-
-.flatlay-top-bar {
-  position: absolute;
-  top: clamp(16px, 2.2vw, 24px);
-  left: var(--gutter);
-  z-index: 10;
-  pointer-events: none;
-}
-.flatlay-top-bar > * { pointer-events: auto; }
 
 /* Full-height 16:9 centered flat-lay stage so the entire walnut clipboard (y=5%..95%) + pen ALWAYS fit cleanly in the viewport! */
 .flatlay-rig {
@@ -504,7 +495,7 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
 .flatlay-sheet-inner {
   width: 100%;
   height: 100%;
-  padding: 3.4cqh 8.0cqw 3.2cqh;
+  padding: 3.4cqh 7.8cqw 3.2cqh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -512,11 +503,14 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
 
 .menu-head {
   display: flex;
+  flex-direction: column;
+  gap: 2.0cqh;
+}
+.menu-head-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 2.6cqh;
-  border-bottom: 1px solid rgba(22, 32, 26, 0.16);
 }
 .menu-brand {
   display: inline-flex;
@@ -532,19 +526,31 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
 }
 .menu-brand-name {
   font-family: var(--serif);
-  font-size: clamp(18px, 4.0cqh, 25px);
+  font-size: clamp(19px, 4.2cqh, 26px);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1;
-  color: var(--ink-paper);
+  color: #132119;
 }
 .menu-kicker {
-  font-family: var(--mono);
-  font-size: clamp(8px, 1.55cqh, 10px);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(11px, 2.35cqh, 15px);
   font-weight: 500;
-  letter-spacing: 0.12em;
-  color: rgba(23, 51, 39, 0.56);
+  letter-spacing: 0.02em;
+  color: #173327;
   white-space: nowrap;
+}
+
+.callig-divider {
+  display: block;
+  width: 100%;
+  height: clamp(11px, 2.4cqh, 16px);
+  color: #173327;
+  overflow: visible;
+}
+.callig-divider-foot {
+  height: clamp(9px, 1.9cqh, 12px);
 }
 
 .menu-list {
@@ -557,10 +563,22 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   justify-content: center;
 }
 .menu-list li {
-  border-bottom: 1px solid rgba(22, 32, 26, 0.14);
+  position: relative;
 }
-.menu-list li:last-child {
-  border-bottom: 0;
+/* Crisp, dark tapered fountain-pen ink divider between items (not faint thin grey!) */
+.menu-list li + li::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1.6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(23, 51, 39, 0.14) 0%,
+    rgba(23, 51, 39, 0.68) 12%,
+    rgba(23, 51, 39, 0.72) 86%,
+    rgba(23, 51, 39, 0.16) 100%
+  );
 }
 
 .menu-link {
@@ -568,40 +586,66 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 3.0cqh 0.6cqw;
+  padding: 3.1cqh 0.6cqw;
   font-family: var(--serif);
-  font-size: clamp(19px, 4.4cqh, 28px);
+  font-size: clamp(19px, 4.5cqh, 28px);
   font-weight: 500;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   line-height: 1.15;
-  color: var(--ink-paper);
+  color: #122018;
   transition: color 160ms var(--ease), padding-left 180ms var(--ease);
+}
+.menu-link-text {
+  position: relative;
+}
+.menu-link-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #173327 0%, rgba(23, 51, 39, 0.25) 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease);
 }
 .menu-link:hover,
 .menu-link:focus-visible {
-  color: var(--club-forest);
-  padding-left: 1.6cqw;
+  color: #0d2b1e;
+  padding-left: 1.8cqw;
+}
+.menu-link:hover .menu-link-text::after,
+.menu-link:focus-visible .menu-link-text::after {
+  transform: scaleX(1);
 }
 
-.menu-arrow {
-  font-family: var(--mono);
-  font-size: clamp(13px, 2.8cqh, 18px);
-  font-weight: 400;
-  color: rgba(23, 51, 39, 0.36);
+.callig-arrow {
+  width: clamp(20px, 5.4cqw, 28px);
+  height: auto;
+  color: #173327;
+  flex: none;
   transition: transform 180ms var(--ease), color 160ms var(--ease);
 }
-.menu-link:hover .menu-arrow,
-.menu-link:focus-visible .menu-arrow {
-  color: var(--club-forest);
-  transform: translateX(4px);
+.callig-arrow-ext {
+  width: clamp(18px, 4.6cqw, 23px);
+}
+.menu-link:hover .callig-arrow,
+.menu-link:focus-visible .callig-arrow {
+  color: #0c261a;
+  transform: translateX(5px);
+}
+.menu-link:hover .callig-arrow-ext,
+.menu-link:focus-visible .callig-arrow-ext {
+  transform: translate(3px, -3px);
 }
 
 .menu-foot {
-  padding-top: 2.4cqh;
-  border-top: 1px solid rgba(22, 32, 26, 0.16);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 2.0cqh;
 }
 
 .skip-intro-toggle {
@@ -611,12 +655,12 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   gap: 2.2cqw;
   cursor: pointer;
   user-select: none;
-  padding: 0.6cqh 1.4cqw;
+  padding: 0.6cqh 1.6cqw;
   border-radius: 6px;
   transition: background-color 150ms var(--ease);
 }
 .skip-intro-toggle:hover {
-  background: rgba(23, 51, 39, 0.06);
+  background: rgba(23, 51, 39, 0.07);
 }
 .skip-intro-input {
   position: absolute;
@@ -626,11 +670,11 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   margin: 0;
 }
 .skip-intro-box {
-  width: clamp(14px, 2.8cqh, 17px);
-  height: clamp(14px, 2.8cqh, 17px);
+  width: clamp(15px, 3.0cqh, 18px);
+  height: clamp(15px, 3.0cqh, 18px);
   border-radius: 4px;
-  border: 1.5px solid rgba(23, 51, 39, 0.42);
-  background: rgba(255, 252, 246, 0.72);
+  border: 1.75px solid #173327;
+  background: rgba(255, 252, 246, 0.8);
   color: transparent;
   display: grid;
   place-items: center;
@@ -638,8 +682,8 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
 }
 .skip-intro-input:checked + .skip-intro-box {
-  background: var(--club-forest);
-  border-color: var(--club-forest);
+  background: #173327;
+  border-color: #173327;
   color: #f8f5ef;
 }
 .skip-intro-input:focus-visible + .skip-intro-box {
@@ -648,13 +692,14 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
 }
 .skip-intro-label {
   font-family: var(--serif);
-  font-size: clamp(11px, 2.2cqh, 14px);
+  font-style: italic;
+  font-size: clamp(11.5px, 2.3cqh, 14.5px);
   font-weight: 500;
-  color: rgba(22, 32, 26, 0.78);
+  color: #182b21;
   white-space: nowrap;
 }
 .skip-intro-toggle:hover .skip-intro-label {
-  color: var(--ink-paper);
+  color: #0d2218;
 }
 
 /* =========================================================================
@@ -1165,18 +1210,17 @@ dialog.kinema-modal::backdrop {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(22, 32, 26, 0.16);
+    padding-bottom: 4px;
   }
   .m-menu-brand {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     font-family: var(--serif);
-    font-size: 1.18rem;
+    font-size: 1.2rem;
     font-weight: 600;
     letter-spacing: -0.015em;
-    color: var(--ink-paper);
+    color: #132119;
   }
   .m-menu-brand img {
     width: 24px;
@@ -1184,23 +1228,35 @@ dialog.kinema-modal::backdrop {
     border-radius: 6px;
   }
   .m-menu-kicker {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-    color: rgba(23, 51, 39, 0.56);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #173327;
+  }
+  .callig-divider-mobile {
+    height: 13px;
   }
   .m-menu-list {
     list-style: none;
-    margin: 4px 0;
+    margin: 2px 0;
     padding: 0;
     display: flex;
     flex-direction: column;
   }
-  .m-menu-list li {
-    border-bottom: 1px solid rgba(22, 32, 26, 0.14);
-  }
-  .m-menu-list li:last-child {
-    border-bottom: 0;
+  .m-menu-list li + li::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 1.5px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      rgba(23, 51, 39, 0.14) 0%,
+      rgba(23, 51, 39, 0.68) 12%,
+      rgba(23, 51, 39, 0.72) 86%,
+      rgba(23, 51, 39, 0.16) 100%
+    );
   }
   .m-menu-link {
     display: flex;
@@ -1209,25 +1265,26 @@ dialog.kinema-modal::backdrop {
     gap: 10px;
     padding: 13px 2px;
     font-family: var(--serif);
-    font-size: 1.2rem;
+    font-size: 1.22rem;
     font-weight: 500;
     letter-spacing: -0.01em;
-    color: var(--ink-paper);
+    color: #122018;
   }
-  .m-menu-arrow {
-    font-family: var(--mono);
-    font-size: 0.88rem;
-    color: rgba(23, 51, 39, 0.42);
-    flex: none;
+  .mobile-sheet .callig-arrow {
+    width: 22px;
+    color: #173327;
+  }
+  .mobile-sheet .callig-arrow-ext {
+    width: 19px;
   }
   .mobile-sheet .sheet-foot {
-    padding-top: 10px;
-    border-top: 1px solid rgba(22, 32, 26, 0.16);
+    padding-top: 4px;
   }
   .mobile-sheet .sheet-colophon {
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    color: rgba(44, 52, 46, 0.68);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.74rem;
+    color: #1d3226;
     text-align: center;
   }
 
