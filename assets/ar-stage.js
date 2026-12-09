@@ -746,42 +746,42 @@
     }
 
     // Player Perspective fields
-    if (playerNoteLabel) playerNoteLabel.textContent = `Your note on Swing ${sw.num} (${sw.shortName})`;
+    if (playerNoteLabel) playerNoteLabel.textContent = `Ask your coach about Swing ${sw.num} (${sw.shortName})`;
     if (playerSwingNoteInput && document.activeElement !== playerSwingNoteInput) {
       playerSwingNoteInput.value = playerNotes[activeSwingIdx] || "";
       playerSwingNoteInput.placeholder = `Add a note or question on Swing ${sw.num}...`;
     }
     if (sendBundleBtn) {
       sendBundleBtn.setAttribute("aria-pressed", String(bundleSent));
-      sendBundleBtn.textContent = bundleSent ? "✓ Sent to Coach's Inbox" : "Send Routine Bundle to Coach";
+      sendBundleBtn.textContent = bundleSent ? "✓ Sent to Coach" : "Send Routine to Coach";
     }
     if (openCoachViewBtn) openCoachViewBtn.hidden = !bundleSent;
 
     // Coach Perspective fields (reflects live player notes + full recording toggle!)
-    if (coachReceivedWho) coachReceivedWho.textContent = `Alex on Swing ${sw.num} (${sw.shortName})`;
+    if (coachReceivedWho) coachReceivedWho.textContent = `Alex asked on Swing ${sw.num} (${sw.shortName})`;
     const fullAttached = Boolean(includeFullRecCheck && includeFullRecCheck.checked);
     if (coachBundleMeta) {
       coachBundleMeta.textContent = fullAttached
-        ? "Routine bundle · Full recording attached"
-        : "Routine bundle · 4 sliced swings";
+        ? "Full recording attached"
+        : "4 swings in routine";
     }
     if (coachReceivedNote) {
       const pText = (playerNotes[activeSwingIdx] || "").trim();
       coachReceivedNote.textContent = pText
         ? `“${pText}”`
-        : "No note added by player on this swing.";
+        : "No question on this swing.";
     }
     if (coachFeedbackInput && document.activeElement !== coachFeedbackInput) {
       coachFeedbackInput.value = coachFeedbacks[activeSwingIdx] || "";
     }
     if (studioSendBtn) {
       studioSendBtn.setAttribute("aria-pressed", String(coachReplySent));
-      studioSendBtn.textContent = coachReplySent ? "✓ Sent to Alex" : "Send Feedback";
+      studioSendBtn.textContent = coachReplySent ? "✓ Sent to Alex" : "Send Reply";
     }
     if (studioBundleStatus) {
       studioBundleStatus.textContent = studioMode === "coach"
-        ? (bundleSent ? "Inbox · New Bundle from Alex" : "Inbox · Baseline Rally Drill")
-        : "Routine Bundle · Baseline Rally Drill";
+        ? (bundleSent ? "New from Alex · Baseline Rally Drill" : "From Alex · Baseline Rally Drill")
+        : "Baseline Rally Drill";
     }
   }
 
