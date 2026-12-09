@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=36">
+  <link rel="stylesheet" href="assets/home.css?v=37">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -353,34 +353,6 @@
               </div>
             </div>
 
-            <!-- Clickable SwingVision-style Shot Log synced to live AR replay -->
-            <div class="wm-well pv-shot-log" id="pvShotLog" role="list" aria-label="Detected match shots">
-              <button type="button" class="pv-shot-row" data-seek-t="0.45" data-shot-kind="serve" aria-current="false">
-                <span class="pv-shot-t">0:00.6</span>
-                <span class="pv-shot-name">Serve</span>
-                <span class="pv-shot-spd">67 mph</span>
-                <span class="pv-shot-tag">IN</span>
-              </button>
-              <button type="button" class="pv-shot-row" data-seek-t="1.35" data-shot-kind="forehand" aria-current="false">
-                <span class="pv-shot-t">0:01.6</span>
-                <span class="pv-shot-name">Forehand return</span>
-                <span class="pv-shot-spd">74 mph</span>
-                <span class="pv-shot-tag">Deep</span>
-              </button>
-              <button type="button" class="pv-shot-row" data-seek-t="4.05" data-shot-kind="backhand" aria-current="false">
-                <span class="pv-shot-t">0:04.3</span>
-                <span class="pv-shot-name">Backhand drive</span>
-                <span class="pv-shot-spd">84 mph</span>
-                <span class="pv-shot-tag">Deep</span>
-              </button>
-              <button type="button" class="pv-shot-row" data-seek-t="9.20" data-shot-kind="winner" aria-current="false">
-                <span class="pv-shot-t">0:09.6</span>
-                <span class="pv-shot-name">Forehand winner</span>
-                <span class="pv-shot-spd">67 mph</span>
-                <span class="pv-shot-tag pv-shot-win">Point</span>
-              </button>
-            </div>
-
             <div class="wm-feature-stack">
               <div class="wm-feature-tile wm-feature-tile-active">
                 <span class="wm-tile-icon" aria-hidden="true">
@@ -424,31 +396,24 @@
             <span class="studio-bundle-pill" id="studioBundleStatus">Baseline Rally Drill</span>
           </div>
 
-          <!-- Real seekable 16:9 two-player rally video sliced into individual swings -->
-          <div class="studio-video-stage">
-            <video id="studioVideo" class="studio-video" src="assets/video/ar-cal.mp4" poster="assets/video/ar-cal.jpg" muted playsinline preload="metadata" aria-label="Recorded rally footage sliced into swings"></video>
-
-            <div class="studio-hud-top">
-              <span class="studio-pill studio-pill-shot" id="studioShotTag">Swing 1 of 4 &middot; Forehand Return</span>
-              <span class="studio-pill studio-pill-metric" id="studioMetricTag">74 mph &middot; 0:01.6</span>
-            </div>
-
-            <div class="studio-hud-controls">
-              <button type="button" class="studio-ctrl-btn" id="studioPlayBtn" aria-label="Pause or play swing clip">
-                <span id="studioPlayIcon" aria-hidden="true">&#10074;&#10074;</span>
-                <span id="studioPlayLabel">Pause</span>
-              </button>
-              <button type="button" class="studio-ctrl-btn" id="studioSlowBtn" aria-pressed="true" aria-label="Toggle slow motion">0.5x Slow-Mo</button>
+          <!-- Clean, unobstructed 16:9 rally video (ZERO overlays or buttons covering the footage) -->
+          <div class="studio-video-wrap">
+            <div class="studio-video-stage">
+              <video id="studioVideo" class="studio-video" src="assets/video/ar-cal.mp4" poster="assets/video/ar-cal.jpg" muted playsinline preload="metadata" aria-label="Recorded rally footage sliced into swings"></video>
             </div>
           </div>
 
-          <!-- Interactive Watermelon Waveform Swing Slicer + Labeled Swing Tabs -->
+          <!-- Separate Controls + Interactive Waveform Timeline + Labeled Swing Tabs -->
           <div class="studio-timeline-panel">
             <div class="studio-timeline-head">
-              <span class="studio-scent-hint">
-                <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 9h7M3 9l2.5-2.5M3 9l2.5 2.5M15 9l-2.5-2.5M15 9l-2.5 2.5"/></svg>
-                <span>Pick a swing or scrub the rally</span>
-              </span>
+              <div class="studio-ctrl-group">
+                <button type="button" class="studio-bar-btn" id="studioPlayBtn" aria-label="Play or pause swing clip">
+                  <span id="studioPlayIcon" aria-hidden="true">&#9654;</span>
+                  <span id="studioPlayLabel">Play</span>
+                </button>
+                <button type="button" class="studio-bar-btn" id="studioSlowBtn" aria-pressed="true" aria-label="Toggle slow motion">0.5x</button>
+                <span class="studio-shot-summary" id="studioShotTag">Swing 1 &middot; Forehand Return &middot; 74 mph</span>
+              </div>
               <span class="studio-clock" id="scrubTimeReadout">0:01.6 / 0:11.6</span>
             </div>
 
@@ -589,6 +554,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=35" defer></script>
+  <script src="assets/ar-stage.js?v=36" defer></script>
 </body>
 </html>

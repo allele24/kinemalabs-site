@@ -713,9 +713,14 @@
     return `0:${String(whole).padStart(2, "0")}.${tenths}`;
   }
 
-  function setStudioPlayUI(playing) {
-    if (studioPlayIcon) studioPlayIcon.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
-    if (studioPlayLabel) studioPlayLabel.textContent = playing ? "Pause" : "Play";
+  function setStudioPlayUI(state) {
+    // state: "playing" | "paused" | "ended"
+    if (studioPlayIcon) {
+      studioPlayIcon.innerHTML = state === "playing" ? "&#10074;&#10074;" : (state === "ended" ? "&#8635;" : "&#9654;");
+    }
+    if (studioPlayLabel) {
+      studioPlayLabel.textContent = state === "playing" ? "Pause" : (state === "ended" ? "Replay" : "Play");
+    }
   }
 
   function renderStudioTimelineAt(t) {
@@ -731,8 +736,7 @@
 
   function syncBundleUI() {
     const sw = STUDIO_SWINGS[activeSwingIdx] || STUDIO_SWINGS[0];
-    if (studioShotTag) studioShotTag.textContent = sw.label;
-    if (studioMetricTag) studioMetricTag.textContent = sw.metric;
+    if (studioShotTag) studioShotTag.textContent = `${sw.label.replace(" of 4", "")} · ${sw.metric.split(" · ")[0]}`;
 
     // Update note-indicator dots & bundle note count
     let notedCount = 0;
@@ -819,7 +823,9 @@
       renderStudioTimelineAt(sw.start);
       if (autoPlay && currentStep === 2 && !reduced) {
         studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
-        studioVideo.play().then(() => setStudioPlayUI(true)).catch(() => setStudioPlayUI(false));
+        studioVideo.play().then(() => setStudioPlayUI("playing")).catch(() => setStudioPlayUI("paused"));
+      } else {
+        setStudioPlayUI("paused");
       }
     }
   }
@@ -866,7 +872,7 @@
     if (currentStep === 1) {
       if (studioVideo) {
         studioVideo.pause();
-        setStudioPlayUI(false);
+        setStudioPlayUI("paused");
       }
       if (clip && isOpen && !reduced) {
         arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
@@ -877,13 +883,13 @@
       setPlayButtonState(false);
       if (studioVideo && isOpen) {
         const sw = STUDIO_SWINGS[activeSwingIdx];
-        if (studioVideo.currentTime < sw.start - 0.1 || studioVideo.currentTime > sw.end + 0.1) {
-          try { studioVideo.currentTime = sw.start; } catch (_) {}
-        }
-        renderStudioTimelineAt(studioVideo.currentTime || sw.start);
+        try { studioVideo.currentTime = sw.start; } catch (_) {}
+        renderStudioTimelineAt(sw.start);
         if (!reduced) {
           studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
-          studioVideo.play().then(() => setStudioPlayUI(true)).catch(() => setStudioPlayUI(false));
+          studioVideo.play().then(() => setStudioPlayUI("playing")).catch(() => setStudioPlayUI("paused"));
+        } else {
+          setStudioPlayUI("paused");
         }
       }
     }
@@ -985,12 +991,17 @@
 
   const toggleStudioPlay = () => {
     if (!studioVideo) return;
+    const sw = STUDIO_SWINGS[activeSwingIdx];
     if (studioVideo.paused) {
+      if (studioVideo.currentTime >= sw.end - 0.05 || studioVideo.currentTime < sw.start - 0.1) {
+        try { studioVideo.currentTime = sw.start; } catch (_) {}
+        renderStudioTimelineAt(sw.start);
+      }
       studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
-      studioVideo.play().then(() => setStudioPlayUI(true)).catch(() => setStudioPlayUI(false));
+      studioVideo.play().then(() => setStudioPlayUI("playing")).catch(() => setStudioPlayUI("paused"));
     } else {
       studioVideo.pause();
-      setStudioPlayUI(false);
+      setStudioPlayUI("paused");
     }
   };
   if (studioPlayBtn) studioPlayBtn.addEventListener("click", toggleStudioPlay);
@@ -1000,7 +1011,7 @@
     studioSlowBtn.addEventListener("click", () => {
       studioSlowMo = !studioSlowMo;
       studioSlowBtn.setAttribute("aria-pressed", String(studioSlowMo));
-      studioSlowBtn.textContent = studioSlowMo ? "0.5x Slow-Mo" : "1x Speed";
+      studioSlowBtn.textContent = studioSlowMo ? "0.5x" : "1x";
       if (studioVideo) studioVideo.playbackRate = studioSlowMo ? 0.5 : 1.0;
     });
   }
@@ -1043,9 +1054,12 @@
     if (studioScrubbing) return;
     const sw = STUDIO_SWINGS[activeSwingIdx];
     const t = studioVideo.currentTime || 0;
+    // Play each selected swing ONCE cleanly and pause at the finish (no obnoxious endless looping)
     if (!studioVideo.paused && t >= sw.end) {
-      studioVideo.currentTime = sw.start;
-      renderStudioTimelineAt(sw.start);
+      studioVideo.pause();
+      try { studioVideo.currentTime = sw.end; } catch (_) {}
+      renderStudioTimelineAt(sw.end);
+      setStudioPlayUI("ended");
       return;
     }
     renderStudioTimelineAt(t);
@@ -1111,7 +1125,7 @@
     setPlayButtonState(false);
     if (studioVideo) {
       studioVideo.pause();
-      setStudioPlayUI(false);
+      setStudioPlayUI("paused");
     }
     if (arOverlay) {
       arOverlay.classList.remove("open");
