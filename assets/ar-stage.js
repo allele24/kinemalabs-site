@@ -62,10 +62,160 @@
   let clip = null;
   let H_mat = null;
   let posterImg = null;
+  let cleanBallPx = [];
+  let cleanRallyEvents = [];
+  let cleanBallLegs = [];
+  let rallyLoopStart = 0.25;
+  let rallyLoopEnd = 8.4;
   let comfortablePace = true; // 0.65x default so viewers can follow every shot comfortably
   let exactMediaTime = null;  // synced from requestVideoFrameCallback for pixel-exact ball lock
   const frameCache = document.createElement("canvas");
   let frameCacheValid = false;
+
+  // =========================================================================
+  // GENERAL CLIP-AGNOSTIC BALL TRACK & RALLY EVENT SANITIZER
+  // Automatically removes far-court occlusion jitter, isolated micro-bursts,
+  // single-frame shoe/foot teleports, and stationary dead-ball locks on ANY video.
+  // =========================================================================
+  function sanitizeBallTrack(rawPx) {
+    if (!rawPx || rawPx.length < 4) return [];
+
+    // 1. Segment into contiguous tracklets (break on blind gap > 0.11s or teleport > 12% frame)
+    const segs = [];
+    let cur = [rawPx[0]];
+    for (let i = 1; i < rawPx.length; i++) {
+      const p0 = rawPx[i - 1], p1 = rawPx[i];
+      const dt = p1[0] - p0[0];
+      const dist = Math.hypot(p1[1] - p0[1], p1[2] - p0[2]);
+      if (dt > 0.11 || dist > 0.12) {
+        segs.push(cur);
+        cur = [p1];
+      } else {
+        cur.push(p1);
+      }
+    }
+    segs.push(cur);
+
+    const surviving = [];
+    for (const seg of segs) {
+      // 2. Reject isolated micro-bursts (< 4 contiguous frames bounded by blind gaps)
+      if (seg.length < 4) continue;
+
+      // 3. Reject stationary dead-ball / buzzing segments (small spatial span over >= 0.35s)
+      let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity, pathLen = 0;
+      for (let i = 0; i < seg.length; i++) {
+        minU = Math.min(minU, seg[i][1]); maxU = Math.max(maxU, seg[i][1]);
+        minV = Math.min(minV, seg[i][2]); maxV = Math.max(maxV, seg[i][2]);
+        if (i > 0) pathLen += Math.hypot(seg[i][1] - seg[i - 1][1], seg[i][2] - seg[i - 1][2]);
+      }
+      const segDur = seg[seg.length - 1][0] - seg[0][0];
+      const segSpan = Math.hypot(maxU - minU, maxV - minV);
+      if (segDur >= 0.35 && (segSpan < 0.032 || (segSpan < 0.045 && pathLen / Math.max(1e-5, segSpan) > 3.2))) {
+        continue;
+      }
+
+      // 4. Reject single-frame spatial spikes & multi-reversal shoe/shirt oscillation windows
+      const n = seg.length;
+      const bad = new Array(n).fill(false);
+
+      // 4a. Single-frame spatial spike (e.g. snapping down to far player's foot and right back)
+      for (let i = 1; i < n - 1; i++) {
+        const p0 = seg[i - 1], p1 = seg[i], p2 = seg[i + 1];
+        const d1 = Math.hypot(p1[1] - p0[1], p1[2] - p0[2]);
+        const d2 = Math.hypot(p2[1] - p1[1], p2[2] - p1[2]);
+        const chord = Math.hypot(p2[1] - p0[1], p2[2] - p0[2]);
+        if (d1 > 0.015 && d2 > 0.015 && (d1 + d2) > Math.max(0.032, chord * 2.4)) {
+          bad[i] = true;
+        }
+      }
+
+      // 4b. Multi-reversal oscillation detector (>= 2 sharp reversals cos < -0.25 in +/-3 frames inside tiny box)
+      const revs = new Array(n).fill(false);
+      for (let i = 1; i < n - 1; i++) {
+        if (bad[i - 1] || bad[i] || bad[i + 1]) continue;
+        const dx1 = seg[i][1] - seg[i - 1][1], dy1 = seg[i][2] - seg[i - 1][2];
+        const dx2 = seg[i + 1][1] - seg[i][1], dy2 = seg[i + 1][2] - seg[i][2];
+        const d1 = Math.hypot(dx1, dy1), d2 = Math.hypot(dx2, dy2);
+        if (d1 > 1e-5 && d2 > 1e-5) {
+          const cos = (dx1 * dx2 + dy1 * dy2) / (d1 * d2);
+          if (cos < -0.25 && Math.max(d1, d2) < 0.018) revs[i] = true;
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        const lo = Math.max(0, i - 3), hi = Math.min(n, i + 4);
+        let revCount = 0;
+        let nu0 = Infinity, nu1 = -Infinity, nv0 = Infinity, nv1 = -Infinity;
+        for (let k = lo; k < hi; k++) {
+          if (revs[k]) revCount++;
+          nu0 = Math.min(nu0, seg[k][1]); nu1 = Math.max(nu1, seg[k][1]);
+          nv0 = Math.min(nv0, seg[k][2]); nv1 = Math.max(nv1, seg[k][2]);
+        }
+        if (revCount >= 2 && Math.hypot(nu1 - nu0, nv1 - nv0) < 0.030) {
+          for (let k = lo; k < hi; k++) bad[k] = true;
+        }
+      }
+
+      // Re-collect clean contiguous sub-segments (>= 4 frames)
+      let sub = [];
+      for (let i = 0; i < n; i++) {
+        if (bad[i]) {
+          if (sub.length >= 4) surviving.push(sub);
+          sub = [];
+        } else {
+          sub.push([seg[i][0], seg[i][1], seg[i][2], seg[i][3]]);
+        }
+      }
+      if (sub.length >= 4) surviving.push(sub);
+    }
+
+    // 5. Gentle 3-point sub-pixel smoothing strictly on smooth non-bounce interior frames
+    const out = [];
+    for (const seg of surviving) {
+      const sm = seg.map((p) => [p[0], p[1], p[2], p[3]]);
+      for (let i = 1; i < seg.length - 1; i++) {
+        const p0 = seg[i - 1], p1 = seg[i], p2 = seg[i + 1];
+        if (p1[0] - p0[0] <= 0.045 && p2[0] - p1[0] <= 0.045) {
+          const dx1 = p1[1] - p0[1], dy1 = p1[2] - p0[2];
+          const dx2 = p2[1] - p1[1], dy2 = p2[2] - p1[2];
+          const d1 = Math.hypot(dx1, dy1), d2 = Math.hypot(dx2, dy2);
+          if (d1 > 1e-5 && d2 > 1e-5 && (dx1 * dx2 + dy1 * dy2) / (d1 * d2) > 0.72) {
+            sm[i][1] = 0.2 * p0[1] + 0.6 * p1[1] + 0.2 * p2[1];
+            sm[i][2] = 0.2 * p0[2] + 0.6 * p1[2] + 0.2 * p2[2];
+          }
+        }
+      }
+      for (const p of sm) out.push(p);
+    }
+    return out;
+  }
+
+  function sanitizeRallyEvents(rawEvents, rawLegs) {
+    const events = (rawEvents || []).map((ev) => ({ ...ev }));
+    const filteredEvents = events.filter((ev, idx) => {
+      // Reject phantom far-baseline foot-spike bounces immediately (< 0.18s) preceding a far hit behind baseline
+      if (ev.kind === "far_bounce" && ev.y > 23.77) {
+        const nextHit = events.find((o, j) => j > idx && o.kind === "far_hit" && o.t - ev.t > 0 && o.t - ev.t <= 0.18);
+        if (nextHit) return false;
+      }
+      return true;
+    }).map((ev) => {
+      // Physical sanity gate: non-serve groundstroke returns cannot exceed 115 mph on club/amateur court
+      if (ev.kind !== "far_serve" && ev.stroke !== "serve" && typeof ev.speed_mph === "number" && ev.speed_mph > 115) {
+        const copy = { ...ev };
+        delete copy.speed_mph;
+        return copy;
+      }
+      return ev;
+    });
+
+    const filteredLegs = (rawLegs || []).filter((l) => {
+      // Drop micro-rebound artifact legs (< 0.18s behind far baseline)
+      if (l.phase === "rebound" && (l.t1 - l.t0) <= 0.18 && l.y0 > 23.77) return false;
+      return true;
+    });
+
+    return { events: filteredEvents, legs: filteredLegs };
+  }
 
   // Bind requestVideoFrameCallback when supported so overlay time matches the exact painted decoded frame
   function onVideoFrame(_now, meta) {
@@ -295,9 +445,9 @@
     scanAnimStart = performance.now();
     if (clip && currentStep === 1 && !reduced) {
       arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
-      if (arVideo.currentTime < 0.2 || arVideo.currentTime > 7.0) {
-        arVideo.currentTime = 0.25;
-        exactMediaTime = 0.25;
+      if (arVideo.currentTime < rallyLoopStart - 0.05 || arVideo.currentTime > rallyLoopEnd) {
+        arVideo.currentTime = rallyLoopStart;
+        exactMediaTime = rallyLoopStart;
       }
       arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
     }
@@ -608,7 +758,7 @@
       drawReadablePill(ctx, cx, cy, "Court Lines Locked", null, "#d8ff2a", "left");
     }
 
-    for (const ev of (clip.rallyEvents || [])) {
+    for (const ev of cleanRallyEvents) {
       if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
       const age = t - ev.t;
       if (age < 0 || age > 1.35) continue;
@@ -658,7 +808,7 @@
   // Sub-frame interpolated, pixel-exact WASB ball tracker (glued directly to real ballPx!)
   // Breaks cleanly across any tracking gap (>0.11s), teleport (>12% frame), or post-rally dead time (>6.9s).
   function sampleBallPxAt(ballPx, t) {
-    if (!ballPx || !ballPx.length || t < 0.72 || t > 6.82) return null;
+    if (!ballPx || !ballPx.length) return null;
     let lo = 0, hi = ballPx.length - 1;
     while (lo < hi) {
       const mid = (lo + hi + 1) >> 1;
@@ -692,7 +842,7 @@
 
   function drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, reveal, visW, visH) {
     if (!H_mat || reveal <= 0.1) return;
-    const ballPx = clip.ballPx || [];
+    const ballPx = cleanBallPx;
     const cur = sampleBallPxAt(ballPx, t);
 
     if (cur) {
@@ -767,7 +917,7 @@
       }
     }
     if (!active) {
-      for (const ev of (clip.rallyEvents || [])) {
+      for (const ev of cleanRallyEvents) {
         if (typeof ev.speed_mph === "number" && ev.speed_mph >= 38 && t >= ev.t && t <= ev.t + 1.45) {
           const label = ev.kind === "far_serve" ? "Serve" : (ev.kind === "near_hit" ? "Forehand" : "Return");
           active = {
@@ -853,7 +1003,7 @@
     ctx.beginPath(); ctx.moveTo(padX - 4, netY); ctx.lineTo(padX + cw + 4, netY); ctx.stroke();
     ctx.setLineDash([]);
 
-    const legs = clip.ballLegs || [];
+    const legs = cleanBallLegs;
     let curLeg = null, lastLeg = null;
     for (const l of legs) {
       if (t >= l.t0 && t <= l.t1) { curLeg = l; break; }
@@ -920,7 +1070,7 @@
     let latestCall = "In";
     let shots = 0;
 
-    for (const ev of (clip.rallyEvents || [])) {
+    for (const ev of cleanRallyEvents) {
       if (ev.t > t) break;
       if (typeof ev.speed_mph === "number" && ev.speed_mph >= 38) latestMph = Math.round(ev.speed_mph);
       if (ev.kind === "far_bounce" || ev.kind === "near_bounce") {
@@ -936,10 +1086,10 @@
   function drawArStage() {
     if (!clip || !arCanvas || !arOverlay || !arOverlay.classList.contains("open") || currentStep !== 1) return;
 
-    // Loop cleanly right after the rally finishes (7.15s -> 0.25s) so there's zero dead walk-around time
-    if (!arVideo.paused && arVideo.currentTime >= 7.15) {
-      arVideo.currentTime = 0.25;
-      exactMediaTime = 0.25;
+    // Loop cleanly right after the active rally track finishes (derived automatically from sanitized telemetry)
+    if (!arVideo.paused && arVideo.currentTime >= rallyLoopEnd) {
+      arVideo.currentTime = rallyLoopStart;
+      exactMediaTime = rallyLoopStart;
     }
 
     const t = exactMediaTime != null && Math.abs(exactMediaTime - (arVideo.currentTime || 0)) < 0.2
@@ -982,6 +1132,13 @@
     if (!next) return;
     clip = next;
     H_mat = solveHomography(clip.corners);
+    // Run general clip-agnostic sanitizer directly on raw WASB output (zero clip-specific hardcoding)
+    cleanBallPx = sanitizeBallTrack(clip.ballPx || []);
+    const sanitized = sanitizeRallyEvents(clip.rallyEvents || [], clip.ballLegs || []);
+    cleanRallyEvents = sanitized.events;
+    cleanBallLegs = sanitized.legs;
+    rallyLoopStart = cleanBallPx.length ? Math.max(0, cleanBallPx[0][0] + 0.15) : 0;
+    rallyLoopEnd = cleanBallPx.length ? Math.min(clip.duration || 8.6, cleanBallPx[cleanBallPx.length - 1][0] + 0.35) : (clip.duration || 8.6);
     frameCacheValid = false;
     exactMediaTime = null;
     posterImg = new Image();
@@ -1018,7 +1175,7 @@
   if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
   if (arCanvas) arCanvas.addEventListener("click", togglePlay);
 
-  fetch("assets/video/ar-telemetry.json?v=3")
+  fetch("assets/video/ar-telemetry.json?v=4")
     .then((r) => r.json())
     .then((data) => {
       clips = data;
