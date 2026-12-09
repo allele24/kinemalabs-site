@@ -658,7 +658,7 @@
   // Sub-frame interpolated, pixel-exact WASB ball tracker (glued directly to real ballPx!)
   // Breaks cleanly across any tracking gap (>0.11s), teleport (>12% frame), or post-rally dead time (>6.9s).
   function sampleBallPxAt(ballPx, t) {
-    if (!ballPx || !ballPx.length || t > 6.92) return null;
+    if (!ballPx || !ballPx.length || t < 0.72 || t > 6.82) return null;
     let lo = 0, hi = ballPx.length - 1;
     while (lo < hi) {
       const mid = (lo + hi + 1) >> 1;
@@ -668,16 +668,24 @@
     if (!a || t < a[0] - 0.04) return null;
     const b = lo + 1 < ballPx.length ? ballPx[lo + 1] : null;
 
+    // Gentle fade-in/out near segment gaps so occlusion transitions feel calm, never jarring
+    const prev = lo > 0 ? ballPx[lo - 1] : null;
+    const gapBefore = !prev || (a[0] - prev[0] > 0.11);
+    const gapAfter = !b || (b[0] - a[0] > 0.11);
+    let edgeAlpha = 1.0;
+    if (gapBefore) edgeAlpha = Math.min(edgeAlpha, clamp((t - a[0] + 0.03) / 0.09, 0.2, 1));
+    if (gapAfter) edgeAlpha = Math.min(edgeAlpha, clamp((a[0] + 0.055 - t) / 0.07, 0, 1));
+
     // Linearly interpolate between consecutive 30fps detections for silky 60fps pixel-lock
     if (b && b[0] > a[0] && b[0] - a[0] <= 0.11) {
       const dist = Math.hypot(b[1] - a[1], b[2] - a[2]);
       if (dist <= 0.12 && (a[3] === b[3] || dist <= 0.09)) {
         const u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
-        return { u: lerp(a[1], b[1], u), v: lerp(a[2], b[2], u), lo, speed: dist / (b[0] - a[0]) };
+        return { u: lerp(a[1], b[1], u), v: lerp(a[2], b[2], u), lo, alpha: edgeAlpha };
       }
     }
     if (Math.abs(t - a[0]) <= 0.055) {
-      return { u: a[1], v: a[2], lo, speed: 0 };
+      return { u: a[1], v: a[2], lo, alpha: edgeAlpha };
     }
     return null;
   }
@@ -715,6 +723,7 @@
 
       const rgb = "216, 255, 42";
       ctx.save();
+      ctx.globalAlpha = clamp((cur.alpha ?? 1) * reveal, 0, 1);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
@@ -1009,7 +1018,7 @@
   if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
   if (arCanvas) arCanvas.addEventListener("click", togglePlay);
 
-  fetch("assets/video/ar-telemetry.json")
+  fetch("assets/video/ar-telemetry.json?v=3")
     .then((r) => r.json())
     .then((data) => {
       clips = data;
