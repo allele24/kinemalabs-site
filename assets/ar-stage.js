@@ -108,6 +108,109 @@
     clipboardOverlay.setAttribute("aria-hidden", "true");
   }
 
+  // =========================================================================
+  // 1B. LIVE MECHANICAL GOLD-AND-BLACK "pop." ODOMETER & COURT SIGN-IN SHEET
+  // =========================================================================
+  const BASE_POP = 84;
+  const odoReels = [...document.querySelectorAll("#popOdometer .odo-reel")];
+  const popTextEls = [...document.querySelectorAll("[data-pop-text]")];
+  const signinLists = [...document.querySelectorAll("[data-signin-list]")];
+  const signinForms = [...document.querySelectorAll("[data-signin-form]")];
+  const signinConfirms = [...document.querySelectorAll("[data-signin-confirm]")];
+
+  let popCount = BASE_POP;
+  let userEntry = null;
+  try {
+    const savedPop = parseInt(localStorage.getItem("kinema_pop_count") || "", 10);
+    if (Number.isFinite(savedPop) && savedPop >= BASE_POP && savedPop < 99999) popCount = savedPop;
+    const savedEntry = JSON.parse(localStorage.getItem("kinema_signin_entry") || "null");
+    if (savedEntry && typeof savedEntry.name === "string" && savedEntry.name.trim()) userEntry = savedEntry;
+  } catch (_) {}
+
+  function formatPop(n) {
+    return String(clamp(Math.round(n), 0, 99999)).padStart(5, "0");
+  }
+
+  function renderPopOdometer(n, animate = true) {
+    const str = formatPop(n);
+    odoReels.forEach((reel, idx) => {
+      const d = parseInt(str[idx], 10) || 0;
+      if (!animate) reel.style.transition = "none";
+      reel.style.transform = `translateY(-${d * 10}%)`;
+      if (!animate) {
+        void reel.offsetHeight;
+        reel.style.transition = "";
+      }
+    });
+    popTextEls.forEach((el) => { el.textContent = str; });
+  }
+
+  function renderUserSignInRow(entry) {
+    if (!entry) return;
+    signinLists.forEach((list) => {
+      const existing = list.querySelector("[data-user-signed]");
+      if (existing) existing.remove();
+      const isMobileList = list.classList.contains("sheet-entries");
+      const row = document.createElement("div");
+      row.setAttribute("data-user-signed", "true");
+      if (isMobileList) {
+        row.className = "sheet-row";
+        row.innerHTML = `<span class="sheet-time sheet-time-now"></span><span class="sheet-copy"><span class="sheet-name"></span><span class="sheet-note">Checked in · Welcome to Kinema</span></span><span class="sheet-link">&#10003;</span>`;
+        row.querySelector(".sheet-time").textContent = entry.time;
+        row.querySelector(".sheet-name").textContent = entry.name;
+      } else {
+        row.className = "flatlay-entry flatlay-entry-signed";
+        row.innerHTML = `<span class="entry-time entry-time-now"></span><span class="entry-name"></span><span class="entry-activity"><span>Checked in · Welcome to Kinema</span><span class="entry-cta">Signed &#10003;</span></span>`;
+        row.querySelector(".entry-time").textContent = entry.time;
+        row.querySelector(".entry-name").textContent = entry.name;
+      }
+      list.appendChild(row);
+    });
+  }
+
+  // Initialize odometer cleanly on page load
+  renderPopOdometer(popCount, false);
+  if (userEntry) renderUserSignInRow(userEntry);
+
+  signinForms.forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = form.querySelector("input[name='signer']");
+      const raw = input ? input.value.trim() : "";
+      if (!raw) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const entry = { name: raw.slice(0, 36), time: `${hh}:${mm}` };
+      popCount = Math.min(99999, popCount + 1);
+      userEntry = entry;
+      try {
+        localStorage.setItem("kinema_pop_count", String(popCount));
+        localStorage.setItem("kinema_signin_entry", JSON.stringify(entry));
+      } catch (_) {}
+
+      renderUserSignInRow(entry);
+      renderPopOdometer(popCount, true);
+      if (input) input.value = "";
+
+      const popStr = formatPop(popCount);
+      signinConfirms.forEach((box) => {
+        box.textContent = "";
+        const msg = document.createElement("span");
+        msg.textContent = `Checked in — pop. rolled to ${popStr}`;
+        const tryBtn = document.createElement("button");
+        tryBtn.type = "button";
+        tryBtn.textContent = "Put on AR glasses →";
+        tryBtn.addEventListener("click", () => {
+          closeClipboardOverlay();
+          enterArGlasses();
+        });
+        box.appendChild(msg);
+        box.appendChild(tryBtn);
+      });
+    });
+  });
+
   putOnTriggers.forEach((el) => {
     el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-glasses"); });
     el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-glasses"); });
