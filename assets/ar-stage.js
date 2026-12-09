@@ -184,8 +184,42 @@
 
   function closeClipboardOverlay() {
     if (!clipboardOverlay) return;
+    document.documentElement.classList.remove("skip-intro");
     clipboardOverlay.classList.remove("open");
     clipboardOverlay.setAttribute("aria-hidden", "true");
+  }
+
+  // Skip-intro preference: lets returning users land straight on the Main Menu screen
+  const SKIP_INTRO_KEY = "kinema_skip_intro";
+  const skipIntroCheck = document.getElementById("skipIntroCheck");
+  let skipIntroEnabled = false;
+  try {
+    skipIntroEnabled = localStorage.getItem(SKIP_INTRO_KEY) === "1";
+  } catch (_) {}
+
+  if (skipIntroCheck) {
+    skipIntroCheck.checked = skipIntroEnabled;
+    skipIntroCheck.addEventListener("change", () => {
+      try {
+        if (skipIntroCheck.checked) {
+          localStorage.setItem(SKIP_INTRO_KEY, "1");
+        } else {
+          localStorage.removeItem(SKIP_INTRO_KEY);
+        }
+      } catch (_) {}
+    });
+  }
+
+  if (skipIntroEnabled && (window.innerWidth || 1440) > 720) {
+    openClipboardOverlay();
+    // Release the instant no-transition helper on next frame so "Back to counter" still fades smoothly
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove("skip-intro");
+      });
+    });
+  } else {
+    document.documentElement.classList.remove("skip-intro");
   }
 
   putOnTriggers.forEach((el) => {

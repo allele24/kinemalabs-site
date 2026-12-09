@@ -9,8 +9,15 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=15">
-  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="assets/home.css?v=16">
+  <script>
+    document.documentElement.classList.add("js");
+    try {
+      if (localStorage.getItem("kinema_skip_intro") === "1") {
+        document.documentElement.classList.add("skip-intro");
+      }
+    } catch (_) {}
+  </script>
   <meta property="og:title" content="Kinema: Spatial tennis match vision and voice coaching">
   <meta property="og:description" content="Real-time court homography, 30 fps neural ball tracking, radar shot speeds, and voice-to-note coaching from one phone.">
   <meta property="og:type" content="website">
@@ -107,59 +114,17 @@
               </div>
               <span class="m-menu-kicker">MAIN MENU</span>
             </div>
-            <p class="m-menu-tagline">Spatial match vision &amp; voice coaching from one phone behind the baseline.</p>
 
-            <div class="m-menu-list">
-              <button type="button" class="m-menu-item m-menu-item-primary" data-put-on>
-                <span class="m-menu-copy">
-                  <strong>Enter AR Match Demo</strong>
-                  <small>30 fps ball tracking, radar speed &amp; 2D replay</small>
-                </span>
-                <span class="m-menu-arrow" aria-hidden="true">&#8594;</span>
-              </button>
-
-              <button type="button" class="m-menu-item" data-open-modal="voiceDialog">
-                <span class="m-menu-copy">
-                  <strong>Voice Coaching</strong>
-                  <small>Spoken cues drafted with playable swing clips</small>
-                </span>
-                <span class="m-menu-arrow" aria-hidden="true">&#8594;</span>
-              </button>
-
-              <button type="button" class="m-menu-item" data-open-modal="pricingDialog">
-                <span class="m-menu-copy">
-                  <strong>Plans &amp; FAQ</strong>
-                  <small>$29/mo Coach · $79/mo Academy · 14 days free</small>
-                </span>
-                <span class="m-menu-arrow" aria-hidden="true">&#8594;</span>
-              </button>
-
-              <a class="m-menu-item" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
-                <span class="m-menu-copy">
-                  <strong>Open Web App</strong>
-                  <small>Full coach inbox &amp; Match Vision workspace</small>
-                </span>
-                <span class="m-menu-arrow" aria-hidden="true">&#8599;</span>
-              </a>
-            </div>
-
-            <div class="m-menu-actions">
-              <a class="m-btn m-btn-primary" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in</a>
-              <a class="m-btn" href="contact.html">Contact sales</a>
-            </div>
+            <ul class="m-menu-list">
+              <li><a class="m-menu-link" href="https://app.kinemalabs.tech/login" data-app="/login"><span>Sign in</span><span class="m-menu-arrow" aria-hidden="true">&#8599;</span></a></li>
+              <li><a class="m-menu-link" href="about.html"><span>About</span><span class="m-menu-arrow" aria-hidden="true">&#8594;</span></a></li>
+              <li><a class="m-menu-link" href="contact.html"><span>Contact</span><span class="m-menu-arrow" aria-hidden="true">&#8594;</span></a></li>
+              <li><a class="m-menu-link" href="app.html"><span>Terms &amp; Privacy</span><span class="m-menu-arrow" aria-hidden="true">&#8594;</span></a></li>
+            </ul>
 
             <div class="sheet-foot">
-              <div class="sheet-links">
-                <a href="about.html">About</a>
-                <span aria-hidden="true">&middot;</span>
-                <a href="contact.html">Contact</a>
-                <span aria-hidden="true">&middot;</span>
-                <a href="app.html">Terms</a>
-                <span aria-hidden="true">&middot;</span>
-                <a href="privacy.html">Privacy</a>
-              </div>
               <div class="sheet-colophon">
-                <span>Alex Lee · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a></span>
+                <span>&copy; 2026 Kinema Labs LLC</span>
               </div>
             </div>
           </nav>
@@ -180,76 +145,54 @@
     <div class="flatlay-rig" id="flatlayRig">
       <img class="flatlay-img" src="assets/art/clipboard-topdown.webp" alt="Top-down view of the wooden brass-clip Kinema clipboard and black-and-brass pen resting on the honey-walnut table" width="1920" height="1080">
 
-      <!-- Clean Main Menu screen laid directly on the clipboard paper (zero sign-in sheet window dressing) -->
+      <!-- Minimal typographic Main Menu on the clipboard paper -->
       <nav class="flatlay-sheet" id="flatlayMenu" aria-label="Kinema Main Menu">
         <div class="flatlay-sheet-inner">
           <header class="menu-head">
-            <div class="menu-head-top">
-              <div class="menu-brand">
-                <img class="menu-brand-mark" src="assets/kinema-mark.svg?v=2" alt="" width="28" height="28">
-                <span class="menu-brand-name">Kinema</span>
-              </div>
-              <span class="menu-kicker">MAIN MENU</span>
+            <div class="menu-brand">
+              <img class="menu-brand-mark" src="assets/kinema-mark.svg?v=2" alt="" width="28" height="28">
+              <span class="menu-brand-name">Kinema</span>
             </div>
-            <p class="menu-tagline">Spatial tennis match vision &amp; voice coaching from a single phone behind the baseline.</p>
+            <span class="menu-kicker">MAIN MENU</span>
           </header>
 
-          <div class="menu-list" role="list">
-            <button type="button" class="menu-item menu-item-primary" data-put-on>
-              <span class="menu-num" aria-hidden="true">01</span>
-              <span class="menu-item-body">
-                <span class="menu-item-title">Match Vision Demo</span>
-                <span class="menu-item-desc">30 fps neural ball tracking, radar speed &amp; 2D court replay</span>
-              </span>
-              <span class="menu-item-tag">Enter &#8594;</span>
-            </button>
-
-            <button type="button" class="menu-item" data-open-modal="voiceDialog">
-              <span class="menu-num" aria-hidden="true">02</span>
-              <span class="menu-item-body">
-                <span class="menu-item-title">Voice Coaching</span>
-                <span class="menu-item-desc">Spoken notes drafted with playable swing clips</span>
-              </span>
-              <span class="menu-item-tag">Preview &#8594;</span>
-            </button>
-
-            <button type="button" class="menu-item" data-open-modal="pricingDialog">
-              <span class="menu-num" aria-hidden="true">03</span>
-              <span class="menu-item-body">
-                <span class="menu-item-title">Plans &amp; FAQ</span>
-                <span class="menu-item-desc">Coach ($29/mo) &amp; Academy ($79/mo) &middot; 14 days free</span>
-              </span>
-              <span class="menu-item-tag">View &#8594;</span>
-            </button>
-
-            <a class="menu-item" href="https://app.kinemalabs.tech/demo/" data-app="/demo/">
-              <span class="menu-num" aria-hidden="true">04</span>
-              <span class="menu-item-body">
-                <span class="menu-item-title">Interactive Web App</span>
-                <span class="menu-item-desc">Open the full coach inbox and Match Vision workspace</span>
-              </span>
-              <span class="menu-item-tag">Open &#8599;</span>
-            </a>
-          </div>
-
-          <div class="menu-actions">
-            <a class="menu-cta menu-cta-primary" href="https://app.kinemalabs.tech/login" data-app="/login">Sign in to Kinema</a>
-            <a class="menu-cta" href="contact.html">Contact sales</a>
-          </div>
+          <ul class="menu-list">
+            <li>
+              <a class="menu-link" href="https://app.kinemalabs.tech/login" data-app="/login">
+                <span>Sign in</span>
+                <span class="menu-arrow" aria-hidden="true">&#8599;</span>
+              </a>
+            </li>
+            <li>
+              <a class="menu-link" href="about.html">
+                <span>About</span>
+                <span class="menu-arrow" aria-hidden="true">&#8594;</span>
+              </a>
+            </li>
+            <li>
+              <a class="menu-link" href="contact.html">
+                <span>Contact</span>
+                <span class="menu-arrow" aria-hidden="true">&#8594;</span>
+              </a>
+            </li>
+            <li>
+              <a class="menu-link" href="app.html">
+                <span>Terms &amp; Privacy</span>
+                <span class="menu-arrow" aria-hidden="true">&#8594;</span>
+              </a>
+            </li>
+          </ul>
 
           <footer class="menu-foot">
-            <div class="menu-foot-links">
-              <a href="about.html">About</a>
-              <span aria-hidden="true">&middot;</span>
-              <a href="contact.html">Contact</a>
-              <span aria-hidden="true">&middot;</span>
-              <a href="app.html">App Terms</a>
-              <span aria-hidden="true">&middot;</span>
-              <a href="privacy.html">Privacy</a>
-            </div>
-            <div class="menu-colophon">
-              <span>Alex Lee · <a href="mailto:alexlee@kinemalabs.tech">alexlee@kinemalabs.tech</a> · &copy; 2026 Kinema Labs LLC</span>
-            </div>
+            <label class="skip-intro-toggle" for="skipIntroCheck">
+              <input type="checkbox" id="skipIntroCheck" class="skip-intro-input">
+              <span class="skip-intro-box" aria-hidden="true">
+                <svg viewBox="0 0 12 10" width="10" height="8" fill="none">
+                  <path d="M1.5 5.2 4.5 8.2 10.5 1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="skip-intro-label">Go straight to Main Menu next time</span>
+            </label>
           </footer>
         </div>
       </nav>
@@ -440,6 +383,6 @@
   </dialog>
 
   <script src="assets/site.js" defer></script>
-  <script src="assets/ar-stage.js?v=14" defer></script>
+  <script src="assets/ar-stage.js?v=15" defer></script>
 </body>
 </html>
