@@ -151,76 +151,6 @@ h1, h2, h3, p { margin-top: 0; }
   border-radius: 4px;
 }
 
-/* LIVE MECHANICAL GOLD-AND-BLACK ANALOG pop. ODOMETER (pixel-locked inside the brass bezel!) */
-.pop-odometer {
-  position: absolute;
-  left: 48.66%;
-  top: 13.38%;
-  width: 5.72%;
-  height: 2.78%;
-  z-index: 4;
-  pointer-events: auto;
-  appearance: none;
-  border: 1px solid rgba(196, 162, 92, 0.72);
-  border-radius: 2px;
-  background: #0d0b09;
-  padding: 0;
-  cursor: pointer;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  overflow: hidden;
-  container-type: size;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), inset 0 -2px 4px rgba(0, 0, 0, 0.85);
-}
-.odo-drum {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  border-right: 1px solid rgba(196, 162, 92, 0.45);
-}
-.odo-drum:last-child { border-right: 0; }
-.odo-drum::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.72) 0%,
-    rgba(16, 13, 9, 0.08) 26%,
-    rgba(255, 228, 165, 0.09) 50%,
-    rgba(16, 13, 9, 0.14) 76%,
-    rgba(0, 0, 0, 0.76) 100%
-  );
-}
-.odo-reel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 1000%;
-  transform: translateY(0%);
-  transition: transform 720ms cubic-bezier(0.22, 1.08, 0.36, 1);
-  will-change: transform;
-}
-.odo-reel > span {
-  height: 10%;
-  display: grid;
-  place-items: center;
-  font-family: var(--serif);
-  font-size: 74cqh;
-  font-weight: 600;
-  line-height: 1;
-  color: #e6ca83;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-  font-variant-numeric: tabular-nums;
-}
-.pop-odometer:hover {
-  border-color: #f0d794;
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.85),
-    0 0 14px -2px rgba(230, 202, 131, 0.55);
-}
-
 /* =========================================================================
    2. TWO SYMMETRICAL DIEGETIC HERO OBJECTS ON THE COUNTER (CLIPBOARD + AR GLASSES)
    ========================================================================= */
@@ -291,11 +221,20 @@ h1, h2, h3, p { margin-top: 0; }
 .clipboard-pin { left: 37.6%; top: 68.6%; }
 .glasses-pin { left: 62.6%; top: 71.2%; }
 
+.counter-tag-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .counter-tag {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 13px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: rgba(20, 14, 9, 0.72);
   backdrop-filter: blur(14px);
@@ -325,9 +264,74 @@ h1, h2, h3, p { margin-top: 0; }
   background: var(--lime);
   box-shadow: 0 0 9px var(--lime);
 }
-.counter-tag-arrow {
-  opacity: 0.78;
-  transition: transform 180ms var(--ease), opacity 180ms var(--ease);
+
+/* Nintendo-style tutorial white opacity ripple + button flash + clicking hand (retires after 3rd appearance) */
+.counter-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+.counter-ripple {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  transform: scale(0.98);
+  pointer-events: none;
+}
+.tut-hand {
+  position: absolute;
+  right: -13px;
+  bottom: -17px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(6px, 8px) rotate(-8deg);
+  filter: drop-shadow(0 4px 8px rgba(10, 6, 2, 0.6));
+  transition: opacity 200ms var(--ease);
+}
+
+.counter-pin.tut-active .tut-hand {
+  opacity: 1;
+  animation: nintendoHandClick 1.15s cubic-bezier(0.32, 0, 0.24, 1) infinite;
+}
+.counter-pin.tut-active .counter-tag {
+  animation: nintendoBtnPress 1.15s cubic-bezier(0.32, 0, 0.24, 1) infinite;
+}
+.counter-pin.tut-active .counter-flash {
+  animation: nintendoWhiteFlash 1.15s ease-out infinite;
+}
+.counter-pin.tut-active .counter-ripple {
+  animation: nintendoWhiteRipple 1.15s ease-out infinite;
+}
+
+@keyframes nintendoHandClick {
+  0%, 100% { transform: translate(5px, 7px) scale(1) rotate(-6deg); }
+  32% { transform: translate(3px, 5px) scale(1.02) rotate(-4deg); }
+  46% { transform: translate(-2px, -3px) scale(0.88) rotate(-14deg); }
+  58% { transform: translate(3px, 4px) scale(1) rotate(-6deg); }
+}
+
+@keyframes nintendoBtnPress {
+  0%, 40%, 66%, 100% { transform: translateY(-4px) scale(1); }
+  47% { transform: translateY(-2px) scale(0.955); }
+}
+
+@keyframes nintendoWhiteFlash {
+  0%, 42% { opacity: 0; }
+  48% { opacity: 0.44; }
+  82%, 100% { opacity: 0; }
+}
+
+@keyframes nintendoWhiteRipple {
+  0%, 44% { opacity: 0; transform: scale(0.98, 0.96); }
+  50% { opacity: 0.78; transform: scale(1.04, 1.08); }
+  94%, 100% { opacity: 0; transform: scale(1.36, 1.85); }
 }
 
 .counter-stem {
@@ -519,19 +523,8 @@ h1, h2, h3, p { margin-top: 0; }
   color: var(--club-forest);
   margin-bottom: 0.7cqh;
 }
-.flatlay-pop-badge {
-  font-family: var(--mono);
-  font-size: clamp(8.5px, 1.8cqh, 11px);
-  letter-spacing: 0.05em;
-  padding: 2px 7px;
-  border-radius: 3px;
-  background: #171410;
-  color: #e8cc84;
-  border: 1px solid rgba(196, 162, 92, 0.75);
-}
-.flatlay-pop-badge strong {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.flatlay-no {
+  opacity: 0.65;
 }
 .flatlay-title {
   margin: 0 0 0.9cqh;
@@ -1255,6 +1248,10 @@ dialog.kinema-modal::backdrop {
    ========================================================================= */
 @media (prefers-reduced-motion: reduce) {
   .counter-beacon::before { animation: none; opacity: 0.45; }
+  .counter-pin.tut-active .tut-hand,
+  .counter-pin.tut-active .counter-tag,
+  .counter-pin.tut-active .counter-flash,
+  .counter-pin.tut-active .counter-ripple { animation: none; }
 }
 
 @media (max-width: 960px) {
@@ -1346,13 +1343,8 @@ dialog.kinema-modal::backdrop {
     letter-spacing: 0.08em;
     color: var(--club-forest);
   }
-  .mobile-sheet .sheet-pop {
-    font-size: 0.64rem;
-    padding: 2px 6px;
-    border-radius: 3px;
-    background: #171410;
-    color: #e8cc84;
-    border: 1px solid rgba(196, 162, 92, 0.72);
+  .mobile-sheet .sheet-date {
+    opacity: 0.65;
   }
   .mobile-sheet .sheet-col-bar {
     display: grid;

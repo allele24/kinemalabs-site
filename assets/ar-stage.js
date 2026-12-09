@@ -79,12 +79,97 @@
     }, { passive: true });
   }
 
+  // =========================================================================
+  // 0B. NINTENDO-STYLE PROXIMITY BUBBLE TUTORIAL (HAND CLICK + WHITE RIPPLE)
+  //     Fires up to 3 times per counter object, then retires cleanly!
+  // =========================================================================
+  const TUT_MAX = 3;
+  const tutTargets = [
+    {
+      key: "menu",
+      storageKey: "kinema_tut_count_menu",
+      pin: document.getElementById("openClipboardBtn"),
+      hit: document.querySelector(".clipboard-hit-zone"),
+      hoverCls: "hover-clipboard",
+      inside: false,
+      count: 0,
+    },
+    {
+      key: "demo",
+      storageKey: "kinema_tut_count_demo",
+      pin: document.getElementById("enterDemoBtn"),
+      hit: document.querySelector(".glasses-hit-zone"),
+      hoverCls: "hover-glasses",
+      inside: false,
+      count: 0,
+    },
+  ];
+
+  tutTargets.forEach((t) => {
+    try {
+      const saved = parseInt(localStorage.getItem(t.storageKey) || "0", 10);
+      if (Number.isFinite(saved) && saved >= 0) t.count = saved;
+    } catch (_) {}
+  });
+
+  function clearTutorials() {
+    tutTargets.forEach((t) => {
+      t.inside = false;
+      if (t.pin) t.pin.classList.remove("tut-active");
+    });
+  }
+
+  function pointInProximityBubble(mx, my, target) {
+    if (!target.pin) return false;
+    const pr = target.pin.getBoundingClientRect();
+    if (pr.width === 0 && pr.height === 0) return false;
+    // Bubble center blends the floating label and the physical object hit zone below it
+    const hr = target.hit ? target.hit.getBoundingClientRect() : pr;
+    const cx = hr.width > 0 ? hr.left + hr.width * 0.5 : pr.left + pr.width * 0.5;
+    const cy = hr.height > 0 ? hr.top + hr.height * 0.35 : pr.top + pr.height * 0.5;
+    const radius = clamp((window.innerWidth || 1440) * 0.145, 145, 235);
+    const inCircle = Math.hypot(mx - cx, my - cy) <= radius;
+    const inPinPad = mx >= pr.left - 34 && mx <= pr.right + 34 && my >= pr.top - 30 && my <= pr.bottom + 30;
+    return inCircle || inPinPad;
+  }
+
+  if (finePointer) {
+    window.addEventListener("pointermove", (e) => {
+      // Only run proximity tutorial on the resting pro-shop counter
+      const overlayOpen =
+        (clipboardOverlay && clipboardOverlay.classList.contains("open")) ||
+        putOnState !== "idle" ||
+        !!document.querySelector("dialog.kinema-modal[open]");
+      if (overlayOpen) {
+        clearTutorials();
+        return;
+      }
+
+      const mx = e.clientX, my = e.clientY;
+      tutTargets.forEach((t) => {
+        const nowInside = pointInProximityBubble(mx, my, t);
+        if (nowInside && !t.inside) {
+          t.inside = true;
+          if (t.count < TUT_MAX && t.pin) {
+            t.count += 1;
+            try { localStorage.setItem(t.storageKey, String(t.count)); } catch (_) {}
+            t.pin.classList.add("tut-active");
+          }
+        } else if (!nowInside && t.inside) {
+          t.inside = false;
+          if (t.pin) t.pin.classList.remove("tut-active");
+        }
+      });
+    }, { passive: true });
+  }
+
   // Hover & click wiring for BOTH counter hero objects (Clipboard & AR Glasses)
   openClipboardTriggers.forEach((el) => {
     el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-clipboard"); });
     el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-clipboard"); });
     el.addEventListener("click", (e) => {
       e.preventDefault();
+      clearTutorials();
       openClipboardOverlay();
     });
   });
@@ -109,41 +194,17 @@
   }
 
   // =========================================================================
-  // 1B. LIVE MECHANICAL GOLD-AND-BLACK "pop." ODOMETER & COURT SIGN-IN SHEET
+  // 1B. INTERACTIVE COURT SIGN-IN SHEET
   // =========================================================================
-  const BASE_POP = 84;
-  const odoReels = [...document.querySelectorAll("#popOdometer .odo-reel")];
-  const popTextEls = [...document.querySelectorAll("[data-pop-text]")];
   const signinLists = [...document.querySelectorAll("[data-signin-list]")];
   const signinForms = [...document.querySelectorAll("[data-signin-form]")];
   const signinConfirms = [...document.querySelectorAll("[data-signin-confirm]")];
 
-  let popCount = BASE_POP;
   let userEntry = null;
   try {
-    const savedPop = parseInt(localStorage.getItem("kinema_pop_count") || "", 10);
-    if (Number.isFinite(savedPop) && savedPop >= BASE_POP && savedPop < 99999) popCount = savedPop;
     const savedEntry = JSON.parse(localStorage.getItem("kinema_signin_entry") || "null");
     if (savedEntry && typeof savedEntry.name === "string" && savedEntry.name.trim()) userEntry = savedEntry;
   } catch (_) {}
-
-  function formatPop(n) {
-    return String(clamp(Math.round(n), 0, 99999)).padStart(5, "0");
-  }
-
-  function renderPopOdometer(n, animate = true) {
-    const str = formatPop(n);
-    odoReels.forEach((reel, idx) => {
-      const d = parseInt(str[idx], 10) || 0;
-      if (!animate) reel.style.transition = "none";
-      reel.style.transform = `translateY(-${d * 10}%)`;
-      if (!animate) {
-        void reel.offsetHeight;
-        reel.style.transition = "";
-      }
-    });
-    popTextEls.forEach((el) => { el.textContent = str; });
-  }
 
   function renderUserSignInRow(entry) {
     if (!entry) return;
@@ -168,8 +229,6 @@
     });
   }
 
-  // Initialize odometer cleanly on page load
-  renderPopOdometer(popCount, false);
   if (userEntry) renderUserSignInRow(userEntry);
 
   signinForms.forEach((form) => {
@@ -182,25 +241,21 @@
       const hh = String(now.getHours()).padStart(2, "0");
       const mm = String(now.getMinutes()).padStart(2, "0");
       const entry = { name: raw.slice(0, 36), time: `${hh}:${mm}` };
-      popCount = Math.min(99999, popCount + 1);
       userEntry = entry;
       try {
-        localStorage.setItem("kinema_pop_count", String(popCount));
         localStorage.setItem("kinema_signin_entry", JSON.stringify(entry));
       } catch (_) {}
 
       renderUserSignInRow(entry);
-      renderPopOdometer(popCount, true);
       if (input) input.value = "";
 
-      const popStr = formatPop(popCount);
       signinConfirms.forEach((box) => {
         box.textContent = "";
         const msg = document.createElement("span");
-        msg.textContent = `Checked in — pop. rolled to ${popStr}`;
+        msg.textContent = `Checked in — welcome to Kinema, ${entry.name}`;
         const tryBtn = document.createElement("button");
         tryBtn.type = "button";
-        tryBtn.textContent = "Put on AR glasses →";
+        tryBtn.textContent = "Enter Demo";
         tryBtn.addEventListener("click", () => {
           closeClipboardOverlay();
           enterArGlasses();
