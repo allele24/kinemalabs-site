@@ -39,7 +39,7 @@
   const arPlayBtn = document.getElementById("arPlayBtn");
   const arPlayIcon = document.getElementById("arPlayIcon");
   const arPlayLabel = document.getElementById("arPlayLabel");
-  const clipButtons = [...document.querySelectorAll("[data-ar-clip]")];
+  const arSpeedBtn = document.getElementById("arSpeedBtn");
   const storySpeedBadge = document.getElementById("storySpeedBadge");
   const storyCallBadge = document.getElementById("storyCallBadge");
   const storyRallyBadge = document.getElementById("storyRallyBadge");
@@ -62,8 +62,23 @@
   let clip = null;
   let H_mat = null;
   let posterImg = null;
+  let comfortablePace = true; // 0.65x default so viewers can follow every shot comfortably
+  let exactMediaTime = null;  // synced from requestVideoFrameCallback for pixel-exact ball lock
   const frameCache = document.createElement("canvas");
   let frameCacheValid = false;
+
+  // Bind requestVideoFrameCallback when supported so overlay time matches the exact painted decoded frame
+  function onVideoFrame(_now, meta) {
+    if (meta && typeof meta.mediaTime === "number") {
+      exactMediaTime = meta.mediaTime;
+    }
+    if (typeof arVideo.requestVideoFrameCallback === "function") {
+      arVideo.requestVideoFrameCallback(onVideoFrame);
+    }
+  }
+  if (arVideo && typeof arVideo.requestVideoFrameCallback === "function") {
+    arVideo.requestVideoFrameCallback(onVideoFrame);
+  }
 
   // =========================================================================
   // 1. NINTENDO / WII-STYLE PROXIMITY BUBBLE TUTORIAL ON COUNTER PINS
@@ -207,7 +222,7 @@
 
     if (currentStep === 1) {
       if (clip && arOverlay && arOverlay.classList.contains("open") && !reduced) {
-        arVideo.playbackRate = 1.0;
+        arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
         arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
       }
     } else {
@@ -279,7 +294,11 @@
     document.body.classList.add("ar-active");
     scanAnimStart = performance.now();
     if (clip && currentStep === 1 && !reduced) {
-      arVideo.playbackRate = 1.0;
+      arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
+      if (arVideo.currentTime < 0.2 || arVideo.currentTime > 7.0) {
+        arVideo.currentTime = 0.25;
+        exactMediaTime = 0.25;
+      }
       arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
     }
   }
@@ -636,59 +655,96 @@
     ctx.restore();
   }
 
-  // Whisper-thin short flight arc + clean shot speed callout (no comet smear, no slow-mo jitter)
+  // Sub-frame interpolated, pixel-exact WASB ball tracker (glued directly to real ballPx!)
+  // Breaks cleanly across any tracking gap (>0.11s), teleport (>12% frame), or post-rally dead time (>6.9s).
+  function sampleBallPxAt(ballPx, t) {
+    if (!ballPx || !ballPx.length || t > 6.92) return null;
+    let lo = 0, hi = ballPx.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ballPx[mid][0] <= t) lo = mid; else hi = mid - 1;
+    }
+    const a = ballPx[lo];
+    if (!a || t < a[0] - 0.04) return null;
+    const b = lo + 1 < ballPx.length ? ballPx[lo + 1] : null;
+
+    // Linearly interpolate between consecutive 30fps detections for silky 60fps pixel-lock
+    if (b && b[0] > a[0] && b[0] - a[0] <= 0.11) {
+      const dist = Math.hypot(b[1] - a[1], b[2] - a[2]);
+      if (dist <= 0.12 && (a[3] === b[3] || dist <= 0.09)) {
+        const u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+        return { u: lerp(a[1], b[1], u), v: lerp(a[2], b[2], u), lo, speed: dist / (b[0] - a[0]) };
+      }
+    }
+    if (Math.abs(t - a[0]) <= 0.055) {
+      return { u: a[1], v: a[2], lo, speed: 0 };
+    }
+    return null;
+  }
+
   function drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, reveal, visW, visH) {
     if (!H_mat || reveal <= 0.1) return;
-    const legs = clip.ballLegs || [];
-    const curLeg = legs.find((l) => t >= l.t0 && t <= l.t1);
+    const ballPx = clip.ballPx || [];
+    const cur = sampleBallPxAt(ballPx, t);
 
-    if (curLeg) {
-      const dist = Math.hypot(curLeg.x1 - curLeg.x0, curLeg.y1 - curLeg.y0);
-      if (dist > 1.2) {
-        const pts = [];
-        const trailSpan = 0.16;
-        const steps = 10;
-        for (let k = steps; k >= 0; k--) {
-          const tk = t - (k / steps) * trailSpan;
-          if (tk < curLeg.t0) continue;
-          const b3 = legBallAt(curLeg, tk);
-          const uv = projNorm(b3.x, b3.y, b3.z);
-          if (uv) {
-            const px = vx + uv[0] * vw;
-            const py = vy + uv[1] * vh;
-            if (pts.length > 0 && Math.hypot(px - pts[pts.length - 1].x, py - pts[pts.length - 1].y) < 1.2) continue;
-            pts.push({ x: px, y: py, frac: 1 - k / steps });
-          }
+    if (cur) {
+      // Build a short, clean, continuous pixel-locked optical arc (max 0.16s, ZERO bunching or smear!)
+      const trail = [];
+      const curX = vx + cur.u * vw;
+      const curY = vy + cur.v * vh;
+      trail.push({ x: curX, y: curY, dt: 0 });
+
+      let prev = [t, cur.u, cur.v, ballPx[cur.lo][3]];
+      for (let i = cur.lo; i >= 0; i--) {
+        const p = ballPx[i];
+        const age = t - p[0];
+        if (age > 0.17) break;
+        const stepDt = prev[0] - p[0];
+        const stepDist = Math.hypot(prev[1] - p[1], prev[2] - p[2]);
+        // Break cleanly on gaps, teleports, or track switches so it NEVER jumps across the screen!
+        if (stepDt > 0.11 || stepDist > 0.12) break;
+        const px = vx + p[1] * vw;
+        const py = vy + p[2] * vh;
+        // Skip nearly stagnant pixels so the arc NEVER bunches into a blob
+        if (Math.hypot(px - trail[trail.length - 1].x, py - trail[trail.length - 1].y) >= 2.2) {
+          trail.push({ x: px, y: py, dt: age });
         }
+        prev = p;
+      }
+      trail.reverse();
 
-        const isOut = curLeg.dir === "out";
-        const rgb = isOut ? "216, 255, 42" : "125, 211, 252";
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        for (let i = 1; i < pts.length; i++) {
-          const a = pts[i - 1], b = pts[i];
-          ctx.strokeStyle = `rgba(${rgb}, ${(0.08 + 0.68 * b.frac * b.frac).toFixed(3)})`;
-          ctx.lineWidth = 0.8 + 1.1 * b.frac;
+      const rgb = "216, 255, 42";
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Draw whisper-thin tapered flight arc ONLY when ball is actively moving (never during still toss apex)
+      if (trail.length >= 2) {
+        for (let i = 1; i < trail.length; i++) {
+          const a = trail[i - 1], b = trail[i];
+          const frac = clamp(1 - b.dt / 0.17, 0, 1);
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.08 + 0.72 * frac * frac).toFixed(3)})`;
+          ctx.lineWidth = 0.9 + 1.3 * frac;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
         }
-        const head = pts[pts.length - 1];
-        if (head) {
-          ctx.strokeStyle = `rgba(${rgb}, 0.94)`;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(head.x, head.y, 5.5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(head.x, head.y, 2.0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
       }
+
+      // Crisp precision target ring centered DEAD-ON the real yellow tennis ball
+      ctx.strokeStyle = "rgba(10, 16, 12, 0.55)";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(curX, curY, 9.0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(${rgb}, 0.98)`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(curX, curY, 9.0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     let active = null;
@@ -871,7 +927,15 @@
   function drawArStage() {
     if (!clip || !arCanvas || !arOverlay || !arOverlay.classList.contains("open") || currentStep !== 1) return;
 
-    const t = arVideo.currentTime || 0;
+    // Loop cleanly right after the rally finishes (7.15s -> 0.25s) so there's zero dead walk-around time
+    if (!arVideo.paused && arVideo.currentTime >= 7.15) {
+      arVideo.currentTime = 0.25;
+      exactMediaTime = 0.25;
+    }
+
+    const t = exactMediaTime != null && Math.abs(exactMediaTime - (arVideo.currentTime || 0)) < 0.2
+      ? exactMediaTime
+      : (arVideo.currentTime || 0);
     updateStep1Badges(t);
 
     const rect = arCanvas.getBoundingClientRect();
@@ -902,7 +966,7 @@
   }
 
   // =========================================================================
-  // 6. CLIP LOADING & SIMPLE PLAY/PAUSE
+  // 6. CLIP LOADING, COMFORTABLE 0.65X PACE & SIMPLE PLAY/PAUSE
   // =========================================================================
   function loadClip(id, autoplay = false, triggerScan = false) {
     const next = clips.find((c) => c.id === id) || clips[0];
@@ -910,13 +974,13 @@
     clip = next;
     H_mat = solveHomography(clip.corners);
     frameCacheValid = false;
+    exactMediaTime = null;
     posterImg = new Image();
     if (clip.poster) posterImg.src = clip.poster;
     if (triggerScan && !reduced) scanAnimStart = performance.now();
 
-    clipButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.arClip === clip.id)));
     arVideo.src = clip.video;
-    arVideo.playbackRate = 1.0;
+    arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
     arVideo.load();
     if (autoplay && !reduced) {
       arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
@@ -925,9 +989,14 @@
     }
   }
 
-  clipButtons.forEach((b) => b.addEventListener("click", () => {
-    loadClip(b.dataset.arClip, true, true);
-  }));
+  if (arSpeedBtn) {
+    arSpeedBtn.addEventListener("click", () => {
+      comfortablePace = !comfortablePace;
+      arSpeedBtn.setAttribute("aria-pressed", String(comfortablePace));
+      arSpeedBtn.textContent = comfortablePace ? "0.65x Pace" : "1x Real Time";
+      arVideo.playbackRate = comfortablePace ? 0.65 : 1.0;
+    });
+  }
 
   const togglePlay = () => {
     if (arVideo.paused) {

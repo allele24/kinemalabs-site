@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=23">
+  <link rel="stylesheet" href="assets/home.css?v=24">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -306,14 +306,14 @@
           </div>
 
           <div class="stage-foot-strip">
-            <div class="stage-match-seg" role="group" aria-label="Choose a sample match">
-              <button type="button" class="stage-chip" data-ar-clip="club" aria-pressed="true">Indoor Club Match</button>
-              <button type="button" class="stage-chip" data-ar-clip="stanford" aria-pressed="false">Outdoor College Match</button>
+            <span class="stage-meta-pill">Indoor Club Match &middot; Recorded on one iPhone behind the baseline</span>
+            <div class="stage-controls-right">
+              <button type="button" class="stage-play-chip" id="arSpeedBtn" aria-pressed="true" aria-label="Toggle comfortable replay speed">0.65x Pace</button>
+              <button type="button" class="stage-play-chip" id="arPlayBtn" aria-label="Pause or play match video">
+                <span id="arPlayIcon" aria-hidden="true">&#10074;&#10074;</span>
+                <span id="arPlayLabel">Pause</span>
+              </button>
             </div>
-            <button type="button" class="stage-play-chip" id="arPlayBtn" aria-label="Pause or play match video">
-              <span id="arPlayIcon" aria-hidden="true">&#10074;&#10074;</span>
-              <span id="arPlayLabel">Pause</span>
-            </button>
           </div>
         </div>
 
@@ -498,6 +498,6 @@
   </section>
 
   <script src="assets/site.js" defer></script>
-  <script src="assets/ar-stage.js?v=17" defer></script>
+  <script src="assets/ar-stage.js?v=18" defer></script>
 </body>
 </html>

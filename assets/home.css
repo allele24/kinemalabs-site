@@ -954,7 +954,7 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   display: block;
 }
 
-/* Simple, quiet footer strip beneath Step 1 match video (Match Switcher + Pause only — ZERO slow-mo!) */
+/* Simple, quiet footer strip beneath Step 1 match video */
 .stage-foot-strip {
   flex: none;
   display: flex;
@@ -962,32 +962,22 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   justify-content: space-between;
   gap: 12px;
 }
-.stage-match-seg {
+.stage-meta-pill {
+  font-size: 0.82rem;
+  color: rgba(251, 246, 238, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-controls-right {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background: #1e1c19;
-  border: 1px solid rgba(251, 246, 238, 0.12);
+  gap: 8px;
+  flex: none;
 }
-.stage-chip {
-  appearance: none;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: rgba(251, 246, 238, 0.76);
-  padding: 7px 14px;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 150ms var(--ease), color 150ms var(--ease);
-}
-.stage-chip:hover { color: #ffffff; }
-.stage-chip[aria-pressed="true"] {
+.stage-play-chip[aria-pressed="true"] {
   background: #f7f3eb;
+  border-color: #f7f3eb;
   color: #132119;
   font-weight: 600;
 }
