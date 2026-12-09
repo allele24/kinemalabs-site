@@ -44,10 +44,11 @@
   const storyCallBadge = document.getElementById("storyCallBadge");
   const storyRallyBadge = document.getElementById("storyRallyBadge");
 
-  // Step 3 Real iPhone Screen Picker DOM
-  const heroScreenImg = document.getElementById("heroScreenImg");
-  const heroScreenCaption = document.getElementById("heroScreenCaption");
-  const screenThumbs = [...document.querySelectorAll(".screen-thumb")];
+  // Step 2 Swing Breakdown chips + Step 3 Coach side sub-tabs DOM
+  const splitClipTag = document.getElementById("splitClipTag");
+  const swingChips = [...document.querySelectorAll(".swing-chip")];
+  const coachScreenImg = document.getElementById("coachScreenImg");
+  const coachSubBtns = [...document.querySelectorAll(".dual-sub-btn")];
 
   // State
   let putOnState = "idle"; // "idle" | "entering" | "open" | "exiting"
@@ -457,14 +458,21 @@
     btn.addEventListener("click", () => goToStep(btn.dataset.goStep));
   });
 
-  // Step 3 real iPhone app screen switcher
-  screenThumbs.forEach((thumb) => {
-    thumb.addEventListener("click", () => {
-      const src = thumb.dataset.screenSrc;
-      const cap = thumb.dataset.screenCaption;
-      if (heroScreenImg && src) heroScreenImg.src = src;
-      if (heroScreenCaption && cap) heroScreenCaption.textContent = cap;
-      screenThumbs.forEach((t) => t.setAttribute("aria-pressed", String(t === thumb)));
+  // Step 2 clickable auto-sliced swing chips
+  swingChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      swingChips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      if (splitClipTag && chip.dataset.swingTag) {
+        splitClipTag.textContent = `${chip.dataset.swingTag} · Auto-clipped`;
+      }
+    });
+  });
+
+  // Step 3 Coach side iPhone sub-tabs (Inbox / Swings / Note)
+  coachSubBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (coachScreenImg && btn.dataset.coachSrc) coachScreenImg.src = btn.dataset.coachSrc;
+      coachSubBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
     });
   });
 
@@ -669,6 +677,34 @@
     ctx.closePath();
   }
 
+  function drawCompactTag(ctx, x, y, text, accentColor, align = "left") {
+    ctx.save();
+    ctx.font = '600 10.5px "Geist", system-ui, sans-serif';
+    const tw = ctx.measureText(text).width;
+    const boxW = tw + 22;
+    const boxH = 20;
+    const bx = align === "right" ? x - boxW : x;
+    const by = y - boxH * 0.5;
+
+    roundRect(ctx, bx, by, boxW, boxH, 6);
+    ctx.fillStyle = "rgba(14, 18, 16, 0.78)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
+    ctx.fillStyle = accentColor;
+    ctx.beginPath();
+    ctx.arc(bx + 8, y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fbf8f2";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, bx + 14.5, y + 0.5);
+    ctx.restore();
+  }
+
   function drawReadablePill(ctx, x, y, text, subtext, accentColor, align = "left") {
     ctx.save();
     const titleFs = 12.5;
@@ -848,19 +884,25 @@
 
       if (visW >= 460) {
         const distCm = Math.abs(Math.round(margin * 100));
-        const callTitle = isIn ? "IN" : "OUT";
-        const callSub = isIn
-          ? (distCm < 150 ? `${distCm} cm inside line` : "Inside court")
-          : `${distCm} cm wide`;
-        const lx = clamp(bx + 18, 16, visW - 150);
-        const ly = clamp(by - 20, 34, visH - 42);
+        const callText = isIn
+          ? (distCm < 150 ? `IN · ${distCm} cm` : "IN")
+          : `OUT · ${distCm} cm`;
+        // Long diagonal leader line pushing the compact label well clear of the bounce, net & court view
+        const onRight = bx >= visW * 0.44;
+        const dx = Math.round(clamp(visW * 0.115, 84, 122));
+        const dy = Math.round(clamp(visH * 0.125, 70, 98));
+        const elbowX = clamp(bx + (onRight ? dx : -dx), 22, visW - 22);
+        const elbowY = clamp(by - dy, 24, visH - 36);
+        const tailX = clamp(elbowX + (onRight ? 18 : -18), 22, visW - 22);
+
         ctx.strokeStyle = accent;
-        ctx.lineWidth = 1.1;
+        ctx.lineWidth = 1.05;
         ctx.beginPath();
-        ctx.moveTo(bx + 3, by - 1.5);
-        ctx.lineTo(lx, ly);
+        ctx.moveTo(bx + (onRight ? 3 : -3), by - 1.5);
+        ctx.lineTo(elbowX, elbowY);
+        ctx.lineTo(tailX, elbowY);
         ctx.stroke();
-        drawReadablePill(ctx, lx, ly, `Bounce: ${callTitle}`, callSub, accent, "left");
+        drawCompactTag(ctx, tailX + (onRight ? 2 : -2), elbowY, callText, accent, onRight ? "left" : "right");
       }
       ctx.restore();
     }

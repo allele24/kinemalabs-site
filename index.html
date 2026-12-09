@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=24">
+  <link rel="stylesheet" href="assets/home.css?v=26">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -273,12 +273,12 @@
           <span class="step-sep" aria-hidden="true">&#8594;</span>
           <button type="button" class="step-pill" role="tab" data-story-step="2" aria-selected="false">
             <span class="step-num">2</span>
-            <span>Voice Coaching</span>
+            <span>Swing Breakdown</span>
           </button>
           <span class="step-sep" aria-hidden="true">&#8594;</span>
           <button type="button" class="step-pill" role="tab" data-story-step="3" aria-selected="false">
             <span class="step-num">3</span>
-            <span>Student View</span>
+            <span>Coach &amp; Student</span>
           </button>
         </nav>
 
@@ -352,42 +352,75 @@
 
           <footer class="story-card-foot">
             <span class="story-foot-note">Runs on your iPhone</span>
-            <button type="button" class="story-btn story-btn-primary" data-go-step="2">Next: Voice Coaching &#8594;</button>
+            <button type="button" class="story-btn story-btn-primary" data-go-step="2">Next: Swing Breakdown &#8594;</button>
           </footer>
         </aside>
       </div>
 
       <!-- ===============================================================
-           STEP 2: VOICE COACHING (Interactive Coach Phone Demo)
+           STEP 2: SWING BREAKDOWN (Auto-split recordings & send + optional voice note)
            =============================================================== -->
       <div class="story-slide" id="storyStep2" data-step-panel="2" role="tabpanel" hidden>
         <div class="story-visual-pane">
-          <div class="iphone-mock">
+          <div class="iphone-mock iphone-mock-wide">
             <div class="iphone-notch" aria-hidden="true"></div>
             <div class="iphone-screen">
-              <div class="live" data-live data-stage="done" aria-label="Worked example of a coach speaking feedback and Kinema writing a student note">
-                <div class="live-bar">
-                  <span>Alex &middot; Forehands</span>
-                  <span class="live-rec">Voice <span data-clock>0:04</span></span>
+              <div class="split-demo">
+                <div class="split-bar">
+                  <span>Alex &middot; Forehand Session</span>
+                  <span class="split-pill">14 min &#8594; 5 swings</span>
                 </div>
-                <div class="live-body">
-                  <img class="live-thumb" src="assets/clip.webp" alt="Practice forehand clip" width="800" height="450">
-                  <div class="live-voice">
-                    <span class="live-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
-                    <div class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+                <div class="split-body">
+                  <div class="split-clip-box">
+                    <img class="live-thumb" src="assets/clip.webp" alt="Auto-clipped forehand practice swing" width="800" height="450">
+                    <span class="split-clip-tag" id="splitClipTag">Swing 3 &middot; 0:42 &middot; Auto-clipped</span>
                   </div>
-                  <div class="live-said" data-said data-text="finish higher, and more hip turn on 3 and 5" data-change="make it shorter">make it shorter</div>
-                  <div class="live-status" data-status>Kinema changed the message</div>
-                  <div class="note show" data-message data-first="Finish higher, with your hand ending over your opposite shoulder. On swings 3 and 5, let your hips and shoulders turn together before you start forward." data-short="Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.">
-                    <div class="note-head"><span>Note to Alex</span><span class="swings">Hip turn</span></div>
-                    <p data-words>Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.</p>
-                    <div class="note-swings"><span>&#9654; Swing 3</span><span>&#9654; Swing 5</span></div>
+
+                  <!-- Auto-split timeline showing dead ball-pickup time cut out & individual swings ready to send -->
+                  <div class="split-timeline" aria-label="Auto-split swings from practice recording">
+                    <div class="split-timeline-head">
+                      <span>Auto-sliced swings</span>
+                      <span class="split-cut-note">Ball-pickup time removed</span>
+                    </div>
+                    <div class="split-chips" role="group" aria-label="Inspect clipped swings">
+                      <button type="button" class="swing-chip" data-swing-idx="1" data-swing-tag="Swing 1 · 0:11 · Forehand" aria-pressed="false">1</button>
+                      <button type="button" class="swing-chip" data-swing-idx="2" data-swing-tag="Swing 2 · 0:26 · Forehand" aria-pressed="false">2</button>
+                      <button type="button" class="swing-chip" data-swing-idx="3" data-swing-tag="Swing 3 · 0:42 · Hip turn" aria-pressed="true">3</button>
+                      <button type="button" class="swing-chip" data-swing-idx="4" data-swing-tag="Swing 4 · 1:04 · Forehand" aria-pressed="false">4</button>
+                      <button type="button" class="swing-chip" data-swing-idx="5" data-swing-tag="Swing 5 · 1:19 · Follow-through" aria-pressed="false">5</button>
+                    </div>
+                    <div class="split-send-row">
+                      <span class="split-sent-badge">&#10003; Clipped &amp; sent to Coach Sam</span>
+                      <span class="split-size-note">5 clips &middot; 18 sec total</span>
+                    </div>
                   </div>
-                  <span class="live-send show sent">Sent to Alex</span>
-                </div>
-                <div class="live-foot">
-                  <span>Coach review demo</span>
-                  <button type="button" class="comp-replay-btn" data-replay>Replay voice note</button>
+
+                  <!-- Ancillary optional voice-to-note feature -->
+                  <div class="live live-ancillary" data-live data-stage="done" aria-label="Optional voice note preview">
+                    <div class="live-ancillary-head">
+                      <span>Optional: Voice Mode</span>
+                      <span class="live-rec">Mic <span data-clock>0:04</span></span>
+                    </div>
+                    <div class="live-body live-body-compact">
+                      <div class="live-voice">
+                        <span class="live-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+                        <div class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                      </div>
+                      <div class="live-said" data-said data-text="finish higher, and more hip turn on 3 and 5" data-change="make it shorter">make it shorter</div>
+                      <div class="live-status" data-status>Kinema changed the message</div>
+                      <div class="note show" data-message data-first="Finish higher, with your hand ending over your opposite shoulder. On swings 3 and 5, let your hips and shoulders turn together before you start forward." data-short="Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.">
+                        <div class="note-head"><span>Draft note to Alex</span><span class="swings">Swings 3 &amp; 5</span></div>
+                        <p data-words>Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.</p>
+                        <div class="note-swings"><span>&#9654; Swing 3</span><span>&#9654; Swing 5</span></div>
+                      </div>
+                      <span class="live-send show sent">Sent to Alex</span>
+                    </div>
+                    <div class="live-foot">
+                      <span>Type or speak &mdash; your choice</span>
+                      <button type="button" class="comp-replay-btn" data-replay>Preview voice</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -396,67 +429,70 @@
 
         <aside class="story-card">
           <div class="story-card-body">
-            <span class="story-kicker">Step 2 &middot; Coach Side</span>
-            <h2 class="story-title">Say what you see. Kinema writes it up.</h2>
-            <p class="story-lead">Between lessons, open a student's practice clip and speak naturally &mdash; just like standing across the net. Kinema drafts one clear note and waits until you tap Send.</p>
+            <span class="story-kicker">Step 2 &middot; Auto-Clipped &amp; Sent</span>
+            <h2 class="story-title">Long practice videos, broken into clean swings.</h2>
+            <p class="story-lead">Players hit record and practice normally. Kinema automatically cuts out ball-pickup dead time, slices the session into individual swings, and sends them straight to the coach's inbox.</p>
 
             <div class="story-highlights">
               <div class="story-point">
-                <div class="story-point-head"><strong>Your exact coaching voice</strong></div>
-                <p>Kinema never invents generic tips &mdash; it writes up what you say, and you can edit any word.</p>
+                <div class="story-point-head"><strong>Zero scrubbing through dead time</strong></div>
+                <p>A 15-minute recording arrives as a clean strip of individual swings ready to watch in seconds.</p>
               </div>
 
               <div class="story-point">
-                <div class="story-point-head"><strong>Swings linked automatically</strong></div>
-                <p>Mention &ldquo;swings 3 and 5&rdquo; and Kinema turns them into tap-to-play clips inside the note.</p>
+                <div class="story-point-head"><strong>Sent straight to the coach</strong></div>
+                <p>No oversized text messages, AirDrop delays, or lost camera-roll videos between lessons.</p>
               </div>
 
               <div class="story-point">
-                <div class="story-point-head"><strong>Revise out loud</strong></div>
-                <p>Say &ldquo;make it shorter&rdquo; and Kinema tightens the message before it reaches your player.</p>
+                <div class="story-point-head"><strong>Optional Voice Mode</strong></div>
+                <p>Type your notes or use optional voice mode to speak a cue out loud &mdash; Kinema links the swings you mention.</p>
               </div>
             </div>
           </div>
 
           <footer class="story-card-foot">
             <button type="button" class="story-btn" data-go-step="1">&#8592; Back</button>
-            <button type="button" class="story-btn story-btn-primary" data-go-step="3">Next: Student View &#8594;</button>
+            <button type="button" class="story-btn story-btn-primary" data-go-step="3">Next: Coach &amp; Student &#8594;</button>
           </footer>
         </aside>
       </div>
 
       <!-- ===============================================================
-           STEP 3: STUDENT VIEW & FULL IPHONE APP WORKFLOW
+           STEP 3: COACH & STUDENT (Side-by-Side Real iPhone App Views)
            =============================================================== -->
       <div class="story-slide" id="storyStep3" data-step-panel="3" role="tabpanel" hidden>
         <div class="story-visual-pane story-screens-pane">
-          <div class="screen-showcase">
-            <div class="iphone-mock iphone-mock-real">
-              <div class="iphone-notch" aria-hidden="true"></div>
-              <img id="heroScreenImg" src="assets/screens/student-today.webp" alt="Student iPhone showing coach feedback and playable swings" width="590" height="1280">
+          <div class="dual-phones">
+            <!-- LEFT PHONE: COACH SIDE -->
+            <div class="dual-phone-col">
+              <div class="dual-phone-head">
+                <span class="dual-role-badge">Coach Side</span>
+                <div class="dual-sub-tabs" role="group" aria-label="Coach app views">
+                  <button type="button" class="dual-sub-btn" data-coach-src="assets/screens/coach-inbox.webp" aria-pressed="true">Inbox</button>
+                  <button type="button" class="dual-sub-btn" data-coach-src="assets/screens/coach-swings.webp" aria-pressed="false">Swings</button>
+                  <button type="button" class="dual-sub-btn" data-coach-src="assets/screens/coach-drafts.webp" aria-pressed="false">Note</button>
+                </div>
+              </div>
+              <div class="iphone-mock iphone-mock-dual">
+                <div class="iphone-notch" aria-hidden="true"></div>
+                <img id="coachScreenImg" src="assets/screens/coach-inbox.webp" alt="Coach iPhone inbox with auto-clipped student practice sessions" width="590" height="1280">
+              </div>
             </div>
 
-            <div class="screen-picker-col">
-              <span class="screen-picker-kicker">Inside the iPhone app</span>
-              <p class="screen-caption" id="heroScreenCaption">Students open straight to your latest note and tap any mentioned swing to watch it back.</p>
+            <div class="dual-connector" aria-hidden="true">
+              <span>&#8596;</span>
+            </div>
 
-              <div class="screen-thumbs" role="group" aria-label="Select an iPhone app screen">
-                <button type="button" class="screen-thumb" data-screen-src="assets/screens/student-today.webp" data-screen-caption="Students open straight to your latest note and tap any mentioned swing to watch it back." aria-pressed="true">
-                  <img src="assets/screens/student-today.webp" alt="" width="590" height="1280">
-                  <span>Student View</span>
-                </button>
-                <button type="button" class="screen-thumb" data-screen-src="assets/screens/coach-inbox.webp" data-screen-caption="Every student's practice clips arrive organized in one calm coach inbox &mdash; no messy text threads." aria-pressed="false">
-                  <img src="assets/screens/coach-inbox.webp" alt="" width="590" height="1280">
-                  <span>Coach Inbox</span>
-                </button>
-                <button type="button" class="screen-thumb" data-screen-src="assets/screens/coach-swings.webp" data-screen-caption="Scrub through individual swings, loop key strokes, and spot patterns in seconds." aria-pressed="false">
-                  <img src="assets/screens/coach-swings.webp" alt="" width="590" height="1280">
-                  <span>Swing Review</span>
-                </button>
-                <button type="button" class="screen-thumb" data-screen-src="assets/screens/coach-drafts.webp" data-screen-caption="Review your drafted voice note and tap Send when it sounds right." aria-pressed="false">
-                  <img src="assets/screens/coach-drafts.webp" alt="" width="590" height="1280">
-                  <span>Voice Draft</span>
-                </button>
+            <!-- RIGHT PHONE: STUDENT SIDE -->
+            <div class="dual-phone-col">
+              <div class="dual-phone-head">
+                <span class="dual-role-badge dual-role-student">Student Side</span>
+                <span class="dual-sub-label">Today &amp; Drills</span>
+              </div>
+              <div class="iphone-mock iphone-mock-dual">
+                <div class="iphone-notch" aria-hidden="true"></div>
+                <img src="assets/screens/student-today.webp" alt="Student iPhone showing coach note and playable swing clips" width="590" height="1280">
               </div>
             </div>
           </div>
@@ -464,24 +500,24 @@
 
         <aside class="story-card">
           <div class="story-card-body">
-            <span class="story-kicker">Step 3 &middot; Full Loop</span>
-            <h2 class="story-title">Practice that sticks between lessons.</h2>
-            <p class="story-lead">From match tracking on court to spoken notes on your couch to tap-to-play drills on your student's phone &mdash; everything lives in one native iPhone app.</p>
+            <span class="story-kicker">Step 3 &middot; Both Sides Connected</span>
+            <h2 class="story-title">Built for both the coach and the player.</h2>
+            <p class="story-lead">Coaches get one calm inbox organized by student. Players open straight to their latest feedback, tap any linked swing to replay it, and record their next set in one tap.</p>
 
             <div class="story-highlights">
               <div class="story-point">
-                <div class="story-point-head"><strong>One calm thread per player</strong></div>
-                <p>No digging through iMessage, WhatsApp, or 10-minute camera rolls before a lesson.</p>
+                <div class="story-point-head"><strong>Coach inbox &amp; swing review</strong></div>
+                <p>See who practiced, review clipped swings in seconds, and send clear feedback without typing essays.</p>
               </div>
 
               <div class="story-point">
-                <div class="story-point-head"><strong>Runs on local iPhone hardware</strong></div>
-                <p>Built for iOS so tracking and playback stay fast right on your phone.</p>
+                <div class="story-point-head"><strong>Student Today view</strong></div>
+                <p>Players never hunt through text threads &mdash; their drills, notes, and exact swing clips sit front and center.</p>
               </div>
 
               <div class="story-point">
-                <div class="story-point-head"><strong>Simple club &amp; coach pricing</strong></div>
-                <p>$29/mo per coach or $79/mo per academy &mdash; unlimited students, 14 days free.</p>
+                <div class="story-point-head"><strong>Native iPhone app &middot; simple plans</strong></div>
+                <p>Runs locally on iOS hardware. $29/mo per coach or $79/mo per academy &mdash; unlimited students, 14 days free.</p>
               </div>
             </div>
           </div>
@@ -498,6 +534,6 @@
   </section>
 
   <script src="assets/site.js" defer></script>
-  <script src="assets/ar-stage.js?v=22" defer></script>
+  <script src="assets/ar-stage.js?v=24" defer></script>
 </body>
 </html>
