@@ -1,4 +1,7 @@
-// Kinema Pro-Shop Counter + Steady Split-Showcase AR Demo & Synced iPhone App Engine
+// Kinema Pro-Shop Counter + 3-Step Guided Story Demo Engine
+// Step 1: Real-time 1x Match Vision (zero debug toggles, zero slow-mo, zero shake)
+// Step 2: Interactive Coach Voice-to-Note iPhone Demo
+// Step 3: Student View & Full Real iPhone App Workflow
 (() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -21,36 +24,30 @@
   const planeMid = document.getElementById("planeMid");
   const putOnTriggers = [...document.querySelectorAll("[data-put-on]")];
 
-  // Split Showcase AR Demo DOM
+  // 3-Step Guided Story DOM
   const arOverlay = document.getElementById("arOverlay");
   const takeOffBtn = document.getElementById("takeOffBtn");
+  const stepPills = [...document.querySelectorAll("[data-story-step]")];
+  const stepPanels = [...document.querySelectorAll("[data-step-panel]")];
+  const goStepButtons = [...document.querySelectorAll("[data-go-step]")];
+  const storyProgress = document.getElementById("storyProgress");
+
+  // Step 1 Match Vision DOM
   const arVideo = document.getElementById("arSrcVideo");
   const arCanvas = document.getElementById("arWorldCanvas");
   const miniCanvas = document.getElementById("arMiniCanvas");
-  const courtMapCard = document.getElementById("courtMapCard");
-  const arScrub = document.getElementById("arScrub");
-  const arTime = document.getElementById("arTime");
   const arPlayBtn = document.getElementById("arPlayBtn");
   const arPlayIcon = document.getElementById("arPlayIcon");
   const arPlayLabel = document.getElementById("arPlayLabel");
-  const slowBtn = document.getElementById("arSlowBtn");
-  const hudStatusDot = document.getElementById("hudStatusDot");
-  const demoLiveStatus = document.getElementById("demoLiveStatus");
-  const playerMarkers = document.getElementById("playerMarkers");
-
-  // Synced iPhone App Companion DOM
-  const appTabs = [...document.querySelectorAll("[data-app-tab]")];
-  const panelMatch = document.getElementById("panelMatch");
-  const panelCoaching = document.getElementById("panelCoaching");
-  const nowKicker = document.getElementById("nowKicker");
-  const nowHeadline = document.getElementById("nowHeadline");
-  const nowDetail = document.getElementById("nowDetail");
-  const shotLogEl = document.getElementById("shotLog");
   const clipButtons = [...document.querySelectorAll("[data-ar-clip]")];
+  const storySpeedBadge = document.getElementById("storySpeedBadge");
+  const storyCallBadge = document.getElementById("storyCallBadge");
+  const storyRallyBadge = document.getElementById("storyRallyBadge");
 
-  const toggleBall = document.getElementById("toggleBall");
-  const toggleLines = document.getElementById("toggleLines");
-  const toggleMap = document.getElementById("toggleMap");
+  // Step 3 Real iPhone Screen Picker DOM
+  const heroScreenImg = document.getElementById("heroScreenImg");
+  const heroScreenCaption = document.getElementById("heroScreenCaption");
+  const screenThumbs = [...document.querySelectorAll(".screen-thumb")];
 
   // State
   let putOnState = "idle"; // "idle" | "entering" | "open" | "exiting"
@@ -58,21 +55,15 @@
   let putOnP = 0;
   let scanAnimStart = -1;
   let scanSweep = 0;
+  let currentStep = 1;
+  let step2Played = false;
 
   let clips = [];
   let clip = null;
   let H_mat = null;
   let posterImg = null;
-  let timelineShots = [];
-  let activeShotIndex = -1;
   const frameCache = document.createElement("canvas");
   let frameCacheValid = false;
-
-  let showBall = true;
-  let showLines = true;
-  let showMap = true;
-  let slowmo = false;
-  let coachingPlayedOnce = false;
 
   // =========================================================================
   // 1. NINTENDO / WII-STYLE PROXIMITY BUBBLE TUTORIAL ON COUNTER PINS
@@ -193,13 +184,66 @@
   }
 
   // =========================================================================
-  // 3. CLICK-TRIGGERED "ENTER DEMO" ZOOM & REVERSE EXIT
+  // 3. 3-STEP GUIDED STORY NAVIGATION
   // =========================================================================
   function setPlayButtonState(playing) {
     if (arPlayIcon) arPlayIcon.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
     if (arPlayLabel) arPlayLabel.textContent = playing ? "Pause" : "Play";
   }
 
+  function goToStep(stepNum) {
+    const next = clamp(Number(stepNum) || 1, 1, 3);
+    currentStep = next;
+
+    stepPills.forEach((pill) => {
+      pill.setAttribute("aria-selected", String(Number(pill.dataset.storyStep) === currentStep));
+    });
+    stepPanels.forEach((panel) => {
+      panel.hidden = Number(panel.dataset.stepPanel) !== currentStep;
+    });
+    if (storyProgress) {
+      storyProgress.textContent = `Step ${currentStep} of 3`;
+    }
+
+    if (currentStep === 1) {
+      if (clip && arOverlay && arOverlay.classList.contains("open") && !reduced) {
+        arVideo.playbackRate = 1.0;
+        arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
+      }
+    } else {
+      arVideo.pause();
+      setPlayButtonState(false);
+    }
+
+    if (currentStep === 2 && !step2Played) {
+      step2Played = true;
+      const step2 = document.getElementById("storyStep2");
+      const replay = step2 && step2.querySelector("[data-replay]");
+      if (replay) setTimeout(() => replay.click(), 180);
+    }
+  }
+
+  stepPills.forEach((pill) => {
+    pill.addEventListener("click", () => goToStep(pill.dataset.storyStep));
+  });
+  goStepButtons.forEach((btn) => {
+    btn.addEventListener("click", () => goToStep(btn.dataset.goStep));
+  });
+
+  // Step 3 real iPhone app screen switcher
+  screenThumbs.forEach((thumb) => {
+    thumb.addEventListener("click", () => {
+      const src = thumb.dataset.screenSrc;
+      const cap = thumb.dataset.screenCaption;
+      if (heroScreenImg && src) heroScreenImg.src = src;
+      if (heroScreenCaption && cap) heroScreenCaption.textContent = cap;
+      screenThumbs.forEach((t) => t.setAttribute("aria-pressed", String(t === thumb)));
+    });
+  });
+
+  // =========================================================================
+  // 4. CLICK-TRIGGERED "ENTER DEMO" ZOOM & REVERSE EXIT
+  // =========================================================================
   putOnTriggers.forEach((el) => {
     el.addEventListener("mouseenter", () => { if (closetStage) closetStage.classList.add("hover-glasses"); });
     el.addEventListener("mouseleave", () => { if (closetStage) closetStage.classList.remove("hover-glasses"); });
@@ -213,6 +257,8 @@
 
   function enterArGlasses() {
     if (putOnState === "entering" || putOnState === "open") return;
+    step2Played = false;
+    goToStep(1);
     if (reduced) {
       putOnP = 1;
       putOnState = "open";
@@ -232,7 +278,8 @@
     arOverlay.setAttribute("aria-hidden", "false");
     document.body.classList.add("ar-active");
     scanAnimStart = performance.now();
-    if (clip && !reduced) {
+    if (clip && currentStep === 1 && !reduced) {
+      arVideo.playbackRate = 1.0;
       arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
     }
   }
@@ -258,11 +305,17 @@
 
   if (takeOffBtn) takeOffBtn.addEventListener("click", exitArGlasses);
   window.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (putOnState === "open" || putOnState === "entering") {
-      exitArGlasses();
-    } else if (clipboardOverlay && clipboardOverlay.classList.contains("open")) {
-      closeClipboardOverlay();
+    if (e.key === "Escape") {
+      if (putOnState === "open" || putOnState === "entering") {
+        exitArGlasses();
+      } else if (clipboardOverlay && clipboardOverlay.classList.contains("open")) {
+        closeClipboardOverlay();
+      }
+      return;
+    }
+    if (putOnState === "open") {
+      if (e.key === "ArrowRight" && currentStep < 3) goToStep(currentStep + 1);
+      else if (e.key === "ArrowLeft" && currentStep > 1) goToStep(currentStep - 1);
     }
   });
 
@@ -325,13 +378,13 @@
 
     if (putOnState === "open" || (putOnState === "entering" && arOverlay && arOverlay.classList.contains("open"))) {
       if (reduced) scanSweep = 1;
-      else if (scanAnimStart >= 0) scanSweep = smoothstep(0, 1, clamp((now - scanAnimStart) / 920, 0, 1));
+      else if (scanAnimStart >= 0) scanSweep = smoothstep(0, 1, clamp((now - scanAnimStart) / 900, 0, 1));
       else scanSweep = 1;
     }
   }
 
   // =========================================================================
-  // 4. STEADY COURT HOMOGRAPHY & CALM OPTICAL AR RENDERING (ZERO SHAKE / ZERO SMEAR)
+  // 5. STEADY 1X MATCH VISION RENDERING (CLEAN CALLOUTS, ZERO SMEAR, ZERO SHAKE)
   // =========================================================================
   function solveHomography(corners) {
     if (!corners || corners.length !== 4) return null;
@@ -409,7 +462,6 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Accent indicator dot on left edge
     ctx.fillStyle = accentColor;
     ctx.beginPath();
     ctx.arc(bx + 10, by + (subtext ? 13 : boxH * 0.5), 3, 0, Math.PI * 2);
@@ -503,7 +555,7 @@
     };
 
     ctx.save();
-    const primary = `rgba(255, 255, 255, ${(0.42 * reveal).toFixed(3)})`;
+    const primary = `rgba(255, 255, 255, ${(0.40 * reveal).toFixed(3)})`;
     const secondary = `rgba(216, 255, 42, ${(0.34 * reveal).toFixed(3)})`;
 
     seg(-5.485, 0, 5.485, 0, 1.2, primary);
@@ -516,7 +568,6 @@
     seg(-4.115, 18.285, 4.115, 18.285, 1.0, primary);
     seg(0, 5.485, 0, 18.285, 1.0, primary);
 
-    // Subtle corner lock brackets
     const tick = 5.5;
     [[-4.115, 0], [4.115, 0], [4.115, 23.77], [-4.115, 23.77]].forEach(([cx, cy]) => {
       if (cy < minY) return;
@@ -531,15 +582,13 @@
       ctx.stroke();
     });
 
-    // Subtle plain-English court calibration callout on near-left baseline corner
     const nearCorner = projNorm(-4.115, 0);
     if (nearCorner && reveal > 0.7 && visW >= 540) {
       const cx = clamp(vx + nearCorner[0] * vw, 16, visW - 180);
       const cy = clamp(vy + nearCorner[1] * vh + 22, 34, visH - 22);
-      drawReadablePill(ctx, cx, cy, "Court Lines Tracked", null, "#d8ff2a", "left");
+      drawReadablePill(ctx, cx, cy, "Court Lines Locked", null, "#d8ff2a", "left");
     }
 
-    // Bounce rings + crisp plain-English IN / OUT calls
     for (const ev of (clip.rallyEvents || [])) {
       if (ev.kind !== "far_bounce" && ev.kind !== "near_bounce") continue;
       const age = t - ev.t;
@@ -556,14 +605,14 @@
       ctx.globalAlpha = fade;
       ctx.fillStyle = accent;
       ctx.beginPath();
-      ctx.ellipse(bx, by, 4.2, 2.0, 0, 0, Math.PI * 2);
+      ctx.ellipse(bx, by, 4.0, 1.9, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const ringGrow = clamp(age / 0.55, 0, 1);
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.ellipse(bx, by, 6 + ringGrow * 14, 2.6 + ringGrow * 5.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(bx, by, 5.5 + ringGrow * 13, 2.4 + ringGrow * 4.8, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       if (visW >= 460) {
@@ -587,7 +636,7 @@
     ctx.restore();
   }
 
-  // CRISP, DELICATE BALL ARC & PRECISION MARKER (NEVER smears, NEVER bunches up!)
+  // Whisper-thin short flight arc + clean shot speed callout (no comet smear, no slow-mo jitter)
   function drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, reveal, visW, visH) {
     if (!H_mat || reveal <= 0.1) return;
     const legs = clip.ballLegs || [];
@@ -597,8 +646,8 @@
       const dist = Math.hypot(curLeg.x1 - curLeg.x0, curLeg.y1 - curLeg.y0);
       if (dist > 1.2) {
         const pts = [];
-        const trailSpan = 0.21; // Short, crisp 0.21s optical arc — zero comet smear!
-        const steps = 14;
+        const trailSpan = 0.16;
+        const steps = 10;
         for (let k = steps; k >= 0; k--) {
           const tk = t - (k / steps) * trailSpan;
           if (tk < curLeg.t0) continue;
@@ -607,7 +656,6 @@
           if (uv) {
             const px = vx + uv[0] * vw;
             const py = vy + uv[1] * vh;
-            // Skip stagnant points so the arc never clumps or bunches up
             if (pts.length > 0 && Math.hypot(px - pts[pts.length - 1].x, py - pts[pts.length - 1].y) < 1.2) continue;
             pts.push({ x: px, y: py, frac: 1 - k / steps });
           }
@@ -620,33 +668,29 @@
         ctx.lineJoin = "round";
         for (let i = 1; i < pts.length; i++) {
           const a = pts[i - 1], b = pts[i];
-          ctx.strokeStyle = `rgba(${rgb}, ${(0.08 + 0.78 * b.frac * b.frac).toFixed(3)})`;
-          ctx.lineWidth = 0.9 + 1.5 * b.frac; // Crisp 1–2.4px optical line, NO 12px blur blob!
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.08 + 0.68 * b.frac * b.frac).toFixed(3)})`;
+          ctx.lineWidth = 0.8 + 1.1 * b.frac;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
         }
-
-        // Precision optical ball target ring at current ball position
         const head = pts[pts.length - 1];
         if (head) {
-          ctx.strokeStyle = `rgba(${rgb}, 0.96)`;
-          ctx.lineWidth = 1.75;
+          ctx.strokeStyle = `rgba(${rgb}, 0.94)`;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.arc(head.x, head.y, 6.2, 0, Math.PI * 2);
+          ctx.arc(head.x, head.y, 5.5, 0, Math.PI * 2);
           ctx.stroke();
-
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
-          ctx.arc(head.x, head.y, 2.2, 0, Math.PI * 2);
+          ctx.arc(head.x, head.y, 2.0, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
     }
 
-    // Plain-English shot speed & stroke callout pill near strike point
     let active = null;
     for (const r of (clip.reps || [])) {
       if (t >= r.hit && t <= r.hit + 1.55) {
@@ -692,7 +736,7 @@
     ctx.strokeStyle = accent;
     ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(ax, ay, 3.2, 0, Math.PI * 2);
+    ctx.arc(ax, ay, 3.0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(ax + (onRight ? 3 : -3), ay - 2);
@@ -703,7 +747,7 @@
   }
 
   function drawGlassMiniCourt(t) {
-    if (!miniCanvas || !clip || !showMap) return;
+    if (!miniCanvas || !clip) return;
     const rect = miniCanvas.getBoundingClientRect();
     if (rect.width < 16 || rect.height < 16) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -805,126 +849,30 @@
     return false;
   }
 
-  // =========================================================================
-  // 5. SYNCED PLAIN-ENGLISH LIVE MOMENT CARD & CLICKABLE SHOT LOG
-  // =========================================================================
-  function formatClock(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${m}:${r < 10 ? "0" : ""}${r}`;
-  }
-
-  function buildShotLogForClip(c) {
-    timelineShots = [];
-    const reps = c.reps || [];
-    for (const ev of (c.rallyEvents || [])) {
-      if (ev.kind === "far_bounce" || ev.kind === "near_bounce") {
-        const margin = singlesMarginMeters(ev.x, ev.y);
-        const isIn = margin >= -0.05;
-        const distCm = Math.abs(Math.round(margin * 100));
-        timelineShots.push({
-          t: ev.t,
-          title: isIn ? "Bounce called In" : "Bounce called Out",
-          badge: isIn ? "IN" : "OUT",
-          kicker: "LINE CALL",
-          detail: isIn
-            ? `Landed ${distCm < 150 ? `${distCm} cm inside the line` : "cleanly inside the singles court"}.`
-            : `Landed ${distCm} cm outside the line.`,
-        });
-      } else if (ev.kind === "near_hit" || ev.kind === "far_hit" || ev.kind === "far_serve") {
-        const rep = reps.find((r) => Math.abs(r.hit - ev.t) < 0.25);
-        const rawStroke = (rep && rep.stroke) || ev.stroke || (ev.kind === "far_serve" ? "serve" : (ev.kind === "far_hit" ? "return" : "forehand"));
-        const stroke = rawStroke.charAt(0).toUpperCase() + rawStroke.slice(1);
-        const mph = typeof ev.speed_mph === "number" ? Math.round(ev.speed_mph)
-          : (rep && typeof rep.speed_mph === "number" ? Math.round(rep.speed_mph) : null);
-        const depthDir = rep && rep.depth && rep.direction ? `${rep.depth} ${rep.direction}` : null;
-        timelineShots.push({
-          t: ev.t,
-          title: mph ? `${stroke} · ${mph} mph` : (depthDir ? `${stroke} (${depthDir})` : stroke),
-          badge: mph ? `${mph} mph` : (depthDir ? "Deep" : "Shot"),
-          kicker: ev.kind === "near_hit" ? "NEAR PLAYER" : "FAR PLAYER",
-          detail: mph
-            ? `Kinema measured this ${stroke.toLowerCase()} at ${mph} mph from a single phone behind the baseline.`
-            : `Detected ${depthDir ? `${depthDir} ` : ""}${stroke.toLowerCase()} and plotted landing spot on the 2D court.`,
-        });
-      }
-    }
-
-    // Keep clean top 5 distinct rally moments for scannability
-    timelineShots = timelineShots.slice(0, 6);
-    activeShotIndex = -1;
-
-    if (shotLogEl) {
-      shotLogEl.textContent = "";
-      timelineShots.forEach((s, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "shot-row";
-        btn.dataset.shotIdx = String(idx);
-        btn.innerHTML = `<span class="shot-time"></span><span class="shot-title"></span><span class="shot-badge"></span>`;
-        btn.querySelector(".shot-time").textContent = formatClock(s.t);
-        btn.querySelector(".shot-title").textContent = s.title;
-        btn.querySelector(".shot-badge").textContent = s.badge;
-        btn.addEventListener("click", () => {
-          arVideo.currentTime = Math.max(0, s.t - 0.08);
-          if (arVideo.paused) {
-            arVideo.play().then(() => setPlayButtonState(true)).catch(() => {});
-          }
-        });
-        shotLogEl.appendChild(btn);
-      });
-    }
-
-    if (playerMarkers) {
-      playerMarkers.textContent = "";
-      const dur = c.duration || 8.6;
-      timelineShots.forEach((s) => {
-        const dot = document.createElement("span");
-        dot.className = "player-marker-dot";
-        dot.style.left = `${clamp((s.t / dur) * 100, 2, 98).toFixed(1)}%`;
-        playerMarkers.appendChild(dot);
-      });
-    }
-  }
-
-  function updateCompanionReadout(t) {
+  function updateStep1Badges(t) {
     if (!clip) return;
-    if (hudStatusDot) hudStatusDot.classList.toggle("locked", scanSweep > 0.35);
+    let latestMph = clip.id === "stanford" ? 110 : 92;
+    let latestCall = "In";
+    let shots = 0;
 
-    let idx = -1;
-    for (let i = 0; i < timelineShots.length; i++) {
-      if (t >= timelineShots[i].t - 0.08) idx = i;
-    }
-
-    if (idx !== activeShotIndex) {
-      activeShotIndex = idx;
-      if (shotLogEl) {
-        shotLogEl.querySelectorAll(".shot-row").forEach((row, rIdx) => {
-          row.classList.toggle("active", rIdx === idx);
-        });
+    for (const ev of (clip.rallyEvents || [])) {
+      if (ev.t > t) break;
+      if (typeof ev.speed_mph === "number" && ev.speed_mph >= 38) latestMph = Math.round(ev.speed_mph);
+      if (ev.kind === "far_bounce" || ev.kind === "near_bounce") {
+        latestCall = singlesMarginMeters(ev.x, ev.y) >= -0.05 ? "In" : "Out";
       }
-      if (idx >= 0) {
-        const cur = timelineShots[idx];
-        if (nowKicker) nowKicker.textContent = cur.kicker;
-        if (nowHeadline) nowHeadline.textContent = cur.title;
-        if (nowDetail) nowDetail.textContent = cur.detail;
-        if (demoLiveStatus) demoLiveStatus.textContent = `${cur.title} — tracked on-device`;
-      } else {
-        if (nowKicker) nowKicker.textContent = "MATCH VISION READY";
-        if (nowHeadline) nowHeadline.textContent = clip.id === "stanford" ? "Outdoor College Rally" : "Indoor Club Rally";
-        if (nowDetail) nowDetail.textContent = "Watch Kinema lock onto the court lines, measure serve speed, and call each bounce automatically.";
-        if (demoLiveStatus) demoLiveStatus.textContent = "Recorded on one iPhone behind the baseline";
-      }
+      if (ev.kind === "far_serve" || ev.kind === "near_hit" || ev.kind === "far_hit") shots++;
     }
+    if (storySpeedBadge) storySpeedBadge.textContent = `${latestMph} mph`;
+    if (storyCallBadge) storyCallBadge.textContent = latestCall;
+    if (storyRallyBadge) storyRallyBadge.textContent = shots > 0 ? `Shot ${shots}` : "Live 2D";
   }
 
   function drawArStage() {
-    if (!clip || !arCanvas || !arOverlay || !arOverlay.classList.contains("open")) return;
+    if (!clip || !arCanvas || !arOverlay || !arOverlay.classList.contains("open") || currentStep !== 1) return;
 
     const t = arVideo.currentTime || 0;
-    const dur = arVideo.duration || clip.duration || 8.6;
-    updateCompanionReadout(t);
+    updateStep1Badges(t);
 
     const rect = arCanvas.getBoundingClientRect();
     if (rect.width < 20 || rect.height < 20) return;
@@ -938,41 +886,23 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const W = rect.width, H = rect.height;
-    if (arScrub && !arScrub.matches(":active")) {
-      arScrub.max = dur.toFixed(2);
-      arScrub.value = t.toFixed(2);
-    }
-    if (arTime) {
-      arTime.textContent = `${formatClock(t)} / ${formatClock(dur)}`;
-    }
-
     ctx.fillStyle = "#0a0c0e";
     ctx.fillRect(0, 0, W, H);
 
     const srcW = arVideo.videoWidth || (posterImg && posterImg.naturalWidth) || 1280;
     const srcH = arVideo.videoHeight || (posterImg && posterImg.naturalHeight) || 720;
-
-    // 100% steady camera cover framing — ZERO VR shake!
     const scale = Math.max(W / srcW, H / srcH);
-    const vw = srcW * scale;
-    const vh = srcH * scale;
-    const vx = (W - vw) * 0.5;
-    const vy = (H - vh) * 0.5;
+    const vw = srcW * scale, vh = srcH * scale;
+    const vx = (W - vw) * 0.5, vy = (H - vh) * 0.5;
 
     drawVideoSource(ctx, vx, vy, vw, vh);
-
-    if (showLines) {
-      drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
-    }
-    if (showBall) {
-      drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, Math.max(0.55, scanSweep), W, H);
-    }
-
+    drawCourtLinesAndBounces(ctx, vx, vy, vw, vh, t, scanSweep, W, H);
+    drawCleanBallAndSpeed(ctx, vx, vy, vw, vh, t, Math.max(0.55, scanSweep), W, H);
     drawGlassMiniCourt(t);
   }
 
   // =========================================================================
-  // 6. CONTROLS, FEATURE TOGGLES, TABS & CLIP LOADING
+  // 6. CLIP LOADING & SIMPLE PLAY/PAUSE
   // =========================================================================
   function loadClip(id, autoplay = false, triggerScan = false) {
     const next = clips.find((c) => c.id === id) || clips[0];
@@ -984,12 +914,9 @@
     if (clip.poster) posterImg.src = clip.poster;
     if (triggerScan && !reduced) scanAnimStart = performance.now();
 
-    buildShotLogForClip(clip);
-    updateCompanionReadout(0);
-
     clipButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.arClip === clip.id)));
     arVideo.src = clip.video;
-    arVideo.playbackRate = slowmo ? 0.5 : 1.0;
+    arVideo.playbackRate = 1.0;
     arVideo.load();
     if (autoplay && !reduced) {
       arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
@@ -1002,30 +929,6 @@
     loadClip(b.dataset.arClip, true, true);
   }));
 
-  if (toggleBall) toggleBall.addEventListener("change", () => { showBall = toggleBall.checked; });
-  if (toggleLines) toggleLines.addEventListener("change", () => { showLines = toggleLines.checked; });
-  if (toggleMap) {
-    toggleMap.addEventListener("change", () => {
-      showMap = toggleMap.checked;
-      if (courtMapCard) courtMapCard.classList.toggle("hidden", !showMap);
-    });
-  }
-
-  // Live Match vs Voice Coaching iPhone App tabs
-  appTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.appTab;
-      appTabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
-      if (panelMatch) panelMatch.hidden = target !== "match";
-      if (panelCoaching) panelCoaching.hidden = target !== "coaching";
-      if (target === "coaching" && !coachingPlayedOnce) {
-        coachingPlayedOnce = true;
-        const replay = panelCoaching && panelCoaching.querySelector("[data-replay]");
-        if (replay) setTimeout(() => replay.click(), 180);
-      }
-    });
-  });
-
   const togglePlay = () => {
     if (arVideo.paused) {
       arVideo.play().then(() => setPlayButtonState(true)).catch(() => setPlayButtonState(false));
@@ -1036,16 +939,6 @@
   };
   if (arPlayBtn) arPlayBtn.addEventListener("click", togglePlay);
   if (arCanvas) arCanvas.addEventListener("click", togglePlay);
-  if (arScrub) arScrub.addEventListener("input", () => { arVideo.currentTime = parseFloat(arScrub.value); });
-
-  if (slowBtn) {
-    slowBtn.addEventListener("click", () => {
-      slowmo = !slowmo;
-      slowBtn.setAttribute("aria-pressed", String(slowmo));
-      slowBtn.textContent = slowmo ? "Slow Motion: On" : "Slow Motion";
-      arVideo.playbackRate = slowmo ? 0.5 : 1.0;
-    });
-  }
 
   fetch("assets/video/ar-telemetry.json")
     .then((r) => r.json())

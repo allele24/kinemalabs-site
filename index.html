@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/home.css?v=22">
+  <link rel="stylesheet" href="assets/home.css?v=23">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -258,194 +258,246 @@
     </div>
   </section>
 
-  <!-- SPLIT SHOWCASE AR DEMO: Steady Live Match Vision (Left) + Synced Kinema iPhone App Panel (Right) -->
-  <section class="ar-overlay" id="arOverlay" aria-label="Kinema AR Match Vision and iPhone App Showcase" aria-hidden="true">
-    <div class="demo-shell">
-      <!-- LEFT: Steady Live Match Stage + Everyday Video Player Controls -->
-      <div class="demo-stage-col">
-        <div class="demo-top-bar">
-          <button type="button" class="demo-exit-btn" id="takeOffBtn">&#8592; Take off glasses</button>
-          <div class="demo-stage-caption" id="demoStageCaption">
-            <span class="demo-live-dot" id="hudStatusDot" aria-hidden="true"></span>
-            <span id="demoLiveStatus">Recorded on one iPhone behind the baseline</span>
-          </div>
-        </div>
+  <!-- 3-STEP GUIDED STORY DEMO: Step 1 Match Vision -> Step 2 Voice Coaching -> Step 3 Student Replay -->
+  <section class="ar-overlay" id="arOverlay" aria-label="Kinema 3-step guided product demo" aria-hidden="true">
+    <div class="story-shell">
+      <!-- TOP GUIDED BAR: Exit + 3 Clickable Chapter Pills + Step Counter -->
+      <header class="story-top">
+        <button type="button" class="demo-exit-btn" id="takeOffBtn">&#8592; Take off glasses</button>
 
-        <div class="demo-video-frame" id="demoVideoFrame">
-          <canvas id="arWorldCanvas" class="ar-world-canvas" aria-label="Real tennis match footage with calm, labeled AR overlays"></canvas>
-
-          <!-- Clean labeled 2D Top-Down Court Map (toggled by user; zero shake) -->
-          <aside class="court-map-card" id="courtMapCard" aria-label="Top-down 2D court map">
-            <div class="court-map-head">
-              <span>Top-Down Court</span>
-              <span class="court-map-key">
-                <i class="key-near" aria-hidden="true"></i>Near
-                <i class="key-far" aria-hidden="true"></i>Far
-              </span>
-            </div>
-            <canvas id="arMiniCanvas" class="ar-mini-canvas"></canvas>
-          </aside>
-        </div>
-
-        <!-- Everyday intuitive video playback strip (no cryptic sci-fi pill bar) -->
-        <div class="demo-player-bar" role="region" aria-label="Match playback controls">
-          <button type="button" class="player-play-btn" id="arPlayBtn" aria-label="Play or pause match video">
-            <span class="play-icon" id="arPlayIcon" aria-hidden="true">&#9654;</span>
-            <span id="arPlayLabel">Play</span>
+        <nav class="story-stepper" role="tablist" aria-label="Guided demo chapters">
+          <button type="button" class="step-pill" role="tab" data-story-step="1" aria-selected="true">
+            <span class="step-num">1</span>
+            <span>Match Vision</span>
           </button>
+          <span class="step-sep" aria-hidden="true">&#8594;</span>
+          <button type="button" class="step-pill" role="tab" data-story-step="2" aria-selected="false">
+            <span class="step-num">2</span>
+            <span>Voice Coaching</span>
+          </button>
+          <span class="step-sep" aria-hidden="true">&#8594;</span>
+          <button type="button" class="step-pill" role="tab" data-story-step="3" aria-selected="false">
+            <span class="step-num">3</span>
+            <span>Student View</span>
+          </button>
+        </nav>
 
-          <div class="player-timeline-wrap">
-            <div class="player-track">
-              <input type="range" id="arScrub" class="ar-scrub" min="0" max="8.6" step="0.02" value="0" aria-label="Move along match video">
-              <div class="player-markers" id="playerMarkers" aria-hidden="true"></div>
-            </div>
-            <span class="ar-time" id="arTime">0:00 / 0:08</span>
+        <span class="story-progress" id="storyProgress">Step 1 of 3</span>
+      </header>
+
+      <!-- ===============================================================
+           STEP 1: LIVE MATCH VISION (Real-Time 1x — Zero Debug Toggles, Zero Slow-Mo)
+           =============================================================== -->
+      <div class="story-slide" id="storyStep1" data-step-panel="1" role="tabpanel">
+        <div class="story-stage-card">
+          <div class="demo-video-frame" id="demoVideoFrame">
+            <canvas id="arWorldCanvas" class="ar-world-canvas" aria-label="Real tennis match footage with live Kinema Match Vision overlays"></canvas>
+
+            <aside class="court-map-card" id="courtMapCard" aria-label="Top-down 2D court map">
+              <div class="court-map-head">
+                <span>Top-Down Court</span>
+                <span class="court-map-key">
+                  <i class="key-near" aria-hidden="true"></i>Near
+                  <i class="key-far" aria-hidden="true"></i>Far
+                </span>
+              </div>
+              <canvas id="arMiniCanvas" class="ar-mini-canvas"></canvas>
+            </aside>
           </div>
 
-          <button type="button" class="player-slow-btn" id="arSlowBtn" aria-pressed="false">Slow Motion</button>
+          <div class="stage-foot-strip">
+            <div class="stage-match-seg" role="group" aria-label="Choose a sample match">
+              <button type="button" class="stage-chip" data-ar-clip="club" aria-pressed="true">Indoor Club Match</button>
+              <button type="button" class="stage-chip" data-ar-clip="stanford" aria-pressed="false">Outdoor College Match</button>
+            </div>
+            <button type="button" class="stage-play-chip" id="arPlayBtn" aria-label="Pause or play match video">
+              <span id="arPlayIcon" aria-hidden="true">&#10074;&#10074;</span>
+              <span id="arPlayLabel">Pause</span>
+            </button>
+          </div>
         </div>
+
+        <aside class="story-card">
+          <div class="story-card-body">
+            <span class="story-kicker">Step 1 &middot; On Court</span>
+            <h2 class="story-title">Match Vision from a single phone.</h2>
+            <p class="story-lead">Prop an iPhone behind the baseline. Kinema locks onto the court lines automatically and measures the rally in real time &mdash; no court sensors required.</p>
+
+            <div class="story-highlights">
+              <div class="story-point">
+                <div class="story-point-head">
+                  <strong>Shot speed in mph</strong>
+                  <span class="story-live-badge" id="storySpeedBadge">92 mph</span>
+                </div>
+                <p>Measures serves and groundstrokes right from baseline video.</p>
+              </div>
+
+              <div class="story-point">
+                <div class="story-point-head">
+                  <strong>Automatic line calls</strong>
+                  <span class="story-live-badge" id="storyCallBadge">In</span>
+                </div>
+                <p>Calls bounces In or Out and measures distance to the line.</p>
+              </div>
+
+              <div class="story-point">
+                <div class="story-point-head">
+                  <strong>Top-down court map</strong>
+                  <span class="story-live-badge" id="storyRallyBadge">Live 2D</span>
+                </div>
+                <p>Plots both players and landing spots onto a clean 2D court.</p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="story-card-foot">
+            <span class="story-foot-note">Runs on your iPhone</span>
+            <button type="button" class="story-btn story-btn-primary" data-go-step="2">Next: Voice Coaching &#8594;</button>
+          </footer>
+        </aside>
       </div>
 
-      <!-- RIGHT: Synced Kinema iPhone App Companion Panel -->
-      <aside class="app-companion" aria-label="Kinema iPhone App companion">
-        <header class="app-comp-head">
-          <div class="app-comp-brand">
-            <img src="assets/kinema-mark.svg?v=7" alt="" width="26" height="26">
-            <div>
-              <strong>Kinema iPhone App</strong>
-              <span>Runs on your phone &middot; no court sensors</span>
+      <!-- ===============================================================
+           STEP 2: VOICE COACHING (Interactive Coach Phone Demo)
+           =============================================================== -->
+      <div class="story-slide" id="storyStep2" data-step-panel="2" role="tabpanel" hidden>
+        <div class="story-visual-pane">
+          <div class="iphone-mock">
+            <div class="iphone-notch" aria-hidden="true"></div>
+            <div class="iphone-screen">
+              <div class="live" data-live data-stage="done" aria-label="Worked example of a coach speaking feedback and Kinema writing a student note">
+                <div class="live-bar">
+                  <span>Alex &middot; Forehands</span>
+                  <span class="live-rec">Voice <span data-clock>0:04</span></span>
+                </div>
+                <div class="live-body">
+                  <img class="live-thumb" src="assets/clip.webp" alt="Practice forehand clip" width="800" height="450">
+                  <div class="live-voice">
+                    <span class="live-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+                    <div class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  </div>
+                  <div class="live-said" data-said data-text="finish higher, and more hip turn on 3 and 5" data-change="make it shorter">make it shorter</div>
+                  <div class="live-status" data-status>Kinema changed the message</div>
+                  <div class="note show" data-message data-first="Finish higher, with your hand ending over your opposite shoulder. On swings 3 and 5, let your hips and shoulders turn together before you start forward." data-short="Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.">
+                    <div class="note-head"><span>Note to Alex</span><span class="swings">Hip turn</span></div>
+                    <p data-words>Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.</p>
+                    <div class="note-swings"><span>&#9654; Swing 3</span><span>&#9654; Swing 5</span></div>
+                  </div>
+                  <span class="live-send show sent">Sent to Alex</span>
+                </div>
+                <div class="live-foot">
+                  <span>Coach review demo</span>
+                  <button type="button" class="comp-replay-btn" data-replay>Replay voice note</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="app-tabs" role="tablist" aria-label="Demo view">
-            <button type="button" class="app-tab" role="tab" data-app-tab="match" aria-selected="true">Live Match</button>
-            <button type="button" class="app-tab" role="tab" data-app-tab="coaching" aria-selected="false">Voice Coaching</button>
-          </div>
-        </header>
-
-        <!-- TAB 1: LIVE MATCH (Plain-English live readout + AR feature toggles + clickable shot log + match switcher) -->
-        <div class="app-panel" id="panelMatch" role="tabpanel">
-          <!-- Plain-English live moment card synced to the video -->
-          <div class="now-card" aria-live="polite">
-            <span class="now-kicker" id="nowKicker">MATCH VISION READY</span>
-            <strong class="now-headline" id="nowHeadline">Indoor Club Rally</strong>
-            <p class="now-detail" id="nowDetail">Press Play to see Kinema lock onto the court lines, measure serve speed, and call each bounce.</p>
-          </div>
-
-          <!-- Clear everyday toggles explaining every AR layer -->
-          <section class="comp-section" aria-label="What Kinema shows on screen">
-            <h3 class="comp-label">What you're seeing</h3>
-            <div class="layer-toggles">
-              <label class="layer-toggle">
-                <input type="checkbox" id="toggleBall" checked>
-                <span class="layer-switch" aria-hidden="true"></span>
-                <span class="layer-copy">
-                  <strong>Ball Speed &amp; Arc</strong>
-                  <small>Measures shot speed in mph and traces flight cleanly</small>
-                </span>
-              </label>
-
-              <label class="layer-toggle">
-                <input type="checkbox" id="toggleLines" checked>
-                <span class="layer-switch" aria-hidden="true"></span>
-                <span class="layer-copy">
-                  <strong>Court Lines &amp; In/Out Calls</strong>
-                  <small>Locks to court lines and shows bounce distance</small>
-                </span>
-              </label>
-
-              <label class="layer-toggle">
-                <input type="checkbox" id="toggleMap" checked>
-                <span class="layer-switch" aria-hidden="true"></span>
-                <span class="layer-copy">
-                  <strong>Top-Down Court Map</strong>
-                  <small>Shows player positions and landing spots in 2D</small>
-                </span>
-              </label>
-            </div>
-          </section>
-
-          <!-- Clickable live shot log synced to the match -->
-          <section class="comp-section comp-section-grow" aria-label="Detected shots in this rally">
-            <div class="comp-label-row">
-              <h3 class="comp-label">Shots in this rally</h3>
-              <span class="comp-hint">Tap any shot to jump</span>
-            </div>
-            <div class="shot-log" id="shotLog"></div>
-          </section>
-
-          <!-- Plain-English match switcher -->
-          <section class="comp-section" aria-label="Choose a sample match">
-            <h3 class="comp-label">Choose a match</h3>
-            <div class="match-picker">
-              <button type="button" class="match-btn" data-ar-clip="club" aria-pressed="true">
-                <strong>Indoor Club</strong>
-                <span>92 mph serve</span>
-              </button>
-              <button type="button" class="match-btn" data-ar-clip="stanford" aria-pressed="false">
-                <strong>Outdoor College</strong>
-                <span>110 mph serve</span>
-              </button>
-            </div>
-          </section>
         </div>
 
-        <!-- TAB 2: VOICE COACHING (How the iPhone app turns spoken coach feedback into student notes) -->
-        <div class="app-panel" id="panelCoaching" role="tabpanel" hidden>
-          <p class="coaching-intro">Between lessons, watch a student's practice clip in slow motion and speak what you see. Kinema writes one clear note and attaches the exact swings.</p>
+        <aside class="story-card">
+          <div class="story-card-body">
+            <span class="story-kicker">Step 2 &middot; Coach Side</span>
+            <h2 class="story-title">Say what you see. Kinema writes it up.</h2>
+            <p class="story-lead">Between lessons, open a student's practice clip and speak naturally &mdash; just like standing across the net. Kinema drafts one clear note and waits until you tap Send.</p>
 
-          <div class="live" data-live data-stage="done" aria-label="Worked example of a coach's spoken comment turned into a student message">
-            <div class="live-bar">
-              <span>Alex &middot; Forehands</span>
-              <span class="live-rec">Voice <span data-clock>0:04</span></span>
-            </div>
-            <div class="live-body">
-              <img class="live-thumb" src="assets/clip.webp" alt="Practice forehand clip" width="800" height="450">
-              <div class="live-voice">
-                <span class="live-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
-                <div class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="story-highlights">
+              <div class="story-point">
+                <div class="story-point-head"><strong>Your exact coaching voice</strong></div>
+                <p>Kinema never invents generic tips &mdash; it writes up what you say, and you can edit any word.</p>
               </div>
-              <div class="live-said" data-said data-text="finish higher, and more hip turn on 3 and 5" data-change="make it shorter">make it shorter</div>
-              <div class="live-status" data-status>Kinema shortened the note</div>
-              <div class="note show" data-message data-first="Finish higher, with your hand ending over your opposite shoulder. On swings 3 and 5, let your hips and shoulders turn together before you start forward." data-short="Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.">
-                <div class="note-head"><span>Note to Alex</span><span class="swings">Hip turn</span></div>
-                <p data-words>Finish higher, over your opposite shoulder. On swings 3 and 5, turn your hips and shoulders together before you swing.</p>
-                <div class="note-swings"><span>&#9654; Swing 3</span><span>&#9654; Swing 5</span></div>
+
+              <div class="story-point">
+                <div class="story-point-head"><strong>Swings linked automatically</strong></div>
+                <p>Mention &ldquo;swings 3 and 5&rdquo; and Kinema turns them into tap-to-play clips inside the note.</p>
               </div>
-              <span class="live-send show sent">Sent to Alex</span>
-            </div>
-            <div class="live-foot">
-              <span>Interactive example</span>
-              <button type="button" class="comp-replay-btn" data-replay>Replay example</button>
+
+              <div class="story-point">
+                <div class="story-point-head"><strong>Revise out loud</strong></div>
+                <p>Say &ldquo;make it shorter&rdquo; and Kinema tightens the message before it reaches your player.</p>
+              </div>
             </div>
           </div>
 
-          <section class="comp-section" aria-label="Real iPhone app workflow">
-            <h3 class="comp-label">Inside the iPhone app</h3>
-            <ol class="mini-screens">
-              <li>
-                <figure><img src="assets/screens/coach-inbox.webp" alt="Coach inbox with new practice clip" width="590" height="1280"></figure>
-                <span>1. Inbox</span>
-              </li>
-              <li>
-                <figure><img src="assets/screens/coach-swings.webp" alt="Slow motion swing review" width="590" height="1280"></figure>
-                <span>2. Slow-Mo</span>
-              </li>
-              <li>
-                <figure><img src="assets/screens/coach-drafts.webp" alt="Draft message written from coach voice" width="590" height="1280"></figure>
-                <span>3. Voice Note</span>
-              </li>
-              <li>
-                <figure><img src="assets/screens/student-today.webp" alt="Student phone showing coach feedback" width="590" height="1280"></figure>
-                <span>4. Student</span>
-              </li>
-            </ol>
-          </section>
+          <footer class="story-card-foot">
+            <button type="button" class="story-btn" data-go-step="1">&#8592; Back</button>
+            <button type="button" class="story-btn story-btn-primary" data-go-step="3">Next: Student View &#8594;</button>
+          </footer>
+        </aside>
+      </div>
+
+      <!-- ===============================================================
+           STEP 3: STUDENT VIEW & FULL IPHONE APP WORKFLOW
+           =============================================================== -->
+      <div class="story-slide" id="storyStep3" data-step-panel="3" role="tabpanel" hidden>
+        <div class="story-visual-pane story-screens-pane">
+          <div class="screen-showcase">
+            <div class="iphone-mock iphone-mock-real">
+              <div class="iphone-notch" aria-hidden="true"></div>
+              <img id="heroScreenImg" src="assets/screens/student-today.webp" alt="Student iPhone showing coach feedback and playable swings" width="590" height="1280">
+            </div>
+
+            <div class="screen-picker-col">
+              <span class="screen-picker-kicker">Inside the iPhone app</span>
+              <p class="screen-caption" id="heroScreenCaption">Students open straight to your latest note and tap any mentioned swing to watch it back.</p>
+
+              <div class="screen-thumbs" role="group" aria-label="Select an iPhone app screen">
+                <button type="button" class="screen-thumb" data-screen-src="assets/screens/student-today.webp" data-screen-caption="Students open straight to your latest note and tap any mentioned swing to watch it back." aria-pressed="true">
+                  <img src="assets/screens/student-today.webp" alt="" width="590" height="1280">
+                  <span>Student View</span>
+                </button>
+                <button type="button" class="screen-thumb" data-screen-src="assets/screens/coach-inbox.webp" data-screen-caption="Every student's practice clips arrive organized in one calm coach inbox &mdash; no messy text threads." aria-pressed="false">
+                  <img src="assets/screens/coach-inbox.webp" alt="" width="590" height="1280">
+                  <span>Coach Inbox</span>
+                </button>
+                <button type="button" class="screen-thumb" data-screen-src="assets/screens/coach-swings.webp" data-screen-caption="Scrub through individual swings, loop key strokes, and spot patterns in seconds." aria-pressed="false">
+                  <img src="assets/screens/coach-swings.webp" alt="" width="590" height="1280">
+                  <span>Swing Review</span>
+                </button>
+                <button type="button" class="screen-thumb" data-screen-src="assets/screens/coach-drafts.webp" data-screen-caption="Review your drafted voice note and tap Send when it sounds right." aria-pressed="false">
+                  <img src="assets/screens/coach-drafts.webp" alt="" width="590" height="1280">
+                  <span>Voice Draft</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </aside>
+
+        <aside class="story-card">
+          <div class="story-card-body">
+            <span class="story-kicker">Step 3 &middot; Full Loop</span>
+            <h2 class="story-title">Practice that sticks between lessons.</h2>
+            <p class="story-lead">From match tracking on court to spoken notes on your couch to tap-to-play drills on your student's phone &mdash; everything lives in one native iPhone app.</p>
+
+            <div class="story-highlights">
+              <div class="story-point">
+                <div class="story-point-head"><strong>One calm thread per player</strong></div>
+                <p>No digging through iMessage, WhatsApp, or 10-minute camera rolls before a lesson.</p>
+              </div>
+
+              <div class="story-point">
+                <div class="story-point-head"><strong>Runs on local iPhone hardware</strong></div>
+                <p>Built for iOS so tracking and playback stay fast right on your phone.</p>
+              </div>
+
+              <div class="story-point">
+                <div class="story-point-head"><strong>Simple club &amp; coach pricing</strong></div>
+                <p>$29/mo per coach or $79/mo per academy &mdash; unlimited students, 14 days free.</p>
+              </div>
+            </div>
+          </div>
+
+          <footer class="story-card-foot">
+            <button type="button" class="story-btn" data-go-step="2">&#8592; Back</button>
+            <div class="story-foot-end">
+              <a class="story-btn story-btn-primary" href="about.html#plans">Plans &amp; About &#8594;</a>
+            </div>
+          </footer>
+        </aside>
+      </div>
     </div>
   </section>
 
   <script src="assets/site.js" defer></script>
-  <script src="assets/ar-stage.js?v=16" defer></script>
+  <script src="assets/ar-stage.js?v=17" defer></script>
 </body>
 </html>
