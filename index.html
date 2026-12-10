@@ -9,15 +9,15 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/art/clubhouse-z-far.webp?v=15" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/art/clubhouse-z-mid.webp?v=14" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/art/clubhouse-z-far.webp?v=16" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/art/clubhouse-z-mid.webp?v=16" fetchpriority="high">
   <style>
     html,body{margin:0;padding:0;width:100%;height:100%;background:#261910;overflow:hidden}
     .clipboard-overlay,.ar-overlay{position:fixed;inset:0;opacity:0;visibility:hidden;pointer-events:none}
     .mobile-clipboard-wrap{display:none}
     html.js:not(.scene-ready) .plane-rig{opacity:0}
   </style>
-  <link rel="stylesheet" href="assets/home.css?v=44">
+  <link rel="stylesheet" href="assets/home.css?v=45">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -44,14 +44,51 @@
       <div class="plane-rig" id="planeRig">
         <!-- Z-FAR: Sunlit Hamptons shelves + WELCOME TO KINEMA sign -->
         <div class="depth-plane plane-far" id="planeFar">
-          <img class="plane-img" id="heroFarImg" src="assets/art/clubhouse-z-far.webp?v=15" fetchpriority="high" decoding="async" alt="Sunlit wooden Hamptons tennis clubhouse pro-shop shelving wall with a WELCOME TO KINEMA sign, uniform matte forest-green modern graphite tour rackets on centered squared three-sided brass throat cradles, folded white towels, and sunlit cedar shutters" width="3840" height="2160">
+          <img class="plane-img" id="heroFarImg" src="assets/art/clubhouse-z-far.webp?v=16" fetchpriority="high" decoding="async" alt="Sunlit wooden Hamptons tennis clubhouse pro-shop shelving wall with a WELCOME TO KINEMA sign, uniform matte forest-green modern graphite tour rackets on turned walnut pegs with squared open-top walnut throat hooks, folded white towels, and sunlit cedar shutters" width="3840" height="2160">
           <a class="shop-sign-hit" href="./" aria-label="Welcome to Kinema home"></a>
         </div>
 
         <!-- Z-MID: Unified foreground flat honey-walnut counter holding the Court Sign-In Sheet + pen (left) and camera-equipped AR glasses (right) -->
         <div class="depth-plane plane-mid" id="planeMid">
           <div class="glasses-lens-glow" aria-hidden="true"></div>
-          <img class="plane-img" id="heroMidImg" src="assets/art/clubhouse-z-mid.webp?v=14" fetchpriority="high" decoding="async" alt="Flat honey-walnut pro-shop counter holding a walnut Court Sign-In Sheet clipboard with a black-and-brass pen on the left and matte charcoal-graphite camera-equipped AR smart glasses on the right" width="2688" height="1512">
+          <img class="plane-img" id="heroMidImg" src="assets/art/clubhouse-z-mid.webp?v=16" fetchpriority="high" decoding="async" alt="Flat honey-walnut pro-shop counter holding a walnut Court Sign-In Sheet clipboard with a black-and-brass pen on the left and matte charcoal-graphite camera-equipped AR smart glasses on the right" width="3840" height="2160">
+
+          <!-- INFINITE-RESOLUTION VECTOR COURT SIGN-IN SHEET (exact 4-corner perspective projection onto the blank 4K paper) -->
+          <div class="counter-sheet-stage" id="counterSheetStage" aria-hidden="true">
+            <div class="counter-sheet-plane">
+              <div class="cs-title">COURT SIGN-IN SHEET</div>
+              <div class="cs-sub">KINEMA TENNIS CLUB &nbsp;&middot;&nbsp; PRO SHOP REGISTER</div>
+              <div class="cs-double-rule"></div>
+              <div class="cs-head-row">
+                <span class="cs-c-name">PLAYER / COACH</span>
+                <span class="cs-c-court">COURT</span>
+                <span class="cs-c-in">SIGN IN</span>
+                <span class="cs-c-out">SIGN OUT</span>
+              </div>
+              <div class="cs-row">
+                <span class="cs-c-name cs-name">M. Vance</span>
+                <span class="cs-c-court cs-court">Court 1 &middot; AR Vision</span>
+                <span class="cs-c-in cs-in">09:15</span>
+                <span class="cs-c-out cs-out">10:30</span>
+              </div>
+              <div class="cs-row">
+                <span class="cs-c-name cs-name">A. Chen</span>
+                <span class="cs-c-court cs-court">Court 2 &middot; Voice Notes</span>
+                <span class="cs-c-in cs-in">10:40</span>
+                <span class="cs-c-out cs-out">11:25</span>
+              </div>
+              <div class="cs-row">
+                <span class="cs-c-name cs-name">R. Sterling</span>
+                <span class="cs-c-court cs-court">Court 3 &middot; Academy</span>
+                <span class="cs-c-in cs-in">11:20</span>
+                <span class="cs-c-out cs-out">12:15</span>
+              </div>
+              <div class="cs-row"></div>
+              <div class="cs-row"></div>
+              <div class="cs-row"></div>
+              <div class="cs-foot">PRO SHOP DESK &nbsp;&middot;&nbsp; ALEX LEE &nbsp;&middot;&nbsp; alexlee@kinemalabs.tech</div>
+            </div>
+          </div>
 
           <!-- LEFT HERO OBJECT: Pro-shop clipboard & pen -> Click opens top-down Main Menu -->
           <button type="button" class="clipboard-hit-zone" data-open-clipboard aria-label="Open Kinema Main Menu"></button>
@@ -646,6 +683,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=43" defer></script>
+  <script src="assets/ar-stage.js?v=44" defer></script>
 </body>
 </html>

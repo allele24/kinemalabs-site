@@ -158,6 +158,19 @@
   let overlayDirty = true;    // avoid redundant 60fps vector redraws while paused
   let lastDrawnT = -1;
 
+  // Keep infinite-resolution vector clipboard sheet locked pixel-for-pixel to the 16:9 rig at any viewport/zoom
+  const planeRigEl = document.getElementById("planeRig");
+  const syncRigScale = () => {
+    if (!planeRigEl) return;
+    const w = planeRigEl.clientWidth || Math.max(window.innerWidth, window.innerHeight * 16 / 9);
+    planeRigEl.style.setProperty("--rig-scale", String(w / 1920));
+  };
+  syncRigScale();
+  if (planeRigEl && typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(syncRigScale).observe(planeRigEl);
+  }
+  window.addEventListener("resize", syncRigScale, { passive: true });
+
   // Graceful unified homepage reveal (no 750ms white bar or split wall/counter pop-in)
   (() => {
     const imgs = [document.getElementById("heroFarImg"), document.getElementById("heroMidImg")].filter(Boolean);
