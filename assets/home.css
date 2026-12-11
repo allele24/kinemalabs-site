@@ -2593,16 +2593,33 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
     display: block;
   }
   .plane-mid {
-    transform-origin: 70% 68%;
+    transform-origin: 60% 70%;
   }
 
-  /* Exact 9:16 portrait perspective projection onto the blank mobile clipboard paper (756x1344 stage) */
+  /* Exact rotated 9:16 portrait perspective projection onto the compact mobile clipboard paper (756x1344 stage) */
   .counter-sheet-stage {
     width: 756px;
     height: 1344px;
   }
   .counter-sheet-plane {
-    transform: matrix3d(0.2475000000, 0, 0, 0, -0.0994060959, -0.1390491932, 0, -0.0002549305, 0, 0, 1, 0, 168, 1035, 0, 1);
+    transform: matrix3d(0.1701351832, 0.0092385569, 0, 0.0000261374, -0.0034484092, -0.0849566145, 0, -0.0002032646, 0, 0, 1, 0, 130, 1044, 0, 1);
+    opacity: 0.96;
+  }
+  .counter-sheet-plane .cs-title {
+    font-size: 64px;
+    color: #0e281c;
+  }
+  .counter-sheet-plane .cs-row {
+    border-bottom: 5px solid #79877c;
+  }
+  .counter-sheet-plane .cs-name {
+    font-size: 40px;
+    color: #101b15;
+  }
+  .counter-sheet-plane .cs-court,
+  .counter-sheet-plane .cs-in,
+  .counter-sheet-plane .cs-out {
+    color: #2c3831;
   }
 
   .shop-sign-hit {
@@ -2612,31 +2629,31 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
     height: 6.5%;
   }
   .glasses-hit-zone {
-    left: 48%;
+    left: 38%;
     top: 61%;
-    width: 48%;
-    height: 14%;
+    width: 58%;
+    height: 17%;
   }
   .glasses-pin {
-    left: 70%;
-    top: 66.2%;
+    left: 60%;
+    top: 67.2%;
   }
   .glasses-lens-glow {
-    left: 51%;
-    top: 63.5%;
-    width: 32%;
-    height: 10%;
-    transform: rotate(8deg);
+    left: 42%;
+    top: 64.5%;
+    width: 38%;
+    height: 12%;
+    transform: rotate(10deg);
   }
   .clipboard-hit-zone {
-    left: 6%;
-    top: 72%;
-    width: 70%;
-    height: 22%;
+    left: 12%;
+    top: 73%;
+    width: 52%;
+    height: 20%;
   }
   .clipboard-pin {
-    left: 32.5%;
-    top: 74.0%;
+    left: 28.5%;
+    top: 75.5%;
   }
 
   .counter-tag {
