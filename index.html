@@ -17,7 +17,7 @@
     .clipboard-overlay,.ar-overlay{position:fixed;inset:0;opacity:0;visibility:hidden;pointer-events:none}
     html.js:not(.scene-ready) .plane-rig{opacity:0}
   </style>
-  <link rel="stylesheet" href="assets/home.css?v=50">
+  <link rel="stylesheet" href="assets/home.css?v=51">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -151,9 +151,10 @@
   <section class="clipboard-overlay" id="clipboardOverlay" aria-label="Kinema Main Menu" aria-hidden="true">
     <div class="flatlay-backdrop-click" data-close-clipboard title="Return to counter" aria-hidden="true"></div>
 
-    <!-- Centered 16:9 top-down flat-lay stage -->
+    <!-- Centered full-bleed top-down flat-lay stage (16:9 desktop / 9:16 mobile) -->
     <div class="flatlay-rig" id="flatlayRig">
-      <img class="flatlay-img" src="assets/art/clipboard-topdown.webp" loading="lazy" decoding="async" alt="Top-down view of the wooden brass-clip Kinema clipboard and black-and-brass pen resting on the honey-walnut table" width="1920" height="1080">
+      <img class="flatlay-img flatlay-img-desktop" id="flatlayDeskImg" src="assets/art/clipboard-topdown.webp" decoding="async" alt="Top-down view of the wooden brass-clip Kinema clipboard and black-and-brass pen resting on the honey-walnut table" width="1920" height="1080">
+      <img class="flatlay-img flatlay-img-mobile" id="flatlayMobImg" src="assets/art/clipboard-topdown-mobile.webp?v=1" decoding="async" alt="Top-down view of the wooden brass-clip Kinema clipboard resting on the honey-walnut table" width="1080" height="1920">
 
       <!-- Minimal calligraphic stationery Main Menu on the clipboard paper -->
       <nav class="flatlay-sheet" id="flatlayMenu" aria-label="Kinema Main Menu">
@@ -618,6 +619,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=45" defer></script>
+  <script src="assets/ar-stage.js?v=46" defer></script>
 </body>
 </html>

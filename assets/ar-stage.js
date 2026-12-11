@@ -59,6 +59,7 @@
   const scoreSpeedMeta = document.getElementById("scoreSpeedMeta");
 
   // Mode 1: Player Mode (Click-to-play AR Match Replay + sleek speed & AR switch)
+  const demoVideoFrame = document.getElementById("demoVideoFrame");
   const arCenterPlayBtn = document.getElementById("arCenterPlayBtn");
   const arSpeedSlowBtn = document.getElementById("arSpeedSlowBtn");
   const arSpeedNormBtn = document.getElementById("arSpeedNormBtn");
@@ -687,7 +688,7 @@
   if (window.location.hash === "#menu") {
     openClipboardOverlay(true);
     document.documentElement.classList.remove("skip-intro");
-  } else if (skipIntroEnabled && (window.innerWidth || 1440) > 720 && window.location.hash !== "#demo") {
+  } else if (skipIntroEnabled && window.location.hash !== "#demo") {
     openClipboardOverlay(false);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => document.documentElement.classList.remove("skip-intro"));
@@ -709,6 +710,7 @@
     const isEnded = state === "ended";
     if (arPlayIcon) arPlayIcon.innerHTML = isPlaying ? ICON_PAUSE_SVG : (isEnded ? ICON_REPLAY_SVG : ICON_PLAY_SVG);
     if (arPlayBtn) arPlayBtn.setAttribute("aria-label", isPlaying ? "Pause match replay" : (isEnded ? "Replay match" : "Play match replay"));
+    if (demoVideoFrame) demoVideoFrame.classList.toggle("is-playing", isPlaying);
     if (arCenterPlayBtn) {
       arCenterPlayBtn.hidden = isPlaying;
       const lbl = arCenterPlayBtn.querySelector("span:last-child");

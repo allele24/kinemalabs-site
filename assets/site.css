@@ -20,23 +20,27 @@
  * Buttons come in the app's shapes: big (54px tall, 16px corners) and small (44px tall, 10px corners).
  */
 :root {
-  color-scheme: dark;
-  --bg: rgb(10 12 11);
-  --panel: rgb(19 22 21);
-  --raised: rgb(27 31 29);
-  --floating: rgb(36 41 39);
-  --ink: rgb(243 245 241);
-  --muted: rgb(164 171 165);
-  --lime: rgb(192 255 56);
-  --on-lime: rgb(15 21 3);
-  --danger: rgb(255 90 79);
-  --separator: rgb(255 255 255 / 0.08);
-  --bloom: 0 10px 36px -8px rgb(192 255 56 / 0.55);
-  /* Corners: chips 8, small buttons 10, big buttons 16, cards 22. */
+  color-scheme: light;
+  --bg: #f8f5ef;
+  --panel: #ffffff;
+  --raised: #f1ece2;
+  --floating: #eae3d5;
+  --ink: #132119;
+  --muted: #4b5a51;
+  --forest: #173327;
+  --forest-hover: #214937;
+  --lime: #173327;
+  --on-lime: #fbf6ee;
+  --danger: #b42318;
+  --border: rgba(23, 51, 39, 0.1);
+  --separator: rgba(23, 51, 39, 0.11);
+  --bloom: 0 12px 28px -12px rgba(17, 36, 26, 0.45);
+  --card-shadow: 0 18px 42px -28px rgba(18, 28, 22, 0.22);
+  /* Corners: chips 8, small buttons 10, big buttons 14, cards 20. */
   --r-chip: 8px;
-  --r-control: 10px;
-  --r-button: 16px;
-  --r-card: 22px;
+  --r-control: 999px;
+  --r-button: 14px;
+  --r-card: 20px;
   /* Space: 4, 8, 12, 16, 24, 32, 48. */
   --s1: 4px;
   --s2: 8px;
@@ -46,10 +50,12 @@
   --s6: 32px;
   --s7: 48px;
   --gutter: 20px;
-  --content: 1120px;
-  --section: clamp(64px, 9vw, 112px);
+  --content: 1040px;
+  --section: clamp(48px, 7vw, 84px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sans: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -81,12 +87,12 @@ video {
 
 a {
   color: inherit;
-  text-decoration-color: rgb(255 255 255 / 0.3);
+  text-decoration-color: rgba(23, 51, 39, 0.32);
   text-underline-offset: 0.2em;
 }
 
 :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--forest);
   outline-offset: 3px;
 }
 
@@ -99,20 +105,22 @@ p {
 
 h1,
 h2 {
+  font-family: var(--serif);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
   text-wrap: balance;
+  color: #111f17;
 }
 
 h1 {
   margin-bottom: var(--s5);
-  font-size: clamp(2.6rem, 6vw, 4.9rem);
+  font-size: clamp(2.15rem, 4.6vw, 3.35rem);
 }
 
 h2 {
   margin-bottom: var(--s4);
-  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
 }
 
 h3 {
@@ -174,12 +182,15 @@ p:last-child {
   position: sticky;
   z-index: 20;
   top: 0;
-  background: var(--bg);
+  background: rgba(248, 245, 239, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
 }
 
 .nav-shell {
   display: flex;
-  min-height: 68px;
+  min-height: 62px;
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
@@ -188,38 +199,43 @@ p:last-child {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   color: var(--ink);
-  font-size: 1.12rem;
+  font-family: var(--serif);
+  font-size: 1.18rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-decoration: none;
+  flex: none;
 }
 
 .brand img {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
 }
 
 .site-nav {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2.5vw, 28px);
+  gap: clamp(14px, 2.2vw, 24px);
 }
 
 .site-nav a:not(.button) {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 40px;
   align-items: center;
   color: var(--muted);
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 160ms ease;
 }
 
 .site-nav a[aria-current="page"] {
   color: var(--ink);
+  font-weight: 600;
 }
 
 /* Buttons: big by default (54px tall, 16px corners), .button-small is 44px tall with 10px corners. Grey unless it is
@@ -233,16 +249,16 @@ p:last-child {
 
 .button {
   display: inline-flex;
-  height: 54px;
+  height: 48px;
   padding: 0 var(--s5);
   align-items: center;
   justify-content: center;
-  border: 0;
-  border-radius: var(--r-button);
-  color: var(--ink);
-  background: var(--floating);
+  border: 1px solid rgba(23, 51, 39, 0.16);
+  border-radius: 999px;
+  color: var(--forest);
+  background: #ffffff;
   font: inherit;
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
@@ -250,7 +266,8 @@ p:last-child {
   -webkit-user-select: none;
   user-select: none;
   touch-action: manipulation;
-  transition: transform 160ms var(--ease), background-color 160ms ease, box-shadow 160ms ease;
+  box-shadow: 0 2px 8px -4px rgba(18, 28, 22, 0.16);
+  transition: transform 160ms var(--ease), background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
 .button:active {
@@ -258,21 +275,22 @@ p:last-child {
 }
 
 .button-primary {
+  border-color: var(--forest);
   color: var(--on-lime);
-  background: var(--lime);
+  background: var(--forest);
   box-shadow: var(--bloom);
 }
 
 .button-small {
-  height: 44px;
-  padding: 0 var(--s4);
-  border-radius: var(--r-control);
-  font-size: 15px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 0.84rem;
 }
 
 @media (hover: hover) {
   a:hover {
-    text-decoration-color: var(--lime);
+    text-decoration-color: var(--forest);
   }
 
   .site-nav a:not(.button):hover,
@@ -281,11 +299,13 @@ p:last-child {
   }
 
   .button:hover {
-    background: rgb(44 50 47);
+    background: var(--raised);
+    border-color: rgba(23, 51, 39, 0.28);
   }
 
   .button-primary:hover {
-    background: rgb(206 255 96);
+    background: var(--forest-hover);
+    border-color: var(--forest-hover);
   }
 }
 
@@ -717,6 +737,8 @@ p:last-child {
   padding: var(--s5);
   border-radius: var(--r-card);
   background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
 }
 
 .plan h3 {
@@ -842,11 +864,13 @@ p:last-child {
   color: var(--ink);
 }
 
-/* A plain card: the surface one step above the page. */
+/* A plain card: crisp white editorial card over warm cream parchment. */
 .card {
   padding: var(--s5);
   border-radius: var(--r-card);
   background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
 }
 
 .card h2 {
@@ -934,18 +958,27 @@ p:last-child {
   padding: var(--s5);
   border-radius: var(--r-card);
   background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
 }
 
 .roadmap-card .tag {
-  display: block;
-  margin-bottom: var(--s6);
+  display: inline-block;
+  margin-bottom: var(--s4);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--raised);
   color: var(--muted);
-  font-size: 0.94rem;
-  font-weight: 500;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .roadmap-card.current .tag {
-  color: var(--lime);
+  background: var(--forest);
+  color: #d8ff2a;
 }
 
 .roadmap-card p {
@@ -968,6 +1001,8 @@ p:last-child {
   padding: 0 var(--s5);
   border-radius: var(--r-card);
   background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
 }
 
 .identity-details div {
@@ -998,10 +1033,12 @@ p:last-child {
 
 .policy-meta {
   position: sticky;
-  top: 88px;
+  top: 84px;
   padding: var(--s5);
   border-radius: var(--r-card);
   background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
 }
 
 .policy-meta strong,
@@ -1024,7 +1061,8 @@ p:last-child {
 /* Footer */
 
 .site-footer {
-  background: var(--panel);
+  background: #efeae0;
+  border-top: 1px solid var(--border);
 }
 
 .footer-inner {
@@ -1125,13 +1163,29 @@ p:last-child {
 }
 
 @media (max-width: 640px) {
-  /* The mark goes home, so the Home link gives its room to Sign in. */
-  .site-nav a[href="./"] {
+  /* Keep compact single-row header on phones without crowding */
+  .site-nav a[href="./"],
+  .site-nav a.nav-hide-sm {
     display: none;
   }
 
+  .nav-shell {
+    min-height: 56px;
+    gap: 10px;
+  }
+
   .site-nav {
-    gap: var(--s4);
+    gap: 11px;
+  }
+
+  .site-nav a:not(.button) {
+    font-size: 0.84rem;
+  }
+
+  .button-small {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 0.78rem;
   }
 
   /* On a phone the big buttons run the full width, one under the other, as in the app. */
