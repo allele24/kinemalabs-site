@@ -158,22 +158,32 @@
   let overlayDirty = true;    // avoid redundant 60fps vector redraws while paused
   let lastDrawnT = -1;
 
-  // Keep infinite-resolution vector clipboard sheet locked pixel-for-pixel to the 16:9 rig at any viewport/zoom
+  // Keep infinite-resolution vector clipboard sheet locked pixel-for-pixel to either the 16:9 desktop rig (1920) or 9:16 portrait rig (756)
   const planeRigEl = document.getElementById("planeRig");
+  const portraitMq = window.matchMedia("(max-aspect-ratio: 3/4)");
   const syncRigScale = () => {
     if (!planeRigEl) return;
-    const w = planeRigEl.clientWidth || Math.max(window.innerWidth, window.innerHeight * 16 / 9);
-    planeRigEl.style.setProperty("--rig-scale", String(w / 1920));
+    const isPortrait = portraitMq.matches;
+    const baseW = isPortrait ? 756 : 1920;
+    const fallbackW = isPortrait
+      ? Math.max(window.innerWidth, window.innerHeight * 9 / 16)
+      : Math.max(window.innerWidth, window.innerHeight * 16 / 9);
+    const w = planeRigEl.clientWidth || fallbackW;
+    planeRigEl.style.setProperty("--rig-scale", String(w / baseW));
   };
   syncRigScale();
   if (planeRigEl && typeof ResizeObserver !== "undefined") {
     new ResizeObserver(syncRigScale).observe(planeRigEl);
   }
+  if (portraitMq.addEventListener) portraitMq.addEventListener("change", syncRigScale);
   window.addEventListener("resize", syncRigScale, { passive: true });
 
-  // Graceful unified homepage reveal (no 750ms white bar or split wall/counter pop-in)
+  // Graceful unified homepage reveal (decodes ONLY the active orientation's hero art)
   (() => {
-    const imgs = [document.getElementById("heroFarImg"), document.getElementById("heroMidImg")].filter(Boolean);
+    const isPortrait = portraitMq.matches;
+    const imgs = isPortrait
+      ? [document.getElementById("heroMobileImg")].filter(Boolean)
+      : [document.getElementById("heroFarImg"), document.getElementById("heroMidImg")].filter(Boolean);
     const reveal = () => document.documentElement.classList.add("scene-ready");
     if (!imgs.length) { reveal(); return; }
     const waitImg = (img) => {
@@ -1560,7 +1570,7 @@
   });
 
   function applyClubhousePlanes(p) {
-    const isMobile = (window.innerWidth || 1440) <= 720;
+    const isPortrait = portraitMq.matches;
     const easeP = smoothstep(0, 1, p);
     const rushP = smoothstep(0.16, 1.0, p);
 
@@ -1570,21 +1580,21 @@
       pin.style.opacity = uiOp;
       pin.style.pointerEvents = uiPointer;
     }
-    if (mobileClipboard) {
-      mobileClipboard.style.opacity = uiOp;
-      mobileClipboard.style.pointerEvents = uiPointer;
-    }
-
-    if (isMobile) {
-      if (planeFar) planeFar.style.transform = `scale(${lerp(1.0, 1.22, easeP).toFixed(4)})`;
-      return;
-    }
 
     if (p <= 0.0005) {
       if (planeFar) planeFar.style.transform = "none";
       if (planeMid) {
         planeMid.style.transform = "none";
         planeMid.style.filter = "none";
+      }
+      return;
+    }
+
+    if (isPortrait) {
+      if (planeMid) {
+        const blurPx = rushP > 0.24 ? (rushP - 0.24) * 10 : 0;
+        planeMid.style.transform = `scale(${lerp(1.0, 3.6, rushP).toFixed(4)})`;
+        planeMid.style.filter = blurPx > 0.3 ? `blur(${blurPx.toFixed(1)}px)` : "none";
       }
       return;
     }

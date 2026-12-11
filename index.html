@@ -9,15 +9,15 @@
   <link rel="canonical" href="https://kinemalabs.tech/">
   <link rel="icon" href="assets/kinema-mark.svg?v=7" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/art/clubhouse-z-far.webp?v=18" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/art/clubhouse-z-mid.webp?v=17" fetchpriority="high">
+  <link rel="preload" as="image" media="(min-aspect-ratio: 3/4)" href="assets/art/clubhouse-z-far.webp?v=18" fetchpriority="high">
+  <link rel="preload" as="image" media="(min-aspect-ratio: 3/4)" href="assets/art/clubhouse-z-mid.webp?v=17" fetchpriority="high">
+  <link rel="preload" as="image" media="(max-aspect-ratio: 3/4)" href="assets/art/clubhouse-mobile-9x16.webp?v=1" fetchpriority="high">
   <style>
     html,body{margin:0;padding:0;width:100%;height:100%;background:#261910;overflow:hidden}
     .clipboard-overlay,.ar-overlay{position:fixed;inset:0;opacity:0;visibility:hidden;pointer-events:none}
-    .mobile-clipboard-wrap{display:none}
     html.js:not(.scene-ready) .plane-rig{opacity:0}
   </style>
-  <link rel="stylesheet" href="assets/home.css?v=46">
+  <link rel="stylesheet" href="assets/home.css?v=47">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -52,6 +52,7 @@
         <div class="depth-plane plane-mid" id="planeMid">
           <div class="glasses-lens-glow" aria-hidden="true"></div>
           <img class="plane-img" id="heroMidImg" src="assets/art/clubhouse-z-mid.webp?v=17" fetchpriority="high" decoding="async" alt="Flat honey-walnut pro-shop counter holding a walnut Court Sign-In Sheet clipboard with a black-and-brass pen on the left and matte charcoal-graphite camera-equipped AR smart glasses on the right" width="3840" height="2160">
+          <img class="plane-img plane-img-mobile" id="heroMobileImg" src="assets/art/clubhouse-mobile-9x16.webp?v=1" fetchpriority="high" decoding="async" alt="Sunlit Hamptons tennis clubhouse pro shop framed vertically with WELCOME TO KINEMA sign, forest-green rackets on walnut throat hooks, tennis balls, camera-equipped AR smart glasses, and walnut Court Sign-In Sheet clipboard with pen" width="1134" height="2016">
 
           <!-- INFINITE-RESOLUTION VECTOR COURT SIGN-IN SHEET (exact 4-corner perspective projection onto the blank 4K paper) -->
           <div class="counter-sheet-stage" id="counterSheetStage" aria-hidden="true">
@@ -104,7 +105,7 @@
                 <span class="tip-wave tip-wave-2"></span>
               </span>
               <span class="tut-hand" aria-hidden="true">
-                <svg viewBox="0 0 32 34" width="28" height="30" fill="none">
+                <svg viewBox="0 0 32 34" width="32" height="34" fill="none">
                   <path d="M12.2 3.2c0-1.35 1.08-2.42 2.42-2.42 1.35 0 2.43 1.07 2.43 2.42v9.4l1.52-.68c1.12-.5 2.42-.08 3.02.98l.36.64 1.44-.5c1.14-.4 2.4.18 2.84 1.3l.32.84 1.06-.18c1.2-.2 2.34.62 2.54 1.82l.64 4.1c.48 3.04-.44 6.14-2.52 8.38-1.66 1.8-4 2.82-6.46 2.82h-3.55c-2.98 0-5.8-1.4-7.6-3.8L5.9 22.3c-.88-1.15-.66-2.8.5-3.68 1.08-.84 2.6-.68 3.5.36l2.3 2.68V3.2Z" fill="#ffffff" stroke="#181512" stroke-width="2" stroke-linejoin="round"/>
                   <path d="M17.1 14.5v5.2M21.0 15.5v4.6M24.8 17.0v3.7" stroke="#181512" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
@@ -128,7 +129,7 @@
                 <span class="tip-wave tip-wave-2"></span>
               </span>
               <span class="tut-hand" aria-hidden="true">
-                <svg viewBox="0 0 32 34" width="28" height="30" fill="none">
+                <svg viewBox="0 0 32 34" width="32" height="34" fill="none">
                   <path d="M12.2 3.2c0-1.35 1.08-2.42 2.42-2.42 1.35 0 2.43 1.07 2.43 2.42v9.4l1.52-.68c1.12-.5 2.42-.08 3.02.98l.36.64 1.44-.5c1.14-.4 2.4.18 2.84 1.3l.32.84 1.06-.18c1.2-.2 2.34.62 2.54 1.82l.64 4.1c.48 3.04-.44 6.14-2.52 8.38-1.66 1.8-4 2.82-6.46 2.82h-3.55c-2.98 0-5.8-1.4-7.6-3.8L5.9 22.3c-.88-1.15-.66-2.8.5-3.68 1.08-.84 2.6-.68 3.5.36l2.3 2.68V3.2Z" fill="#ffffff" stroke="#181512" stroke-width="2" stroke-linejoin="round"/>
                   <path d="M17.1 14.5v5.2M21.0 15.5v4.6M24.8 17.0v3.7" stroke="#181512" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
@@ -141,72 +142,6 @@
 
         <div class="depth-plane plane-near" id="planeNear" aria-hidden="true">
           <img class="plane-img" src="assets/art/clubhouse-z-near.webp" alt="" width="1920" height="1080">
-        </div>
-      </div>
-
-      <!-- Mobile-only portrait Main Menu clipboard (shown <= 720px below the WELCOME TO KINEMA wall sign) -->
-      <div class="mobile-clipboard-wrap">
-        <div class="mobile-clipboard-board">
-          <div class="mobile-brass-clip" aria-hidden="true"></div>
-          <nav class="mobile-sheet" aria-label="Kinema Main Menu">
-            <div class="m-menu-head">
-              <div class="m-menu-brand">
-                <img src="assets/kinema-mark.svg?v=7" alt="" width="24" height="24">
-                <span>Kinema</span>
-              </div>
-              <span class="m-menu-kicker">Main Menu</span>
-            </div>
-
-            <svg class="callig-divider callig-divider-mobile" viewBox="0 0 360 16" fill="none" aria-hidden="true">
-              <path d="M4 8 C66 7.4 118 7.1 156 8 C118 8.9 66 8.6 4 8 Z" fill="currentColor"/>
-              <path d="M356 8 C294 7.4 242 7.1 204 8 C242 8.9 294 8.6 356 8 Z" fill="currentColor"/>
-              <path d="M161 8 C167 4.4 173 4.4 176 8 C173 11.6 167 11.6 161 8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-              <path d="M199 8 C193 4.4 187 4.4 184 8 C187 11.6 193 11.6 199 8 Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-              <path d="M180 3.2 L184.4 8 L180 12.8 L175.6 8 Z" fill="currentColor"/>
-            </svg>
-
-            <ul class="m-menu-list">
-              <li>
-                <a class="m-menu-link" href="about.html">
-                  <span>About</span>
-                  <svg class="callig-arrow" viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
-                    <path d="M2 8.2 C10 7.6 17.5 7.7 24.4 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                    <path d="M17.2 3.1 C19.6 5.5 22.1 7.1 25.2 8 C22.1 8.9 19.6 10.5 17.2 12.9" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </a>
-              </li>
-              <li>
-                <a class="m-menu-link" href="contact.html">
-                  <span>Contact</span>
-                  <svg class="callig-arrow" viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
-                    <path d="M2 8.2 C10 7.6 17.5 7.7 24.4 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                    <path d="M17.2 3.1 C19.6 5.5 22.1 7.1 25.2 8 C22.1 8.9 19.6 10.5 17.2 12.9" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </a>
-              </li>
-              <li>
-                <a class="m-menu-link" href="app.html">
-                  <span>Terms</span>
-                  <svg class="callig-arrow" viewBox="0 0 28 16" width="24" height="14" fill="none" aria-hidden="true">
-                    <path d="M2 8.2 C10 7.6 17.5 7.7 24.4 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                    <path d="M17.2 3.1 C19.6 5.5 22.1 7.1 25.2 8 C22.1 8.9 19.6 10.5 17.2 12.9" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </a>
-              </li>
-            </ul>
-
-            <svg class="callig-divider callig-divider-foot callig-divider-mobile" viewBox="0 0 360 12" fill="none" aria-hidden="true">
-              <path d="M18 6 C86 5.4 134 5.2 169 6 C134 6.8 86 6.6 18 6 Z" fill="currentColor"/>
-              <path d="M342 6 C274 5.4 226 5.2 191 6 C226 6.8 274 6.6 342 6 Z" fill="currentColor"/>
-              <path d="M180 2.5 L183.5 6 L180 9.5 L176.5 6 Z" fill="currentColor"/>
-            </svg>
-
-            <div class="sheet-foot">
-              <div class="sheet-colophon">
-                <span>&copy; 2026 Kinema Labs LLC</span>
-              </div>
-            </div>
-          </nav>
         </div>
       </div>
     </section>
@@ -683,6 +618,6 @@
   </section>
 
   <script src="assets/site.js?v=2" defer></script>
-  <script src="assets/ar-stage.js?v=44" defer></script>
+  <script src="assets/ar-stage.js?v=45" defer></script>
 </body>
 </html>

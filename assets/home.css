@@ -141,6 +141,9 @@ h1, h2, h3, p { margin-top: 0; }
   user-select: none;
   pointer-events: none;
 }
+.plane-img-mobile {
+  display: none;
+}
 .plane-far { z-index: 1; transform-origin: 50% 48%; }
 .plane-mid { z-index: 2; transform-origin: 63% 76%; }
 .plane-near { display: none; }
@@ -352,27 +355,27 @@ h1, h2, h3, p { margin-top: 0; }
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
+  gap: 9px;
+  padding: 10px 22px;
   border-radius: 999px;
-  background: rgba(20, 14, 9, 0.72);
+  background: rgba(18, 13, 8, 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(251, 244, 232, 0.34);
+  border: 1.5px solid rgba(251, 244, 232, 0.42);
   color: var(--ivory);
-  font-size: 0.79rem;
-  font-weight: 500;
+  font-size: clamp(0.98rem, 1.15vw, 1.14rem);
+  font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  box-shadow: 0 12px 26px -10px rgba(10, 6, 2, 0.72);
+  box-shadow: 0 14px 30px -10px rgba(10, 6, 2, 0.78);
   transition: transform 200ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease);
 }
 .counter-tag-lime {
-  border-color: rgba(196, 255, 77, 0.44);
+  border-color: rgba(196, 255, 77, 0.56);
 }
 .counter-tag-dot {
-  width: 6.5px;
-  height: 6.5px;
+  width: 8.5px;
+  height: 8.5px;
   border-radius: 50%;
 }
 .counter-tag-dot-ivory {
@@ -397,7 +400,7 @@ h1, h2, h3, p { margin-top: 0; }
 /* Exact fingertip contact origin on the right side of the pill */
 .fingertip-waves {
   position: absolute;
-  right: 12px;
+  right: 18px;
   top: 54%;
   width: 0;
   height: 0;
@@ -406,10 +409,10 @@ h1, h2, h3, p { margin-top: 0; }
 }
 .tip-wave {
   position: absolute;
-  left: -13px;
-  top: -13px;
-  width: 26px;
-  height: 26px;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.95);
   background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 70%);
@@ -418,11 +421,11 @@ h1, h2, h3, p { margin-top: 0; }
   transform: scale(0.15);
 }
 
-/* Iconic white Wii/Nintendo gloved pointing hand whose index fingertip lands directly on (right: 12px, top: 54%)! */
+/* Iconic white Wii/Nintendo gloved pointing hand whose index fingertip lands directly on (right: 18px, top: 54%)! */
 .tut-hand {
   position: absolute;
-  right: -1px;
-  top: 46%;
+  right: 2px;
+  top: 44%;
   z-index: 7;
   pointer-events: none;
   opacity: 0;
@@ -473,27 +476,27 @@ h1, h2, h3, p { margin-top: 0; }
 }
 
 .counter-stem {
-  width: 1px;
-  height: 12px;
+  width: 1.5px;
+  height: 18px;
 }
 .counter-stem-ivory {
-  background: linear-gradient(180deg, rgba(251, 244, 232, 0.78), rgba(251, 244, 232, 0.2));
+  background: linear-gradient(180deg, rgba(251, 244, 232, 0.84), rgba(251, 244, 232, 0.24));
 }
 .counter-stem-lime {
-  background: linear-gradient(180deg, rgba(196, 255, 77, 0.8), rgba(196, 255, 77, 0.22));
+  background: linear-gradient(180deg, rgba(196, 255, 77, 0.88), rgba(196, 255, 77, 0.26));
 }
 
 /* Calm, steady pinhead anchor dot at the bottom of the stem (ZERO constant pulsing!) */
 .counter-beacon {
   position: relative;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
 }
 .counter-core {
-  width: 7.5px;
-  height: 7.5px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   transition: transform 200ms var(--ease);
 }
@@ -2570,161 +2573,90 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
   .pstat + .pstat { padding-left: 14px; }
 }
 
-@media (max-width: 720px) {
+/* =========================================================================
+   5B. NATIVE 9:16 PORTRAIT PRO-SHOP STAGE (PHONES & PORTRAIT SCREENS)
+   ========================================================================= */
+@media (max-aspect-ratio: 3/4) {
   .plane-rig {
-    width: max(100vw, calc(100svh * 16 / 9));
-    height: max(100svh, calc(100vw * 9 / 16));
+    width: max(100vw, calc(100svh * 9 / 16));
+    height: max(100svh, calc(100vw * 16 / 9));
     left: 50%;
-    top: 0;
-    transform: translateX(-50%);
+    top: 50%;
+    transform: translate(-50%, -50%);
   }
-  .plane-far .plane-img {
-    object-position: 50% 0%;
-  }
-  .plane-mid,
+  .plane-far,
   .plane-near,
-  .clipboard-overlay {
+  #heroMidImg {
     display: none;
   }
-
-  .mobile-clipboard-wrap {
-    position: absolute;
-    inset: 0;
-    z-index: 15;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    padding: 150px 18px 22px;
-    pointer-events: none;
-    transition: opacity 260ms var(--ease);
-  }
-  .mobile-clipboard-board {
-    position: relative;
-    pointer-events: auto;
-    width: min(354px, 100%);
-    padding: 28px 12px 12px;
-    border-radius: 16px;
-    background: linear-gradient(165deg, #6e4829 0%, #52331b 55%, #3d2412 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 224, 185, 0.25),
-      0 26px 54px -16px rgba(10, 6, 3, 0.82);
-  }
-  .mobile-brass-clip {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 112px;
-    height: 36px;
-    border-radius: 10px 10px 4px 4px;
-    background: linear-gradient(180deg, #b5924d 0%, #7d602a 55%, #5c441c 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 240, 198, 0.5),
-      0 6px 14px rgba(14, 9, 4, 0.45);
-  }
-  .mobile-brass-clip::before {
-    content: "";
-    position: absolute;
-    top: -11px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 34px;
-    height: 18px;
-    border-radius: 999px 999px 0 0;
-    background: radial-gradient(circle at 50% 62%, #261910 0 4px, #9e7d3c 4.5px, #6b5020 100%);
-  }
-  .mobile-sheet {
-    background: #f5efe3;
-    border-radius: 6px;
-    padding: 22px 20px 16px;
-    box-shadow: 0 2px 8px rgba(18, 10, 4, 0.28);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    color: var(--ink-paper);
-  }
-  .m-menu-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 4px;
-  }
-  .m-menu-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--serif);
-    font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: #132119;
-  }
-  .m-menu-brand img {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-  }
-  .m-menu-kicker {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: #173327;
-  }
-  .callig-divider-mobile {
-    height: 13px;
-  }
-  .m-menu-list {
-    list-style: none;
-    margin: 2px 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .m-menu-list li + li::before {
-    content: "";
+  .plane-img-mobile {
     display: block;
-    width: 100%;
-    height: 1.5px;
-    border-radius: 999px;
-    background: linear-gradient(
-      90deg,
-      rgba(23, 51, 39, 0.14) 0%,
-      rgba(23, 51, 39, 0.68) 12%,
-      rgba(23, 51, 39, 0.72) 86%,
-      rgba(23, 51, 39, 0.16) 100%
-    );
   }
-  .m-menu-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 13px 2px;
-    font-family: var(--serif);
-    font-size: 1.22rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: #122018;
+  .plane-mid {
+    transform-origin: 70% 68%;
   }
-  .mobile-sheet .callig-arrow {
-    width: 22px;
-    color: #173327;
+
+  /* Exact 9:16 portrait perspective projection onto the blank mobile clipboard paper (756x1344 stage) */
+  .counter-sheet-stage {
+    width: 756px;
+    height: 1344px;
   }
-  .mobile-sheet .callig-arrow-ext {
-    width: 19px;
+  .counter-sheet-plane {
+    transform: matrix3d(0.2475000000, 0, 0, 0, -0.0994060959, -0.1390491932, 0, -0.0002549305, 0, 0, 1, 0, 168, 1035, 0, 1);
   }
-  .mobile-sheet .sheet-foot {
-    padding-top: 4px;
+
+  .shop-sign-hit {
+    left: 16%;
+    top: 8%;
+    width: 68%;
+    height: 6.5%;
   }
-  .mobile-sheet .sheet-colophon {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 0.74rem;
-    color: #1d3226;
-    text-align: center;
+  .glasses-hit-zone {
+    left: 48%;
+    top: 61%;
+    width: 48%;
+    height: 14%;
+  }
+  .glasses-pin {
+    left: 70%;
+    top: 66.2%;
+  }
+  .glasses-lens-glow {
+    left: 51%;
+    top: 63.5%;
+    width: 32%;
+    height: 10%;
+    transform: rotate(8deg);
+  }
+  .clipboard-hit-zone {
+    left: 6%;
+    top: 72%;
+    width: 70%;
+    height: 22%;
+  }
+  .clipboard-pin {
+    left: 38.5%;
+    top: 74.0%;
+  }
+
+  .counter-tag {
+    font-size: 1.04rem;
+    padding: 11px 22px;
+    gap: 9px;
+  }
+  .counter-stem {
+    height: 16px;
+  }
+
+  /* Responsive top-down real walnut clipboard Main Menu centered cleanly inside portrait viewport */
+  .flatlay-rig {
+    height: min(92svh, calc(100vw * 1.88));
+    width: calc(min(92svh, calc(100vw * 1.88)) * 16 / 9);
+    min-width: 0;
+    min-height: 0;
+  }
+  .flatlay-sheet-inner {
+    padding: 3.4cqh 7cqw 3.2cqh;
   }
 
   .stage-foot-strip {
