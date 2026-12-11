@@ -2593,33 +2593,12 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
     display: block;
   }
   .plane-mid {
-    transform-origin: 60% 70%;
+    transform-origin: 67% 68%;
   }
 
-  /* Exact rotated 9:16 portrait perspective projection onto the compact mobile clipboard paper (756x1344 stage) */
+  /* Detailed 4K Court Sign-In Sheet is baked natively into clubhouse-mobile-9x16.webp for crisp iOS rendering */
   .counter-sheet-stage {
-    width: 756px;
-    height: 1344px;
-  }
-  .counter-sheet-plane {
-    transform: matrix3d(0.1701351832, 0.0092385569, 0, 0.0000261374, -0.0034484092, -0.0849566145, 0, -0.0002032646, 0, 0, 1, 0, 130, 1044, 0, 1);
-    opacity: 0.96;
-  }
-  .counter-sheet-plane .cs-title {
-    font-size: 64px;
-    color: #0e281c;
-  }
-  .counter-sheet-plane .cs-row {
-    border-bottom: 5px solid #79877c;
-  }
-  .counter-sheet-plane .cs-name {
-    font-size: 40px;
-    color: #101b15;
-  }
-  .counter-sheet-plane .cs-court,
-  .counter-sheet-plane .cs-in,
-  .counter-sheet-plane .cs-out {
-    color: #2c3831;
+    display: none;
   }
 
   .shop-sign-hit {
@@ -2629,31 +2608,31 @@ html.skip-intro .clipboard-overlay .flatlay-rig {
     height: 6.5%;
   }
   .glasses-hit-zone {
-    left: 38%;
+    left: 49%;
     top: 61%;
-    width: 58%;
-    height: 17%;
+    width: 47%;
+    height: 14%;
   }
   .glasses-pin {
-    left: 60%;
-    top: 67.2%;
+    left: 66.5%;
+    top: 66.2%;
   }
   .glasses-lens-glow {
-    left: 42%;
+    left: 52%;
     top: 64.5%;
-    width: 38%;
-    height: 12%;
-    transform: rotate(10deg);
+    width: 32%;
+    height: 9%;
+    transform: rotate(8deg);
   }
   .clipboard-hit-zone {
-    left: 12%;
-    top: 73%;
-    width: 52%;
+    left: 6%;
+    top: 72%;
+    width: 53%;
     height: 20%;
   }
   .clipboard-pin {
-    left: 28.5%;
-    top: 75.5%;
+    left: 35.5%;
+    top: 73.6%;
   }
 
   .counter-tag {
